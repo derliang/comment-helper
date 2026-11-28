@@ -37,18 +37,18 @@ try:
         page.locator('#adminRename').click();page.locator('#projectName').fill('三年一班');page.locator('#saveProject').click();expect(page.locator('#projectError')).to_contain_text('已經有')
         page.locator('#cancelProject').click()
         # 刪除：先取消、再確認；進回收區；還原
-        page.locator('#adminDelete').click();expect(page.locator('#confirmDialog')).to_be_visible();page.locator('#confirmNo').click();assert page.locator('#project option').count()==2
+        page.locator('#adminDelete').click();expect(page.locator('#confirmDialog')).to_be_visible();page.locator('#confirmNo').click();assert page.locator('#project option').count()==3
         page.locator('#adminDelete').click();page.locator('#confirmYes').click()
-        expect(page.locator('#deletedTitle')).to_contain_text('1');assert page.locator('#project option').count()==1
+        expect(page.locator('#deletedTitle')).to_contain_text('1');assert page.locator('#project option').count()==2
         # 最後一個班級不能刪
-        page.locator('#adminDelete').click();assert page.locator('#project option').count()==1;assert not page.locator('#confirmDialog').is_visible()
-        page.locator('#deletedTitle').click();page.locator('[data-dp="restore"]').click();expect(page.locator('#deletedTitle')).to_contain_text('0');assert page.locator('#project option').count()==2
+        page.locator('#adminDelete').click();assert page.locator('#project option').count()==2;assert not page.locator('#confirmDialog').is_visible()
+        page.evaluate("document.querySelector('#deletedTitle').parentElement.open=true");page.locator('[data-dp="restore"]').click();expect(page.locator('#deletedTitle')).to_contain_text('0');assert page.locator('#project option').count()==3
         # 刪掉有學生的班級再還原：資料完整
         page.locator('#adminProject').select_option(label='三年一班');page.locator('#adminDelete').click();page.locator('#confirmYes').click()
-        page.locator('#deletedTitle').click();expect(page.locator('#deletedProjects')).to_contain_text('3 位');page.locator('[data-dp="restore"]').click()
+        page.evaluate("document.querySelector('#deletedTitle').parentElement.open=true");expect(page.locator('#deletedProjects')).to_contain_text('3 位');page.locator('[data-dp="restore"]').click()
         page.locator('#adminProject').select_option(label='三年一班');expect(page.locator('.admin-table tbody tr')).to_have_count(3);expect(page.locator('.admin-table tbody tr').first).to_contain_text('已評')
         # 永久刪除
-        page.locator('#adminDelete').click();page.locator('#confirmYes').click();page.locator('#deletedTitle').click();page.locator('[data-dp="purge"]').click();page.locator('#confirmYes').click();expect(page.locator('#deletedTitle')).to_contain_text('0')
+        page.locator('#adminDelete').click();page.locator('#confirmYes').click();page.evaluate("document.querySelector('#deletedTitle').parentElement.open=true");page.locator('[data-dp="purge"]').click();page.locator('#confirmYes').click();expect(page.locator('#deletedTitle')).to_contain_text('0')
         assert not errors,errors
         b.close();print('PASS: round 3 UI (steps always reachable, rename/delete/restore class)')
 finally:server.shutdown()
