@@ -133,3 +133,8 @@ v1.3.2 已通過 CI/Pages（45588231761）。因使用者指出事件操作式�
 
 - 修復審查員 Issue #35–#42、#45、#46（PR 44、47–50），介面精緻化與結構調整（PR 43、51），已併入 main 並部署。詳見 README〈版本紀錄〉與 docs/todo.md。
 - 升版 v1.13.0；NLG 2.8.0 核心不變。僅合成資料測試。
+
+## v1.14.0 第 2 輪改版（2026-11-29）
+
+- 依使用者回報 12 項問題改版，規範見 docs/design/DESIGN.md〈10〉第 8 輪，模擬頁 docs/design/mockups/round2-workbench-export.html。新增 export-docs.mjs（匯出檔版面）、tests/export-docs.test.mjs、tests/ui-round2.py。
+- 升版 v1.14.0；NLG 2.8.0 核心不變。僅合成資料測試。
