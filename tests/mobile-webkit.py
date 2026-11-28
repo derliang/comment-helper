@@ -4,6 +4,10 @@ from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from openpyxl import Workbook, load_workbook
 import tempfile, threading, zipfile, xml.etree.ElementTree as ET
+def OBS(pg):
+    pg.evaluate("(()=>{if(!document.querySelector('.comment-pane')){const b=document.querySelector('[data-obs-toggle]');if(b)b.click();}})()");return pg.locator('[data-note]')
+def MORE(pg,sel):
+    pg.evaluate("document.querySelectorAll('.more-actions').forEach(d=>d.open=true)");return pg.locator(sel)
 ROOT=Path(__file__).resolve().parents[1]/'site'
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kw):super().__init__(*args,directory=str(ROOT),**kw)
@@ -34,11 +38,11 @@ try:
         width_ok();page.locator('.row').first.tap();width_ok()
         original=page.locator('[data-comment]').input_value();assert '守時' in original and 42<=len(original)<=50
         edited='熱心班級事務，待人誠懇且應對合宜；希望能掌握每日到校時間，事先做好準備，逐步養成守時的習慣。'
-        page.locator('[data-comment]').fill(edited);page.locator('[data-note]').tap();expect(page.locator('[data-comment]')).to_have_value(edited)
+        page.locator('[data-comment]').fill(edited);OBS(page).tap();expect(page.locator('[data-comment]')).to_have_value(edited)
         page.reload();expect(page.locator('[data-comment]')).to_have_value(edited);expect(page.locator('#commentProgressText')).to_contain_text('2 / 2');width_ok()
         before=len(dialogs)
         with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#excel').tap()
-        result=tmp/'formal.xlsx';dl.value.save_as(result);rows=list(load_workbook(result).active.values);assert len(rows)==3 and rows[0]==('學號','座號','姓名','評語') and rows[1][3]==edited
+        result=tmp/'formal.xlsx';dl.value.save_as(result);rows=list(load_workbook(result).active.values);rows=rows[3:];ci=rows[0].index('評語');assert len(rows)==3 and rows[0][-3:]==('評語','字數','狀態') and rows[1][ci]==edited
         with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#word').tap()
         result=tmp/'formal.docx';dl.value.save_as(result)
         with zipfile.ZipFile(result) as z:

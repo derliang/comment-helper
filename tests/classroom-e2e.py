@@ -4,6 +4,10 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright, expect
 from openpyxl import Workbook, load_workbook
 import tempfile, threading, json, zipfile, xml.etree.ElementTree as ET
+def OBS(pg):
+    pg.evaluate("(()=>{if(!document.querySelector('.comment-pane')){const b=document.querySelector('[data-obs-toggle]');if(b)b.click();}})()");return pg.locator('[data-note]')
+def MORE(pg,sel):
+    pg.evaluate("document.querySelectorAll('.more-actions').forEach(d=>d.open=true)");return pg.locator(sel)
 
 ROOT = Path(__file__).resolve().parents[1] / 'site'
 class Handler(SimpleHTTPRequestHandler):
@@ -55,7 +59,7 @@ def run(browser, url, tmp, mobile):
         page.locator('[data-all="4"]').click()
         page.locator('[data-undo]').click()
         page.locator('[data-all="4"]').click()
-        page.locator('[data-next]').click()
+        page.locator('[data-browse-next]').click()
         # Known issue #27: navigation may retain search. Reset explicitly
         # for the remaining independent workflow; do not claim it is fixed.
         if mobile: page.locator('[data-back]').click()
@@ -80,13 +84,13 @@ def run(browser, url, tmp, mobile):
         expect(page.locator('[data-comment]')).to_have_value(original)
         excel=download('#menuDl','excel','formal.xlsx')
         rows=list(load_workbook(excel).active.values)
-        assert len(rows)==47 and rows[0]==('學號','座號','姓名','評語')
-        assert len({r[1] for r in rows[1:]})==46
-        assert all(42<=len(r[3])<=50 for r in rows[1:])
+        rows=rows[3:];assert len(rows)==47 and rows[0][-3:]==('評語','字數','狀態');ci=rows[0].index('評語')
+        assert len({r[0] for r in rows[1:]})==46
+        assert all(42<=len(r[ci])<=50 for r in rows[1:])
         word=download('#menuDl','word','formal.docx')
         with zipfile.ZipFile(word) as z:
             body=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
-        assert all(r[2] in body and r[3] in body for r in rows[1:])
+        assert all(r[1] in body and r[ci] in body for r in rows[1:])
         tool('auditBtn')
         expect(page.locator('#auditSummary')).to_contain_text('46 / 46')
         page.locator('#closeAudit').click()

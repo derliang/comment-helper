@@ -1,0 +1,26 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {exportSummary,taipeiStamp,xlsxFiles,finalSheet,internalSheet,wordFiles} from '../export-docs.mjs';
+const rows=[
+ {seat:'01',name:'測試甲',studentId:'900001',comment:'能維持周遭環境整潔，日常生活表現良好。',scores:[5,4,3,2,3,1],note:'',ok:true,complete:true},
+ {seat:'02',name:'測試乙',studentId:'900002',comment:'',scores:[null,null,null,null,null,null],note:'',ok:false,complete:false},
+ {seat:'03',name:'測試丙',studentId:'',comment:'已評但評語待檢查。',scores:[3,3,3,3,3,3],note:'',ok:false,complete:true}];
+const avg=s=>s.every(v=>v)?s.reduce((a,b)=>a+b,0)/s.length:null;
+const sum=exportSummary('示範班',rows,'2026-11-28 14:35（台北）');
+test('summary counts whole class, ready and pending from one source',()=>{assert.deepEqual([sum.total,sum.ready,sum.pending,sum.hasId],[3,1,2,true]);});
+test('taipei stamp is yyyy-mm-dd hh:mm（台北）',()=>{assert.match(taipeiStamp(Date.UTC(2026,10,28,6,35)),/^2026-11-28 14:35（台北）$/);});
+test('final sheet: title, meta with total/ready/pending, header at row 4, every student keeps a row',()=>{
+ const s=finalSheet(sum,rows);assert.equal(s.rows.length,4+3);
+ assert.match(s.rows[0].cells[0].v,/示範班.*期末評語/);assert.match(s.rows[1].cells[0].v,/2026-11-28 14:35（台北）.*全班 3 位.*已有評語 1 位.*尚未完成 2 位/);
+ assert.deepEqual(s.rows[3].cells.map(c=>c.v),['座號','姓名','學號','評語','字數','狀態']);
+ assert.equal(s.rows[5].cells[3].v,'');assert.equal(s.rows[5].cells[5].v,'尚未評');assert.equal(s.rows[6].cells[5].v,'待檢查');assert.equal(s.rows[6].cells[3].v,'');
+ assert.equal(s.rows[4].cells[3].v,rows[0].comment);assert.equal(s.freezeRow,4);
+});
+test('final sheet hides 學號 when nobody has one',()=>{const none=rows.map(r=>({...r,studentId:''})),s=finalSheet(exportSummary('A',none,'x'),none);assert.deepEqual(s.rows[3].cells.map(c=>c.v),['座號','姓名','評語','字數','狀態']);});
+test('internal sheet carries scores, average, class average and the privacy bar',()=>{const s=internalSheet(sum,rows,avg);assert.match(s.rows[1].cells[0].v,/請勿提供學生或家長/);assert.match(s.rows[2].cells[0].v,/班級平均 3/);assert.equal(s.rows[4].cells[3].v,5);assert.equal(s.rows[4].cells[9].v,3);});
+test('xlsx package has workbook, styles, one sheet per spec, frozen header and print titles',()=>{const f=xlsxFiles([finalSheet(sum,rows),internalSheet(sum,rows,avg)]);
+ for(const k of ['[Content_Types].xml','_rels/.rels','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/styles.xml','xl/worksheets/sheet1.xml','xl/worksheets/sheet2.xml'])assert.ok(f[k],k);
+ assert.match(f['xl/worksheets/sheet1.xml'],/state="frozen"/);assert.match(f['xl/workbook.xml'],/Print_Titles/);assert.match(f['xl/worksheets/sheet1.xml'],/mergeCell ref="A1:F1"/);});
+test('xml escaping keeps control characters and markup out of cells',()=>{const evil=[{...rows[0],comment:'a<b>&"c\u0001'}];const f=xlsxFiles([finalSheet(exportSummary('A',evil,'x'),evil)]);assert.match(f['xl/worksheets/sheet1.xml'],/a&lt;b&gt;&amp;&quot;c/);assert.doesNotMatch(f['xl/worksheets/sheet1.xml'],/\u0001/);});
+test('word: header block, repeating table header, A4, footer with page numbers, unfinished rows labelled',()=>{const f=wordFiles({...sum,version:'v1'},rows),d=f['word/document.xml'];
+ assert.match(d,/示範班　期末評語/);assert.match(d,/匯出時間：2026-11-28 14:35（台北）/);assert.match(d,/全班 3 位/);assert.match(d,/<w:tblHeader\/>/);assert.match(d,/w:w="11906"/);assert.match(d,/（尚未評）/);assert.ok(rows[0].comment&&d.includes(rows[0].comment));
+ assert.match(f['word/footer1.xml'],/PAGE/);assert.match(f['word/footer1.xml'],/NUMPAGES/);assert.match(f['[Content_Types].xml'],/footer1\.xml/);});
