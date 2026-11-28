@@ -35,7 +35,7 @@ try:
         # #3 #5 #6 #7 #11 評分頁
         page.locator('.row').first.click()
         assert page.locator('[data-next]').count()==0 and page.locator('[data-prev]').count()==1 and page.locator('[data-browse-next]').count()==1
-                assert page.locator('[data-obs-toggle]').count()==0;expect(page.locator('.comment-pane')).to_be_visible();assert page.locator('[data-note]').bounding_box()['height']>=90
+        assert page.locator('[data-obs-toggle]').count()==0;expect(page.locator('.comment-pane')).to_be_visible();assert page.locator('[data-note]').bounding_box()['height']>=90
         for i,v in enumerate([5,4,3,2,3]):page.locator(f'[data-score="{i}:{v}"]').click()
         expect(page.locator('.row').first.locator('.chip')).to_have_text('評分中')
         page.locator('[data-score="5:1"]').click()
