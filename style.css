@@ -453,3 +453,10 @@ dialog::backdrop{background:var(--scrim)}
 .batch-bar button:hover{background:#ffffff1f}
 #confirmDialog{width:min(420px,calc(100vw - 32px))}
 #confirmDialog .btn.dng{background:var(--surface);border:1px solid var(--danger-line);color:var(--danger);font-weight:600;padding:0 14px;border-radius:var(--r1)}
+
+/* v1.14.2 班級改名／刪除、步驟列可隨時前往 */
+#adminRename,#adminDelete{white-space:nowrap}
+.rs[data-goto]{cursor:pointer;border-radius:8px;padding:4px 6px;margin:-4px -6px}
+.rs[data-goto]:hover{background:var(--new-bg)}
+.rs[data-goto]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trash-row .danger-outline{margin-left:6px}
