@@ -133,3 +133,16 @@ v1.3.2 已通過 CI/Pages（45588231761）。因使用者指出事件操作式�
 
 - 修復審查員 Issue #35–#42、#45、#46（PR 44、47–50），介面精緻化與結構調整（PR 43、51），已併入 main 並部署。詳見 README〈版本紀錄〉與 docs/todo.md。
 - 升版 v1.13.0；NLG 2.8.0 核心不變。僅合成資料測試。
+
+## v1.14.2 班級改名／刪除與步驟列（2026-11-29）
+
+- 步驟列四步皆 `data-goto`；尚未匯入時點後三步只顯示提示。班級刪除移入 `db.deletedProjects`（含 `deletedAt`，30 天自動清除，於名單管理頁渲染時清理）；還原若重名加「（還原）」。測試：`tests/ui-round3.py`。
+
+## v1.14.1 補充觀察固定顯示（2026-11-29）
+
+- 使用者回報側邊欄空間足夠，個別觀察改為固定顯示；移除 `obsOpen`／`data-obs-toggle`。測試輔助函式 `OBS()` 仍相容（無按鈕即略過）。升版 v1.14.1。
+
+## v1.14.0 第 2 輪改版（2026-11-29）
+
+- 依使用者回報 12 項問題改版，規範見 docs/design/DESIGN.md〈10〉第 8 輪，模擬頁 docs/design/mockups/round2-workbench-export.html。新增 export-docs.mjs（匯出檔版面）、tests/export-docs.test.mjs、tests/ui-round2.py。
+- 升版 v1.14.0；NLG 2.8.0 核心不變。僅合成資料測試。

@@ -21,9 +21,21 @@ const newRecord=(seat,name,studentId='')=>({id:newId(),seat:clean(seat),name:tex
 const append=(a,b)=>[...new Set([a,b].filter(Boolean))].join('；');
 // `skipped` (optional array) collects rows that had a name but were dropped because the seat is blank / not a positive integer (issue #41).
 const seatProblem=v=>{const c=clean(v);return !c?'座號空白':!/^\d+$/.test(c)?'座號「'+c+'」不是純數字':Number(c)>0?'':'座號須大於 0';};
+// A header-less row may be "學號 座號 姓名", "座號 姓名", "姓名", in any cell/space/tab/comma split (issue: pasting 學號 failed).
+// Digits of 5+ are 學號, digits of 1–4 are 座號 (the first one wins), the remaining text is the name. No seat → row order.
+export function looseRecord(r,i=0){
+ let seat='',studentId='';const words=[];
+ // 多格資料的第一格若夾雜數字與文字（例如「甲01」），視為有問題的座號，交給 seatProblem 回報，不併進姓名（issue #41）。
+ const first=r.length>1?text(r[0]).normalize('NFKC'):'';
+ if(first&&/\d/.test(first)&&!/^\d+$/.test(first)&&!/\s/.test(first)){seat=first;r=r.slice(1);}
+ const tokens=r.flatMap(v=>text(v).normalize('NFKC').split(/[\s,，、;；\t]+/u)).filter(Boolean);
+ for(const t of tokens){if(/^\d+$/.test(t)){if(t.length>=5){if(!studentId)studentId=t;}else if(!seat)seat=t;}else words.push(t);}
+ const name=words.join(/[A-Za-z]/.test(words.join(''))?' ':'');
+ return newRecord(seat||i+1,name,studentId);
+}
 export function parseSheet(rows,{allowNames=false,skipped=null}={}){
  const hi=rows.findIndex(r=>r.some(v=>fields.name.includes(header(v))));
- if(hi<0){if(!allowNames)return [];return rows.map((r,row)=>({r,row})).filter(({r})=>r.some(v=>text(v))).map(({r,row},i)=>{let o;if(r.length>1)o=newRecord(r[0],r[1]);else{const value=text(r[0]),m=value.match(/^([0-9０-９]+)\s+(.+)$/u);o=m?newRecord(m[1],m[2]):newRecord(i+1,value);}o.row=row;return o;}).filter(o=>{const row=o.row;delete o.row;if(!o.name||/^\d+$/.test(clean(o.name)))return false;const why=seatProblem(o.seat);if(why){skipped?.push({row:row+1,name:o.name,reason:why});return false;}return true;});}
+ if(hi<0){if(!allowNames)return [];return rows.map((r,row)=>({r,row})).filter(({r})=>r.some(v=>text(v))).map(({r,row},i)=>{const o=looseRecord(r,i);o.row=row;return o;}).filter(o=>{const row=o.row;delete o.row;if(!o.name)return false;const why=seatProblem(o.seat);if(why){skipped?.push({row:row+1,name:o.name,reason:why});return false;}return true;});}
  const h=rows[hi].map(header),find=keys=>h.findIndex(v=>keys.includes(v));const ni=find(fields.name),si=find(fields.seat),ii=find(fields.studentId),ci=h.findIndex(v=>/評語/.test(v));
  return rows.slice(hi+1).map((r,k)=>({r,row:hi+1+k})).filter(({r,row})=>{if(!text(r[ni])||fields.name.includes(header(r[ni])))return false;if(si>=0){const why=seatProblem(r[si]);if(why){skipped?.push({row:row+1,name:text(r[ni]),reason:why});return false;}}return true;}).map(({r})=>r).map((r,i)=>{
   const o=newRecord(si>=0?r[si]:i+1,r[ni],ii>=0?r[ii]:'');

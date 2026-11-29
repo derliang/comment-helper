@@ -386,3 +386,77 @@ dialog::backdrop{background:var(--scrim)}
   .admin-panel>details>summary,.trash-panel>summary{min-height:44px}
 }
 @keyframes sheet-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+
+/* v1.14.0 第 2 輪改版（docs/design/DESIGN.md〈9〉2026-11-28 第 2 輪）：名單兩行、篩選標籤並排、向度說明完整顯示、評語框固定高度、觀察預設收起 */
+.split{grid-template-columns:300px minmax(0,1fr)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;padding-bottom:0}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;padding:2px 0;line-height:1.2;border-radius:var(--r2);flex:none}
+.seg button small{font-size:11.5px;font-weight:600}
+.seg button b{font-size:14px;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true] small{color:#dbe7e3}
+.row{grid-template-columns:30px minmax(0,1fr) auto;gap:3px 8px;padding:7px 14px;min-height:54px}
+.row .seat{grid-row:1/3;align-self:center}
+.row .nm{grid-column:2;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}
+.row .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rt{grid-column:3;grid-row:1;display:block}
+.row .dots{grid-column:2;grid-row:2;display:flex}
+.row .rstar{grid-column:3;grid-row:2;justify-self:end;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.row .rstar:not(:empty)::before{content:"★ ";color:var(--c3)}
+.rate{grid-template-columns:92px 244px minmax(0,1fr);gap:4px 12px;padding:2px 0;min-height:48px}
+.lv{grid-template-columns:repeat(5,44px);gap:6px}
+.lv button{min-height:44px;font-size:16px}
+.rate .lvt{white-space:normal;overflow:visible;text-overflow:clip;font-size:12.5px;line-height:1.4;color:var(--ink2);min-width:0}
+.rate .lvt b{color:var(--ink);font-weight:650}
+.rubric-now{display:none}
+.preview textarea.ta{flex:none;height:calc(4 * 1.8 * 15px + 20px);min-height:0;line-height:1.8;resize:none}
+.comment-pane textarea.ta{height:calc(5 * 1.6 * 14px + 20px);min-height:0;line-height:1.6;font-size:14px;resize:vertical}
+.comment-pane h3 small{font-weight:400;color:var(--ink2);margin-left:8px;font-size:12.5px}
+.more-actions{display:inline-block}.more-actions>summary{list-style:none;cursor:pointer}.more-actions>summary::-webkit-details-marker{display:none}
+.more-actions[open]{flex-basis:100%}.more-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.abar .btn{min-height:44px;min-width:110px}
+.abar .pri{min-width:140px}
+.foot{text-align:center}
+@media(min-width:1000px){
+  .detail>article{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+  .detail>article>.two>.card{flex:0 0 auto;overflow:visible}
+  .detail>article>.two{overflow:auto}
+  .preview{height:auto}
+}
+@media(max-width:999px){
+  .split{grid-template-columns:240px minmax(0,1fr)}
+  .dots{display:flex}
+  .rate{grid-template-columns:84px 244px minmax(0,1fr)}
+  .rate .lvt{grid-column:auto}
+  .detail>article>.two{grid-template-columns:1fr}
+}
+@media(max-width:639px){
+  .split{grid-template-columns:1fr}
+  .row{min-height:60px;padding:8px 14px}
+  .rate{grid-template-columns:64px minmax(0,1fr);gap:0 8px;padding:0;min-height:44px}
+  .rate label{font-size:13px}
+  .rate .lvt{display:none}
+  .lv{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .rubric-now{display:block;margin-top:6px;background:var(--sunken);border-radius:6px;padding:6px 8px;font-size:12.5px;line-height:1.4;min-height:52px;color:var(--ink2)}
+  .rubric-now b{color:var(--ink)}
+  .score-pane h3 small{display:none}
+  .detail{gap:8px}
+  .abar .btn{flex:1;min-width:0}
+  .abar .pri{flex:1.4}
+}
+/* 學生名單批次操作 */
+.cbcol{width:44px;text-align:center}.cbcol input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+.admin-table tr.picked td{background:var(--accent-soft)}
+.batch-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border-radius:var(--r2);background:var(--ink);color:#fff}
+.batch-bar .sp{flex:1}
+.batch-bar button{min-height:34px;background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:var(--r1);padding:0 12px;font-weight:600}
+.batch-bar button.danger-outline{border-color:#ffb4b4;color:#ffd5d5}
+.batch-bar button:hover{background:#ffffff1f}
+#confirmDialog{width:min(420px,calc(100vw - 32px))}
+#confirmDialog .btn.dng{background:var(--surface);border:1px solid var(--danger-line);color:var(--danger);font-weight:600;padding:0 14px;border-radius:var(--r1)}
+
+/* v1.14.2 班級改名／刪除、步驟列可隨時前往 */
+#adminRename,#adminDelete{white-space:nowrap}
+.rs[data-goto]{cursor:pointer;border-radius:8px;padding:4px 6px;margin:-4px -6px}
+.rs[data-goto]:hover{background:var(--new-bg)}
+.rs[data-goto]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.trash-row .danger-outline{margin-left:6px}

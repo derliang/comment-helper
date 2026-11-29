@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評語小幫手改版稿</title>
+<style>
+/* 版面概念：沿用 DESIGN.md tokens（專案刻意僅淺色）。本輪只動結構：評分頁一屏放完、名單兩行、新增班級、批次操作、匯出檔。全部假資料。 */
+:root{
+  --font:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --page:#dde4e1;--bg:#f3f6f4;--surface:#ffffff;--sunken:#eaf0ed;
+  --ink:#17302b;--ink2:#4b5f59;--line:#dbe3e0;--line2:#bfcbc7;
+  --accent:#14604d;--accent-d:#0e4a3b;--accent-soft:#e2f0ea;
+  --done-fg:#1f6b42;--done-bg:#e0f2e6;--doing-fg:#8a5a0c;--doing-bg:#fdeed0;--new-fg:#52645e;--new-bg:#e9eeec;
+  --warn-fg:#7d4f0b;--warn-bg:#fff3dc;--danger:#b32631;--danger-bg:#fff2f2;--danger-line:#e8b4b8;
+  --c5:#16a34a;--p5:#dcfce7;--t5:#15803d;--c4:#84cc16;--p4:#ecfccb;--t4:#53782d;--c3:#eab308;--p3:#fef9c3;--t3:#8a6a10;
+  --c2:#f97316;--p2:#ffedd5;--t2:#b45309;--c1:#dc2626;--p1:#fee2e2;--t1:#b91c1c;
+  --r1:6px;--r2:10px;--r3:14px;--pop:0 10px 30px #12312a2e;--scrim:#16332680;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--page);color:var(--ink)}
+body{margin:0;font:14px/1.6 var(--font);padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:0}h3{font-size:14px;margin:0}
+.muted{color:var(--ink2)}.num{font-variant-numeric:tabular-nums}
+.head p{margin:2px 0;max-width:86ch}
+.map{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.map a{display:block;padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line2);color:var(--ink);text-decoration:none;font-weight:650}
+.map a:hover{border-color:var(--accent);color:var(--accent-d)}
+.sec{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:18px 20px 24px;min-width:0}
+.sec>header{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}
+.tag{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1px 10px;font-weight:700;font-size:13px}
+.ids{display:inline-flex;gap:6px;flex-wrap:wrap}
+.ids i{font-style:normal;background:var(--accent-soft);color:var(--accent-d);border-radius:99px;padding:0 9px;font-size:12px;font-weight:650}
+.sum{margin:4px 0 12px;max-width:92ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0 16px}
+.facts div{background:var(--sunken);border-radius:var(--r2);padding:10px 12px;min-width:0}
+.facts b{display:block;font-size:12px;color:var(--ink2);margin-bottom:2px}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.col{min-width:0}
+.cap{font-size:12px;font-weight:650;color:var(--ink2);margin:0 0 6px}
+.dw{position:relative;overflow:hidden}
+.dev{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--bg);border:1px solid var(--line2);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.dev button,.card button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 元件 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border:1px solid var(--line2);background:var(--surface);border-radius:var(--r1);font-weight:600;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.pri:hover{background:var(--accent-d)}
+.btn.sub{background:var(--accent-soft);border-color:#b9d8cb;color:var(--accent-d)}
+.btn.dng{background:var(--surface);border-color:var(--danger-line);color:var(--danger)}
+.btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:var(--sunken)}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn.big{min-height:44px;padding:0 18px}
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap}
+.chip.done{background:var(--done-bg);color:var(--done-fg)}.chip.doing{background:var(--doing-bg);color:var(--doing-fg)}.chip.new{background:var(--new-bg);color:var(--new-fg)}.chip.soft{background:var(--accent-soft);color:var(--accent-d)}.chip.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.top{display:flex;align-items:center;gap:20px;height:56px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:15px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:750}
+.tabs{display:flex;gap:4px;height:100%}
+.tab{display:flex;align-items:center;padding:0 14px;border-bottom:3px solid transparent;font-weight:600;color:var(--ink2);white-space:nowrap}
+.tab.on{color:var(--accent-d);border-bottom-color:var(--accent)}
+.saved{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--done-fg);font-weight:600;white-space:nowrap}
+.saved:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c5)}
+.ctx{display:flex;align-items:center;gap:12px;height:52px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.sel{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r1);background:var(--surface);font-weight:650;white-space:nowrap}
+.sel:after{content:"▾";color:var(--ink2);font-size:11px}
+.steps{display:flex;gap:14px;align-items:center;color:var(--ink2);font-size:12.5px;margin-left:6px;white-space:nowrap}
+.steps b{color:var(--ink)}
+.sp{flex:1}
+/* 名單 */
+.roster{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.rhead{padding:10px 12px 8px;display:flex;flex-direction:column;gap:8px;flex:none}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.bar span.t{width:30px}.bar span.n{margin-left:auto;font-variant-numeric:tabular-nums}
+.track{flex:1;height:6px;border-radius:99px;background:var(--sunken);overflow:hidden}.track i{display:block;height:100%;background:var(--accent)}
+.search{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r1);color:var(--ink2);background:var(--surface)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:42px;border-radius:var(--r2);border:1px solid var(--line2);background:var(--surface);color:var(--ink);line-height:1.2;padding:2px 0}
+.seg button small{font-size:11.5px;color:var(--ink2)}
+.seg button b{font-size:14px;font-variant-numeric:tabular-nums}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}.seg button.on small{color:#dbe7e3}
+.list{overflow:hidden;flex:1;min-height:0;border-top:1px solid var(--line)}
+.rw{display:grid;grid-template-columns:26px 1fr auto;column-gap:8px;align-items:center;padding:7px 12px;border-bottom:1px solid var(--line);min-height:54px;border-left:3px solid transparent}
+.rw.sel2{background:var(--accent-soft);border-left-color:var(--accent)}
+.rw .no{color:var(--ink2);font-variant-numeric:tabular-nums;grid-row:1/3}
+.rw .nm{font-weight:650;display:flex;align-items:center;gap:6px;min-width:0}
+.rw .nm .flag{color:var(--c1);font-size:12px}
+.rw .st{justify-self:end}
+.rw .l2{grid-column:2/4;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.dots{display:flex;gap:3px}.dots i{width:16px;height:6px;border-radius:3px;background:var(--sunken);border:1px solid var(--line)}
+.dots i.d5{background:var(--c5);border-color:var(--c5)}.dots i.d4{background:var(--c4);border-color:var(--c4)}.dots i.d3{background:var(--c3);border-color:var(--c3)}.dots i.d2{background:var(--c2);border-color:var(--c2)}.dots i.d1{background:var(--c1);border-color:var(--c1)}
+.star{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}.star:before{content:"★ ";color:var(--c3)}
+/* 評分面板 */
+.main{display:flex;flex-direction:column;gap:12px;padding:14px 16px;min-width:0;min-height:0;flex:1}
+.title{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.title h2{font-size:21px;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;min-width:0}
+.card h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.cards{display:grid;gap:14px;min-height:0;flex:1;align-items:start}
+.rate{display:grid;grid-template-columns:92px auto 1fr;gap:12px;align-items:center;min-height:48px;padding:2px 0;border-bottom:1px dashed var(--line)}
+.rate:last-of-type{border-bottom:0}
+.rl{font-weight:650}
+.keys{display:flex;gap:6px}
+.lv{width:44px;height:44px;border-radius:var(--r1);border:1px solid transparent;font-size:16px;font-weight:700;display:grid;place-items:center;background:var(--p);color:var(--t);font-variant-numeric:tabular-nums}
+.lv.l5{--p:var(--p5);--t:var(--t5);--c:var(--c5)}.lv.l4{--p:var(--p4);--t:var(--t4);--c:var(--c4)}.lv.l3{--p:var(--p3);--t:var(--t3);--c:var(--c3)}.lv.l2{--p:var(--p2);--t:var(--t2);--c:var(--c2)}.lv.l1{--p:var(--p1);--t:var(--t1);--c:var(--c1)}
+.lv.on{background:var(--c);color:#fff;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.lv.l4.on,.lv.l3.on{color:var(--ink)}
+.rd{font-size:12.5px;line-height:1.4;color:var(--ink2);min-width:0}
+.rd b{color:var(--ink);font-weight:650}
+.quick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.fold{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:var(--r1);background:var(--sunken);font-weight:600;font-size:13px}
+.ta{border:1px solid var(--line2);border-radius:var(--r1);padding:8px 10px;background:var(--surface);color:var(--ink);line-height:1.8;font-size:15px}
+.ta.cmt{background:var(--accent-soft);border-color:#c5ddd1;height:calc(4 * 1.8em + 18px)}
+.ta.obs{height:calc(5 * 1.6em + 18px);line-height:1.6;font-size:14px;color:var(--ink2)}
+.gauge{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:6px 0 10px}
+.gauge .g{position:relative;flex:1;height:6px;border-radius:99px;background:var(--sunken)}
+.gauge .g i{position:absolute;left:84%;width:16%;top:0;bottom:0;background:#b9d8cb;border-radius:99px}.gauge .g i:before{content:none}
+.gauge .g u{position:absolute;top:-3px;width:3px;height:12px;background:var(--ink);border-radius:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.nav{display:flex;align-items:center;gap:10px;flex:none}
+.nav .hint{color:var(--ink2);font-size:12.5px;margin-right:auto}
+/* 手機 */
+.m-top{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.m-tab{display:grid;grid-template-columns:repeat(3,1fr);height:56px;background:var(--surface);border-top:1px solid var(--line);flex:none}
+.m-tab span{display:grid;place-items:center;font-size:12.5px;font-weight:600;color:var(--ink2)}.m-tab span.on{color:var(--accent-d);box-shadow:inset 0 3px 0 var(--accent)}
+/* 對話框與表格 */
+.back{background:var(--scrim);border-radius:var(--r2);padding:24px 16px;display:flex;justify-content:center;align-items:flex-start;min-width:0}
+.modal{background:var(--surface);border-radius:16px;box-shadow:var(--pop);width:min(560px,100%);padding:20px 22px;min-width:0}
+.modal h3{font-size:19px;margin-bottom:6px}
+.modal .act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.modal .act .l{margin-right:auto}
+.field{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+.field label{font-weight:650;font-size:13px}
+.inp{min-height:40px;padding:6px 10px;border:1px solid var(--line2);border-radius:var(--r1);background:var(--surface);display:flex;align-items:center}
+.inp.focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.issue{border-radius:var(--r2);padding:8px 12px;background:var(--warn-bg);color:var(--warn-fg);font-size:13px}
+.result{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--surface)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{background:var(--sunken);text-align:left;padding:8px 10px;font-weight:650;color:var(--ink2);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tr.picked td{background:var(--accent-soft)}
+.cb{width:20px;height:20px;border:2px solid var(--line2);border-radius:5px;background:var(--surface);display:inline-grid;place-items:center;vertical-align:middle;font-size:13px;line-height:1;color:#fff}
+.cb.on{background:var(--accent);border-color:var(--accent)}
+.cb.mix{background:var(--accent);border-color:var(--accent)}
+.sel-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--ink);color:#fff;border-radius:var(--r2);margin:10px 0}
+.sel-bar .btn{min-height:34px;background:transparent;color:#fff;border-color:#ffffff66}
+.sel-bar .btn.dng{border-color:#ffb4b4;color:#ffd5d5}
+.pop{width:min(260px,100%);background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:var(--pop);padding:6px}
+.pop div{padding:8px 10px;border-radius:var(--r1);display:flex;gap:8px;align-items:center}
+.pop div.on{background:var(--accent-soft);font-weight:650}
+.pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.pop .add{color:var(--accent-d);font-weight:650}
+.scroll{overflow-x:auto;min-width:0}
+/* Excel／Word 模擬 */
+.xlw{border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;background:#fff;min-width:0}
+.xlt{display:flex;gap:2px;background:#e6ebe8;padding:6px 8px 0;font-size:12px}.xlt span{padding:4px 12px;border-radius:6px 6px 0 0;background:#d3dbd7;color:var(--ink2)}.xlt span.on{background:#fff;color:var(--ink);font-weight:650}
+.xl{border-collapse:collapse;font-size:12.5px;width:100%;background:#fff;table-layout:fixed}
+.xl td,.xl th{border:1px solid #d6dedb;padding:5px 8px;vertical-align:top;word-break:break-all}
+.xl th{background:#eef2f0;color:#5b6d67;font-weight:500;text-align:center;font-size:11px}
+.xl .rn{width:30px;background:#eef2f0;color:#5b6d67;text-align:center;font-size:11px;padding:5px 2px}
+.xl .ttl{font-size:17px;font-weight:700;color:#fff;background:var(--accent);border-color:var(--accent)}
+.xl .meta{background:#eef6f2;color:var(--ink);border-color:#d6dedb}
+.xl .meta b{color:var(--accent-d)}
+.xl .hd{background:var(--ink);color:#fff;font-weight:650;text-align:center}
+.xl .cm{background:#fffdf3;font-size:13px;line-height:1.55}
+.xl .gr{color:#7a8a85}
+.xl .warn{background:var(--warn-bg);color:var(--warn-fg);font-weight:650}
+.xl td.s5{background:var(--p5);color:var(--t5);text-align:center;font-weight:700}.xl td.s4{background:var(--p4);color:var(--t4);text-align:center;font-weight:700}.xl td.s3{background:var(--p3);color:var(--t3);text-align:center;font-weight:700}.xl td.s2{background:var(--p2);color:var(--t2);text-align:center;font-weight:700}.xl td.s1{background:var(--p1);color:var(--t1);text-align:center;font-weight:700}
+.paper{background:#fff;border:1px solid var(--line2);box-shadow:var(--pop);width:620px;padding:46px 46px 30px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1d1d1d;font-size:12pt;line-height:1.6}
+.paper h4{font-size:19pt;margin:0 0 4px;color:var(--accent-d)}
+.paper .pm{font-size:11pt;color:#4b5f59;border-bottom:2px solid var(--accent);padding-bottom:8px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.paper table{border-collapse:collapse;width:100%;font-size:12pt}
+.paper th{background:var(--accent);color:#fff;padding:5px 8px;text-align:left;font-weight:600}
+.paper td{padding:7px 8px;border-bottom:1px solid #cfd9d5;vertical-align:top}
+.paper tr{break-inside:avoid}
+.paper .foot{margin-top:14px;font-size:10pt;color:#6a7a75;display:flex;justify-content:space-between;border-top:1px solid #cfd9d5;padding-top:6px}
+.sheetscroll{overflow-x:auto;max-width:100%}
+.note{margin-top:14px;padding:10px 14px;border-radius:var(--r2);background:var(--warn-bg);color:var(--warn-fg);max-width:92ch}
+.note b{color:var(--ink)}
+.next{margin-top:16px;color:var(--ink2)}
+@media (max-width:640px){.sec{padding:14px 14px 18px}}
+</style>
+</head><body>
+
+<div class="wrap">
+<div class="head">
+  <h1>評語小幫手改版稿　第 2 輪</h1>
+  <p class="muted">2026-11-28（台北）· 沿用 DESIGN.md 的色彩、字型與元件，只動結構。全部是假資料。你寫下的 12 項問題，在這裡依序各有一個區塊。請直接在要改的地方留言。</p>
+  <ul class="map">
+    <li><a href="#s1">#1 匯入名單</a></li><li><a href="#s2">#2 新增班級</a></li><li><a href="#s3">#3 #4 #5 #6 #7 #10 #11 評分頁</a></li><li><a href="#s4">#8 頁尾置中</a></li><li><a href="#s5">#9 批次操作</a></li><li><a href="#s6">#12 匯出檔</a></li><li><a href="#ask">需要你定的事</a></li>
+  </ul>
+</div>
+
+<!-- 1 匯入 -->
+<section class="sec" id="s1">
+  <header><h2><span class="tag">1</span> 匯入學生名單</h2><span class="ids"><i>#1</i></span></header>
+  <p class="sum">這一項主要是辨識規則的修正，畫面改動很小：說明文字講清楚認得哪些格式，預覽結果列出每一位的學號、座號、姓名，讓你在按下「新增」之前就看得到有沒有認對。</p>
+  <div class="facts">
+    <div><b>認得的格式（新）</b>「學號 座號 姓名」「座號 姓名」「姓名」，欄位之間用空白、Tab 或逗號隔開；直接從 Excel 複製的表格也可以。</div>
+    <div><b>辨識規則</b>5 位以上的數字視為學號，1～2 位數字視為座號，其餘文字視為姓名；順序不拘。</div>
+    <div><b>預覽先行</b>按「預覽匯入」才會列出結果；有看不懂的列會標示是哪一列、為什麼，不會整批失敗。</div>
+  </div>
+  <div class="row">
+    <div class="col" style="flex:1 1 440px">
+      <p class="cap">桌機與平板：貼上含學號的名單，預覽成功</p>
+      <div class="back"><div class="modal">
+        <h3>匯入學生名單</h3>
+        <p class="muted" style="margin:0">可貼上 Excel 表格（學號、座號、姓名）或每行一個姓名；也可選擇 Excel、Word 或文字檔。</p>
+        <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><span class="btn sm">選擇檔案</span><span class="muted">未選擇任何檔案</span></div>
+        <div class="ta" style="margin-top:10px;height:96px;line-height:1.55;font-size:14px;font-family:ui-monospace,Consolas,monospace;overflow:hidden">310001  01  王小明<br>310002  02  陳大文<br>310003  03  林小美<br>310004  04  張志明</div>
+        <div class="result" style="margin-top:10px">辨識 4 人；預計新增 4 人、補入 0 人、衝突 0 筆</div>
+        <div class="scroll" style="margin-top:8px;border:1px solid var(--line);border-radius:var(--r2)"><table class="tbl"><tr><th>學號</th><th>座號</th><th>姓名</th><th>結果</th></tr>
+          <tr><td>310001</td><td>01</td><td>王小明</td><td><span class="chip done">新增</span></td></tr>
+          <tr><td>310002</td><td>02</td><td>陳大文</td><td><span class="chip done">新增</span></td></tr>
+          <tr><td>310003</td><td>03</td><td>林小美</td><td><span class="chip done">新增</span></td></tr></table></div>
+        <div class="act"><span class="btn l">取消</span><span class="btn sub">預覽匯入</span><span class="btn pri">新增至目前班級</span></div>
+      </div></div>
+    </div>
+    <div class="col" style="flex:1 1 360px">
+      <p class="cap">有一列看不懂時：標示哪一列、原因與下一步</p>
+      <div class="back"><div class="modal">
+        <h3>匯入學生名單</h3>
+        <div class="ta" style="height:84px;line-height:1.55;font-size:14px;font-family:ui-monospace,Consolas,monospace;overflow:hidden">310001  01  王小明<br>310002  02  陳大文<br>？？？</div>
+        <div class="result" style="margin-top:10px">辨識 2 人；預計新增 2 人、補入 0 人、衝突 0 筆</div>
+        <div class="issue" role="alert" style="margin-top:8px">第 3 列「？？？」沒有找到姓名。請修改這一列，或刪掉它再預覽；其他列不受影響，仍可先新增。</div>
+        <div class="act"><span class="btn l">取消</span><span class="btn sub">預覽匯入</span><span class="btn pri">新增至目前班級</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 新增班級 -->
+<section class="sec" id="s2">
+  <header><h2><span class="tag">2</span> 新增班級</h2><span class="ids"><i>#2</i></span></header>
+  <p class="sum">兩個班級下拉選單（評語工作台頂端、設定與備份的學生名單管理）都在最下方加一項「＋ 新增班級」。點了開一個只填班級名稱的小對話框，建立後自動切到新班級，再用既有的「匯入名單」匯入學生。</p>
+  <div class="note" style="margin:0 0 14px"><b>我查程式時發現：</b>目前其實已有「新增學期班級」，但藏在「更多工具 → 班級」裡，不在班級下拉選單旁，所以不容易找到。這一版把入口移到下拉選單，「更多工具」裡的那一項保留。</div>
+  <div class="row">
+    <div class="col" style="flex:0 1 300px">
+      <p class="cap">下拉選單（兩處共用）</p>
+      <div class="back" style="justify-content:flex-start"><div class="pop">
+        <div class="on">✓ 新學期班級</div><div>三年二班</div><hr><div class="add">＋ 新增班級…</div>
+      </div></div>
+    </div>
+    <div class="col" style="flex:1 1 380px">
+      <p class="cap">對話框：桌機置中，手機自底部滑出</p>
+      <div class="back"><div class="modal" style="width:min(440px,100%)">
+        <h3>新增班級</h3>
+        <p class="muted" style="margin:0">建立後會切換到這個班級。接著用「匯入名單」加入學生。</p>
+        <div class="field"><label>班級名稱</label><div class="inp focus">三年二班</div></div>
+        <div class="issue" style="display:none"></div>
+        <div class="act"><span class="btn l">取消</span><span class="btn pri">建立班級</span></div>
+      </div></div>
+    </div>
+    <div class="col" style="flex:1 1 300px">
+      <p class="cap">名稱重複時的錯誤畫面</p>
+      <div class="back"><div class="modal" style="width:min(440px,100%)">
+        <h3>新增班級</h3>
+        <div class="field"><label>班級名稱</label><div class="inp focus">新學期班級</div></div>
+        <div class="issue" role="alert">已經有叫「新學期班級」的班級。請換一個名稱，例如加上學年或導師姓氏。</div>
+        <div class="act"><span class="btn l">取消</span><span class="btn pri">建立班級</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 評分頁 -->
+<section class="sec" id="s3">
+  <header><h2><span class="tag">3</span> 評分頁：一屏放完、不捲動</h2><span class="ids"><i>#3</i><i>#4</i><i>#5</i><i>#6</i><i>#7</i><i>#10</i><i>#11</i></span></header>
+  <p class="sum">以 11/28 已選定的「1A 評分＋評語並排」為底，把你這輪講的問題都併進來。重點：左欄名單每位兩行、篩選標籤四格並排不捲動；中間每個向度的說明完整寫出；右邊評語框固定能放下 50 字，觀察框要打字時再展開並且夠高；底部只有「上一位」「下一位」，六向度都打完分數就自動標「已評」。</p>
+  <div class="facts">
+    <div><b>#3 空間分配</b>空白區拿掉，評分、說明、評語同畫面；名單與評分各自內部捲動的需要降到最低。</div>
+    <div><b>#4 篩選標籤</b>四個標籤等寬並排（標籤名＋數字上下疊），沒有水平捲軸。</div>
+    <div><b>#5 向度說明</b>每個向度選定分數的說明完整顯示，空間不夠時列高自動增加，不再用「…」截斷。</div>
+    <div><b>#6 評語框</b>高度固定為 4 行，50 字上限在任何寬度都放得下，永不出現捲軸。</div>
+    <div><b>#7 觀察框</b>預設收起；點「＋ 補充觀察」展開成 5 行高的輸入框，要多打字不會擠。</div>
+    <div><b>#10 名單列</b>每位兩行：座號、姓名、旗標、狀態；六色條與星等。一屏多看約 4 位。</div>
+    <div><b>#11 已評判定</b>沒有「完成評分」。六個向度都有分數＝已評；有 1～5 個＝評分中；清掉任一分就退回評分中。</div>
+  </div>
+  <p class="cap">桌機 1280×720（含頂端導覽與情境列）：預設狀態</p>
+  <div class="row"><div class="col" style="flex:1 1 100%" id="dDesk"></div></div>
+  <p class="cap" style="margin-top:20px">桌機：點「＋ 補充觀察」展開後</p>
+  <div class="row"><div class="col" style="flex:1 1 100%" id="dObs"></div></div>
+  <div class="row" style="margin-top:20px">
+    <div class="col" style="flex:0 1 820px;width:100%"><p class="cap">平板 820×1000</p><div id="dTab"></div></div>
+    <div class="col" style="flex:0 1 390px;width:100%"><p class="cap">手機 390×720（評分與評語同一屏；底部分頁列＋上一位／下一位）</p><div id="dMob"></div></div>
+  </div>
+  <div class="note"><b>手機高度的限制：</b>這一屏需要約 700px 的可視高度。比這更矮的手機（例如舊款 SE）會讓向度說明條自動縮成一行，評語框仍維持完整、不出現捲軸。這是我估算的，實作時會量測。</div>
+</section>
+
+<!-- 4 頁尾 -->
+<section class="sec" id="s4">
+  <header><h2><span class="tag">4</span> 頁尾置中</h2><span class="ids"><i>#8</i></span></header>
+  <p class="sum">頁尾文字改成對齊內容區的中線，三個分頁都一樣。這是小修，不另出畫面，用文字說明：頁尾置於與主內容相同的最大寬度容器內，文字水平置中。</p>
+  <div style="border:1px solid var(--line);border-radius:var(--r2);background:var(--bg);padding:14px;max-width:760px">
+    <p class="cap">示意（頁面內容區中線＝頁尾文字中線）</p>
+    <div style="height:44px;border:1px dashed var(--line2);border-radius:8px;display:grid;place-items:center;color:var(--ink2)">主內容區</div>
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px;text-align:center;font-size:12.5px;color:var(--ink2)">智慧評語小幫手（Comment Helper）v1.13.0 · GitHub 原始碼 · 資料保存在此瀏覽器</div>
+  </div>
+</section>
+
+<!-- 5 批次 -->
+<section class="sec" id="s5">
+  <header><h2><span class="tag">5</span> 學生名單管理：多選、全選與批次操作</h2><span class="ids"><i>#9</i></span></header>
+  <p class="sum">表格最前面加勾選欄，表頭的勾選框可全選（部分選取時顯示橫線）。有選取時，表格上方出現一條深色的批次列：「已選 n 位」、批次清除評分、批次移除、取消選取。這兩個動作都會先出確認，說明會發生什麼與能不能還原。</p>
+  <div class="row">
+    <div class="col" style="flex:2 1 520px">
+      <p class="cap">桌機：已選 3 位</p>
+      <div class="sel-bar"><b>已選 3 位</b><span class="sp"></span><span class="btn sm">清除評分</span><span class="btn sm dng">移除</span><span class="btn sm ghost" style="color:#fff">取消選取</span></div>
+      <div class="scroll" style="border:1px solid var(--line);border-radius:var(--r2)"><table class="tbl">
+        <tr><th style="width:40px"><span class="cb mix">–</span></th><th>學號</th><th>座號</th><th>姓名</th><th>評分狀態</th><th>操作</th></tr>
+        <tr class="picked"><td><span class="cb on">✓</span></td><td>310001</td><td>01</td><td>王小明</td><td>已評</td><td><span class="btn sm">編輯</span> <span class="btn sm dng">移除</span></td></tr>
+        <tr class="picked"><td><span class="cb on">✓</span></td><td>310002</td><td>02</td><td>陳大文</td><td>已評</td><td><span class="btn sm">編輯</span> <span class="btn sm dng">移除</span></td></tr>
+        <tr class="picked"><td><span class="cb on">✓</span></td><td>310003</td><td>03</td><td>林小美</td><td>評分中</td><td><span class="btn sm">編輯</span> <span class="btn sm dng">移除</span></td></tr>
+        <tr><td><span class="cb"></span></td><td>310004</td><td>04</td><td>張志明</td><td>尚未評</td><td><span class="btn sm">編輯</span> <span class="btn sm dng">移除</span></td></tr>
+        <tr><td><span class="cb"></span></td><td>310005</td><td>05</td><td>李雅婷</td><td>尚未評</td><td><span class="btn sm">編輯</span> <span class="btn sm dng">移除</span></td></tr>
+      </table></div>
+    </div>
+    <div class="col" style="flex:1 1 320px">
+      <p class="cap">確認：批次移除（可還原）</p>
+      <div class="back"><div class="modal" style="width:min(400px,100%)">
+        <h3>移除 3 位學生？</h3>
+        <p style="margin:0">會移入本機回收區，之後可以在「已移除學生」還原，評分與評語都保留。</p>
+        <div class="act"><span class="btn l">取消</span><span class="btn dng">移除 3 位</span></div>
+      </div></div>
+      <p class="cap" style="margin-top:14px">確認：批次清除評分（無法還原）</p>
+      <div class="back"><div class="modal" style="width:min(400px,100%)">
+        <h3>清除 3 位學生的評分？</h3>
+        <div class="issue">六個向度的分數與目前的評語都會清掉，狀態回到「尚未評」。這個動作沒有還原。已保護的學生會略過。</div>
+        <div class="act"><span class="btn l">取消</span><span class="btn dng">清除評分</span></div>
+      </div></div>
+    </div>
+  </div>
+  <p class="cap" style="margin-top:16px">手機：勾選欄加座號、姓名、狀態；批次列固定在畫面下方</p>
+  <div style="max-width:390px;width:100%"><div id="dMob2"></div></div>
+</section>
+
+<!-- 6 匯出 -->
+<section class="sec" id="s6">
+  <header><h2><span class="tag">6</span> 匯出檔的版面</h2><span class="ids"><i>#12</i></span></header>
+  <p class="sum">三種檔案都加上標題區：班級、匯出時間（台北）、學生人數與已評人數；表頭有顏色、欄寬適當、凍結表頭。評語是你「一位一位貼」到成績系統，所以評語單獨一格、一位學生一列，不和其他文字混在同一格，點一下就能複製。未評的學生也保留一列，狀態標「尚未評」，座號才對得上。</p>
+  <p class="cap">① 期末評語 Excel（給你貼進成績系統）</p>
+  <div class="xlw"><div class="xlt"><span class="on">期末評語</span></div><div class="sheetscroll"><table class="xl" style="min-width:760px">
+    <colgroup><col style="width:30px"><col style="width:60px"><col style="width:90px"><col style="width:90px"><col><col style="width:56px"><col style="width:76px"></colgroup>
+    <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+    <tr><td class="rn">1</td><td colspan="6" class="ttl">三年二班　期末評語</td></tr>
+    <tr><td class="rn">2</td><td colspan="6" class="meta">匯出時間 <b>2026-11-28 14:35（台北）</b>　·　全班 <b>46</b> 位　·　已評 <b>44</b> 位　·　尚未評 <b>2</b> 位</td></tr>
+    <tr><td class="rn">3</td><td colspan="6" class="meta gr">評語欄一格一位，點選儲存格即可複製。</td></tr>
+    <tr><td class="rn">4</td><td class="hd">座號</td><td class="hd">姓名</td><td class="hd">學號</td><td class="hd">評語</td><td class="hd">字數</td><td class="hd">狀態</td></tr>
+    <tr><td class="rn">5</td><td>01</td><td>王小明</td><td class="gr">310001</td><td class="cm">能維持周遭環境整潔，日常生活表現亦良好；盼能培養言行一致、守信負責的態度，使待人處事更值得信賴。</td><td>47</td><td>已評</td></tr>
+    <tr><td class="rn">6</td><td>02</td><td>陳大文</td><td class="gr">310002</td><td class="cm">主動維護教室環境，也樂於服務班級；若能建立生活自律與準時習慣，表現將更完整。</td><td>45</td><td>已評</td></tr>
+    <tr><td class="rn">7</td><td>03</td><td>林小美</td><td class="gr">310003</td><td class="cm"></td><td class="gr">—</td><td class="warn">尚未評</td></tr>
+  </table></div></div>
+  <p class="cap" style="margin-top:20px">② 教師內部紀錄 Excel（含分數，不給學生與家長）</p>
+  <div class="xlw"><div class="xlt"><span class="on">評分總表</span><span>向度準則</span></div><div class="sheetscroll"><table class="xl" style="min-width:900px">
+    <colgroup><col style="width:30px"><col style="width:46px"><col style="width:80px"><col style="width:70px"><col style="width:48px"><col style="width:48px"><col style="width:48px"><col style="width:48px"><col style="width:48px"><col style="width:48px"><col style="width:52px"><col></colgroup>
+    <tr><td class="rn">1</td><td colspan="11" class="ttl">三年二班　教師內部紀錄（請勿提供學生或家長）</td></tr>
+    <tr><td class="rn">2</td><td colspan="11" class="meta">匯出時間 <b>2026-11-28 14:35（台北）</b>　·　全班 <b>46</b> 位　·　已評 <b>44</b> 位　·　班級平均 <b>3.8</b></td></tr>
+    <tr><td class="rn">3</td><td class="hd">座號</td><td class="hd">姓名</td><td class="hd">學號</td><td class="hd">生活</td><td class="hd">整潔</td><td class="hd">禮節</td><td class="hd">服務</td><td class="hd">誠信</td><td class="hd">自律</td><td class="hd">平均</td><td class="hd">評語</td></tr>
+    <tr><td class="rn">4</td><td>01</td><td>王小明</td><td class="gr">310001</td><td class="s5">5</td><td class="s4">4</td><td class="s3">3</td><td class="s2">2</td><td class="s3">3</td><td class="s1">1</td><td>3.0</td><td class="cm">能維持周遭環境整潔，日常生活表現亦良好…</td></tr>
+    <tr><td class="rn">5</td><td>02</td><td>陳大文</td><td class="gr">310002</td><td class="s5">5</td><td class="s5">5</td><td class="s4">4</td><td class="s4">4</td><td class="s5">5</td><td class="s4">4</td><td>4.5</td><td class="cm">主動維護教室環境，也樂於服務班級…</td></tr>
+  </table></div></div>
+  <p class="cap" style="margin-top:20px">③ 期末評語 Word（A4 直式，可直接列印或貼上）</p>
+  <div class="sheetscroll"><div class="paper">
+    <h4>三年二班　期末評語</h4>
+    <div class="pm"><span>匯出時間：2026-11-28 14:35（台北）</span><span>全班 46 位</span><span>已評 44 位</span></div>
+    <table><tr><th style="width:52px">座號</th><th style="width:84px">姓名</th><th>評語</th></tr>
+      <tr><td>01</td><td>王小明</td><td>能維持周遭環境整潔，日常生活表現亦良好；盼能培養言行一致、守信負責的態度，使待人處事更值得信賴。</td></tr>
+      <tr><td>02</td><td>陳大文</td><td>主動維護教室環境，也樂於服務班級；若能建立生活自律與準時習慣，表現將更完整。</td></tr>
+      <tr><td>03</td><td>林小美</td><td style="color:#8a5a0c">（尚未評）</td></tr></table>
+    <div class="foot"><span>智慧評語小幫手 v1.13.0</span><span>第 1 頁／共 3 頁</span></div>
+  </div></div>
+  <div class="note"><b>我替你決定的細節（可留言改）：</b>學號欄放在姓名後面、灰色，因為貼進成績系統時你多半用座號對。「字數」欄讓你一眼看出是否在 42～50 字。若學號全為空，這一欄會自動隱藏。</div>
+</section>
+
+<section class="sec" id="ask">
+  <header><h2>需要你定的事</h2></header>
+  <div class="facts">
+    <div><b>1. 取代 11/28 的「接受並下一位」</b>你這輪說「直接上一位、下一位就好」，我據此拿掉了「接受並下一位」，也就不再需要「評語出來前按鈕停用」。已評改成六向度打完就自動標示。這兩點和 11/28 的決定不同，稿件通過後我會把 11/28 的決定改記為「已取代」。</div>
+    <div><b>2. 「評分中」的定義</b>有 1～5 個向度有分數。已評的學生清掉某一向度後，退回「評分中」。</div>
+    <div><b>3. 評語延遲生成</b>11/28 留下未決：是否取消約 0.9 秒的延遲。我的建議是取消，最後一個分數點下去評語立即出現。</div>
+  </div>
+  <p class="next">你可以直接說：「定案」、「某一區塊改成…」，或在頁面上選取文字留言。</p>
+</section>
+</div>
+
+<script>
+const DIMS=[["日常生活表現",5,"表現優良：日常表現成熟穩定，能主動維持良好秩序並協助同學。"],["整潔習慣",4,"表現良好：能維持個人座位整潔，偶爾需要提醒公共區域的清掃。"],["禮節",3,"表現尚可：能遵守校園禮儀，對師長與同學的用語仍可再留意。"],["班級服務",2,"需再加油：對班級公務略顯冷漠，需要提醒才會完成分內工作。"],["待人誠信",3,"表現尚可：大致誠實，不作弊，但偶有未履行承諾的情形。"],["自律自重",1,"亟待改進：嚴重違反校規，自律意識不足，需要加強輔導。"]];
+const NAMES=[["01","王小明","done",[5,4,3,2,3,1],"3.0",1],["02","陳大文","done",[5,5,4,4,5,4],"4.5",0],["03","林小美","doing",[4,4,null,null,null,null],"",0],["04","張志明","new",[],"",0],["05","李雅婷","new",[],"",0],["06","黃子晴","new",[],"",0],["07","吳承翰","new",[],"",0],["08","劉佳穎","new",[],"",0],["09","蔡宜庭","new",[],"",0],["10","鄭博文","new",[],"",0],["11","許雅筑","new",[],"",0]];
+const SL={done:"已評",doing:"評分中",new:"尚未評"};
+const keys=s=>[5,4,3,2,1].map(n=>`<span class="lv l${n}${n===s?" on":""}">${n}</span>`).join("");
+const rows=(mob)=>DIMS.map(d=>`<div class="rate"${mob?' style="grid-template-columns:64px auto;min-height:44px;padding:0"':""}><span class="rl"${mob?' style="font-size:13px"':""}>${d[0]}</span><span class="keys"${mob?' style="gap:4px"':""}>${keys(d[1])}</span>${mob?"":`<span class="rd">${d[2].replace(/^(.{4})：/,"<b>$1</b>：")}</span>`}</div>`).join("");
+const rosterRow=(r,i,sel)=>`<div class="rw${sel?" sel2":""}"><span class="no">${r[0]}</span><span class="nm">${r[1]}${r[5]?'<span class="flag">⚑</span>':""}</span><span class="st"><span class="chip ${r[2]}">${SL[r[2]]}</span></span><span class="l2"><span class="dots">${[0,1,2,3,4,5].map(k=>`<i class="${r[3][k]?"d"+r[3][k]:""}"></i>`).join("")}</span>${r[4]?`<span class="star">${r[4]}</span>`:"<span></span>"}</span></div>`;
+const roster=(w,nrows)=>`<div class="roster" style="width:${w}px"><div class="rhead"><div class="bar"><span class="t">評分</span><span class="track"><i style="width:4%"></i></span><span class="n">2 / 46 位 · 4%</span></div><div class="bar"><span class="t">評語</span><span class="track"><i style="width:4%"></i></span><span class="n">2 / 46 位</span></div><div class="search">🔍︎ 搜尋學號、座號、姓名</div><div class="seg"><button class="on"><small>全部</small><b>46</b></button><button><small>尚未評</small><b>44</b></button><button><small>評分中</small><b>1</b></button><button><small>已評</small><b>2</b></button></div></div><div class="list">${NAMES.slice(0,nrows).map((r,i)=>rosterRow(r,i,i===0)).join("")}</div></div>`;
+const topbar=(w)=>`<div class="top"><div class="brand"><span class="mark">評</span>智慧評語小幫手</div><div class="tabs"><span class="tab on">評語工作台</span><span class="tab">歷史與風格</span><span class="tab">設定與備份</span></div><span class="saved">已自動儲存</span></div><div class="ctx"><span class="sel">三年二班</span><span class="steps"><span>✓ 匯入名單 46 位</span><span><b>② 評分 2/46</b></span><span>③ 檢查評語</span><span>④ 下載</span></span><span class="sp"></span><span class="btn sm">更多工具 ▾</span><span class="btn sm">下載 ▾</span><span class="btn pri sm">前往下一位未完成：林小美</span></div>`;
+const CMT="能維持周遭環境整潔，日常生活表現亦良好；盼能培養言行一致、守信負責的態度，使待人處事更值得信賴。";
+const title=(extra)=>`<div class="title"><h2>01 王小明</h2><span class="chip done">已評</span><span class="star" style="font-size:15px">3.0</span><span class="sp"></span>${extra}</div>`;
+const cmtCard=(obs)=>`${obs?`<div class="card"><h3>個別觀察<span class="muted" style="font-weight:400">給教師參考，不進正式評語</span></h3><div class="ta obs">例：本週主動協助低年級打掃，但午休時仍需要提醒。</div></div>`:""}<div class="card"><h3>學生評語<span class="chip soft">47 / 50 字</span></h3><div class="ta cmt">${CMT}</div><div class="gauge"><span>字數</span><span class="g"><i></i><u style="left:93%"></u></span><span>合格 42～50</span></div><div class="actions"><span class="btn sub">重新生成</span><span class="btn">其他寫法</span><span class="btn">更多 ▾</span><span class="btn pri" style="margin-left:auto">複製評語</span></div></div>`;
+const navbar=`<div class="nav"><span class="hint">自動儲存 · 六個向度都打完分數即標示「已評」</span><span class="btn big">‹ 上一位</span><span class="btn big pri">下一位 ›</span></div>`;
+const scoreCard=`<div class="card"><h3>六向度評分<span class="muted" style="font-weight:400;font-size:12.5px">點一下即評分並跳到下一向度</span></h3>${rows(false)}<div class="fold">▸ 查看六向度評分準則</div><div class="quick"><span class="muted">快速設定</span><span class="btn sm">全 5</span><span class="btn sm">全 4</span><span class="btn sm">全 3</span><span class="btn sm">全 2</span><span class="btn sm">全 1</span><span class="btn sm">清除</span><span class="btn sm ghost">復原評分</span></div></div>`;
+function desk(obs){return `${topbar()}<div style="display:flex;flex:1;min-height:0">${roster(300,8)}<div class="main">${title(`<span class="btn sm ${obs?"sub":""}">${obs?"－ 收起補充觀察":"＋ 補充觀察"}</span><span class="btn sm">修改基本資料</span>`)}<div class="cards" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)">${scoreCard}<div style="display:flex;flex-direction:column;gap:14px">${cmtCard(obs)}</div></div>${navbar}</div></div>`}
+function tab(){return `<div class="top" style="gap:12px;padding:0 14px"><div class="brand"><span class="mark">評</span>智慧評語小幫手</div><div class="tabs"><span class="tab on">評語工作台</span><span class="tab">歷史</span><span class="tab">設定</span></div><span class="saved">已儲存</span></div><div class="ctx" style="padding:0 14px"><span class="sel">三年二班</span><span class="sp"></span><span class="btn sm">更多 ▾</span><span class="btn sm">下載 ▾</span><span class="btn pri sm">下一位未完成：林小美</span></div><div style="display:flex;flex:1;min-height:0">${roster(230,12)}<div class="main" style="padding:12px">${title(`<span class="btn sm">＋ 補充觀察</span>`)}${scoreCard.replace(/rate"/g,'rate" style="grid-template-columns:84px auto 1fr;min-height:56px"')}<div style="display:flex;flex-direction:column;gap:12px">${cmtCard(false)}</div>${navbar.replace('<span class="hint">自動儲存 · 六個向度都打完分數即標示「已評」</span>','<span class="hint">自動儲存</span>')}</div></div>`}
+function mob(){const d=DIMS[3];return `<div class="m-top"><span class="btn sm ghost" style="padding:0 6px">‹ 名單</span><b style="font-size:16px">01 王小明</b><span class="chip done">已評</span><span class="star">3.0</span><span class="sp"></span><span class="btn sm ghost">⋯</span></div><div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px 12px"><div class="card" style="padding:8px 12px">${rows(true)}<div class="rd" style="margin-top:6px;background:var(--sunken);border-radius:6px;padding:6px 8px;min-height:50px"><b>班級服務</b>　${d[2]}</div></div><div class="card" style="padding:8px 12px"><h3 style="margin-bottom:4px">學生評語<span class="chip soft">47 / 50</span></h3><div class="ta cmt" style="font-size:14px;padding:6px 8px;height:calc(4 * 1.8em + 14px)">${CMT}</div></div></div><div class="nav" style="padding:0 12px 8px;gap:8px"><span class="btn big" style="flex:1">‹ 上一位</span><span class="btn big pri" style="flex:1">下一位 ›</span></div><div class="m-tab"><span class="on">評語工作台</span><span>歷史</span><span>設定</span></div>`}
+function mob2(){return `<div class="m-top"><div class="brand"><span class="mark">評</span>設定與備份</div></div><div style="padding:12px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0"><div style="display:flex;gap:8px"><span class="sel" style="flex:1">三年二班</span><span class="btn pri">＋ 新增學生</span></div><div style="border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden">${[["01","王小明","已評",1],["02","陳大文","已評",1],["03","林小美","評分中",1],["04","張志明","尚未評",0],["05","李雅婷","尚未評",0],["06","黃子晴","尚未評",0]].map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:0 12px;min-height:52px;border-bottom:1px solid var(--line);${r[3]?"background:var(--accent-soft)":""}"><span class="cb${r[3]?" on":""}">${r[3]?"✓":""}</span><span class="num muted" style="width:22px">${r[0]}</span><b style="flex:1">${r[1]}</b><span class="muted">${r[2]}</span><span class="btn sm ghost">⋯</span></div>`).join("")}</div></div><div style="padding:8px 12px"><div class="sel-bar" style="margin:0"><b>已選 3 位</b><span class="sp"></span><span class="btn sm">清除評分</span><span class="btn sm dng">移除</span></div></div><div class="m-tab"><span>評語工作台</span><span>歷史</span><span class="on">設定</span></div>`}
+function mount(id,w,h,html){const host=document.getElementById(id);host.innerHTML=`<div class="dw"><div class="dev" style="width:${w}px;height:${h}px">${html}</div></div>`;const dw=host.firstChild,dev=dw.firstChild;host.style.width="100%";function fit(){const avail=Math.min(w,(host.parentElement.clientWidth||w));const s=Math.min(1,avail/w);dev.style.transform=`scale(${s})`;dw.style.width=w*s+"px";dw.style.height=h*s+"px"}fit();new ResizeObserver(fit).observe(host.parentElement)}
+mount("dDesk",1280,720,desk(false));mount("dObs",1280,720,desk(true));mount("dTab",820,1000,tab());mount("dMob",390,720,mob());mount("dMob2",390,560,mob2());
+</script>
+
+</body></html>
