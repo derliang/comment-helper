@@ -607,13 +607,51 @@ function integratedPraise(a,b){
  const v=integratedPraiseByDim[b.dim]?.[1];if(!v)return [];
  return unique([v,...natural]).map(phrase=>({ss:[a,b],text:a.phrase+'，'+phrase,fused:true,integratedPraise:true}));
 }
+// 「也」must sit before the predicate, never before a topic noun
+// (「也整潔習慣已有基本表現」 → 「整潔習慣也已有基本表現」). Observed phrases must stay
+// literal for coverage, so a topic-led observation gets no 「也」 variant at all.
+const alsoVerbStart=/^(?:能|大致能|主動|熱心|樂於|願意|具備|勇於|積極|有自己)/;
+const alsoObservedStart=/^(?:待人|與同學|與人)/;
+const alsoPredicate=/大致|已有|良好|合宜|值得|成熟|穩定|有序|得體|能/;
+export function alsoClause(e){
+ const s=String(e?.phrase||'');
+ if(!s||/^(?:亦|也)/.test(s))return null;
+ if(alsoVerbStart.test(s))return '也'+s;
+ if(e.source==='觀察')return alsoObservedStart.test(s)?'也'+s:null;
+ const m=alsoPredicate.exec(s);
+ return m&&m.index>0?s.slice(0,m.index)+'也'+s.slice(m.index):'也'+s;
+}
+// Test hook: every fused 「也」 head the semester engine can build from rated or
+// built-in observed strengths, so tests can scan all dimensions and grades.
+export function semesterAlsoInventory(){
+ const grade=[...gradePraise.flatMap((byGrade,dim)=>byGrade.flatMap((ps,i)=>ps.map(phrase=>({id:'grade-'+dim,phrase,dim,source:'等第',grade:i+1})))),...termAddedPraise.flatMap((ps,dim)=>ps.map(phrase=>({id:'grade-'+dim,phrase,dim,source:'等第',grade:4})))];
+ const observed=builtinSemanticRules.filter(r=>r.strength).map(r=>({id:r.id,phrase:r.strength,dim:dims.indexOf(r.dimension),source:'觀察'}));
+ const all=[...grade,...observed],out=[];
+ for(const a of all)for(const b of all)if(a!==b)for(const h of portraitHeads(a,b))out.push({a:a.phrase,b:b.phrase,text:h.text});
+ return out;
+}
+// P2 句尾套語去重（COMMENT-STRUCTURE.md〈15〉）：只擋「同一則」評語裡兩個分句以同一個
+// 套語收尾，例如「…仍須加強，…仍須加強」「…仍可更穩定，…將更加穩定」。套語＝分句末 4 字內
+// 有「仍」或「更」；比對分句最後兩個字。跨評語的重複不在此擋（老師自己的評語也常用套語）。
+const stockTail=/(?:仍|更)[^，；。]{0,4}$/;
+export function repeatedStockEnding(text){
+ const seen=new Set();
+ for(const c of String(text||'').split(/[，；。]/)){
+  if(c.length<3||!stockTail.test(c))continue;
+  const core=c.slice(-2);
+  if(seen.has(core))return core;
+  seen.add(core);
+ }
+ return '';
+}
 function portraitHeads(a,b){
  if(a.source==='中性'||b.source==='中性')return [];
  const related=(a.dim===2&&[3,4].includes(b.dim))||(a.dim===3&&[2,4].includes(b.dim))||(a.dim===4&&[2,3].includes(b.dim))||([0,1,5].includes(a.dim)&&[0,1,5].includes(b.dim))||(['help','carePeers','teamwork','listeningPositive','personality','quiet'].includes(a.id)&&[2,3,4].includes(b.dim));
  if(related){
   const phrase=b.source==='等第'&&b.grade>=4?({0:'日常生活表現亦良好',1:'也能維持環境整潔',2:'與人應對亦合宜',3:'班級服務表現亦良好',4:'亦能重視誠信',5:'自律表現亦良好'}[b.dim]):null;
   if(phrase)return [{ss:[a,b],text:a.phrase+'，'+phrase,fused:true}];
-  if(!/^(亦|也)/.test(b.phrase))return [{ss:[a,b],text:a.phrase+'，也'+b.phrase,fused:true}];
+  const also=alsoClause(b);
+  if(also)return [{ss:[a,b],text:a.phrase+'，'+also,fused:true}];
  }else if(b.source==='等第'&&/^能/.test(b.phrase))return [{ss:[a,b],text:a.phrase+'，也'+b.phrase,fused:true}];
  return [];
 }
@@ -643,18 +681,18 @@ function consequenceOverlap(surfaces,tail){
 // Sustained shortcomings: state the area of concern and the direction of
 // development. Never infer a personality defect, motive, or single-event pattern.
 const warningRules=[
- ['punctual',/遲到|不守時|時間觀念不佳|時間觀念薄弱/,['守時習慣仍不穩定','守時觀念仍須加強','時間管理仍有不足'],['養成守時的習慣','加強時間管理','重視守時與自我要求']],
+ ['punctual',/遲到|不守時|時間觀念不佳|時間觀念薄弱/,['守時習慣仍有進步空間','守時觀念仍須加強','時間管理仍可更加周全'],['養成守時的習慣','加強時間管理','重視守時與自我要求']],
  ['peers',/爭執|衝突|吵架|口角|相處不睦/,['與同學相處仍有摩擦','人際相處仍有摩擦','與同儕的相處仍待改善'],['多體諒彼此的感受','培養包容與尊重的態度','學習平和溝通與包容']],
  ['interrupt listening emotion respectBoundary',/插話|打斷|情緒|界線|不尊重|不聆聽|不耐煩/,['人際互動仍有待調整','待人相處仍須多加自省'],['增進尊重與體諒','培養平和溝通的態度']],
- ['clean deskOrganization waste mealCleanup cleanTools cleanFinish',/忘記打掃|未打掃|不打掃|整潔不佳|髒亂|清潔不|不整理|未整理|垃圾亂/,['整潔工作仍未能確實完成','整潔責任的落實仍不穩定','整潔習慣仍須加強'],['養成主動整理的習慣','確實盡好整潔責任','主動維護環境整潔']],
- ['attendance requestPermission rules uniform phone classNoise',/擅自|未報備|未請假|不守規|違規|翹課|服儀|手機|上課.*吵|曠課/,['遵守團體規範仍有不足','生活自律仍須加強','團體規範的遵行仍不穩定'],['培養自律與責任感','加強自我管理與規範意識','重視團體規範與自律']],
- ['service division taskFollowthrough classEvents handover',/不負責|未完成|不完成|推卸|拒絕|敷衍|忘記|不配合/,['分內工作的落實仍不穩定','班級事務的責任感仍須加強'],['主動承擔分內責任','確實完成班級工作']],
- ['honesty accountability reportFacts',/說謊|不誠實|欺瞞|隱瞞|推卸|不認錯|不據實/,['言行誠信仍有待加強','面對自身責任仍有不足','言行一致的態度仍須加強'],['重視誠信並勇於承擔','培養誠實負責的態度','誠實面對自己的言行與責任','以誠實的態度面對自身疏失並承擔責任']],
- ['promise borrowing',/不守信用|不履行|未履行|不還|未歸還|忘記/,['履行承諾仍不夠確實','守信的態度仍須加強'],['重視承諾與責任','養成守信負責的習慣']],
- ['focus',/分心|不專心|注意力不集中/,['學習專注度仍不夠穩定','學習專注仍須加強'],['培養專注的學習習慣','加強學習上的自我管理']],
- ['work study',/不交|未交|拖延|不複習|未完成|不完成/,['學習責任的落實仍不穩定','學習習慣仍須加強'],['培養規律負責的學習態度','確實完成應盡的學習責任']]
+ ['clean deskOrganization waste mealCleanup cleanTools cleanFinish',/忘記打掃|未打掃|不打掃|整潔不佳|髒亂|清潔不|不整理|未整理|垃圾亂/,['整潔工作的完成度仍可提升','整潔責任的落實仍可更穩定','整潔習慣仍須加強'],['養成主動整理的習慣','確實盡好整潔責任','主動維護環境整潔']],
+ ['attendance requestPermission rules uniform phone classNoise',/擅自|未報備|未請假|不守規|違規|翹課|服儀|手機|上課.*吵|曠課/,['遵守團體規範仍有進步空間','生活自律仍須加強','團體規範的遵行仍可更穩定'],['培養自律與責任感','加強自我管理與規範意識','重視團體規範與自律']],
+ ['service division taskFollowthrough classEvents handover',/不負責|未完成|不完成|推卸|拒絕|敷衍|忘記|不配合/,['分內工作的落實仍可更確實','班級事務的責任感仍須加強'],['主動承擔分內責任','確實完成班級工作']],
+ ['honesty accountability reportFacts',/說謊|不誠實|欺瞞|隱瞞|推卸|不認錯|不據實/,['言行誠信仍有待加強','承擔自身責任仍有成長空間','言行一致的態度仍須加強'],['重視誠信並勇於承擔','培養誠實負責的態度','誠實面對自己的言行與責任','以誠實的態度面對自身疏失並承擔責任']],
+ ['promise borrowing',/不守信用|不履行|未履行|不還|未歸還|忘記/,['履行承諾仍可更加確實','守信的態度仍須加強'],['重視承諾與責任','養成守信負責的習慣']],
+ ['focus',/分心|不專心|注意力不集中/,['學習專注度仍可再提升','學習專注仍須加強'],['培養專注的學習習慣','加強學習上的自我管理']],
+ ['work study',/不交|未交|拖延|不複習|未完成|不完成/,['學習責任的落實仍可更確實','學習習慣仍須加強'],['培養規律負責的學習態度','確實完成應盡的學習責任']]
 ];
-const expandedWarningTone=[["守時習慣仍待鞏固","守時表現仍有待改善","守時方面仍須切實改進"],["與同儕相處仍有待調整","與同學相處仍須改善","人際相處的摩擦仍須改善"],["人際互動仍不夠穩定","與人互動的分寸仍須調整","人際應對仍須切實改善"],["整潔責任仍待落實","整潔工作仍須做得更確實","整潔責任仍須切實履行"],["生活規範的遵守仍待改善","自律習慣仍不夠穩定","遵守團體規範仍須切實改善"],["班級分工仍待確實落實","分內責任仍須加強","班級工作的責任仍須切實承擔"],["言行一致仍有待改善","誠信態度仍須加強","言行誠信仍須切實改善"],["承諾的履行仍待改善","守約表現仍不夠穩定","履行承諾仍須切實改進"],["學習專注仍有待改善","專注的習慣仍不夠穩定","學習專注仍須切實加強"],["學習責任仍待落實","學習習慣仍不夠穩定","學習責任仍須切實履行"]];
+const expandedWarningTone=[["守時習慣仍待鞏固","守時表現仍有待改善","守時方面仍須切實改進"],["與同儕相處仍有待調整","與同學相處仍須改善","人際相處的摩擦仍須改善"],["人際互動仍有成長空間","與人互動的分寸仍須調整","人際應對仍須切實改善"],["整潔責任仍待落實","整潔工作仍須做得更確實","整潔責任仍須切實履行"],["生活規範的遵守仍待改善","自律習慣仍可更穩定","遵守團體規範仍須切實改善"],["班級分工仍待確實落實","分內責任仍須加強","班級工作的責任仍須切實承擔"],["言行一致仍有待改善","誠信態度仍須加強","言行誠信仍須切實改善"],["承諾的履行仍待改善","守約表現仍可再提升","履行承諾仍須切實改進"],["學習專注仍有待改善","專注的習慣仍待培養","學習專注仍須切實加強"],["學習責任仍待落實","學習習慣仍有進步空間","學習責任仍須切實履行"]];
 const warningToneOf=text=>/仍須切實|仍須|仍需/.test(text)?'明確警醒':'委婉提醒';
 function goalTone(e,scores,focus){
  if(focus==='延續優勢')return '肯定延續';
@@ -679,6 +717,7 @@ function termGoal(e,focus){
  const warning=warningSpec(e);
  return {...goal,variants:unique([...(warning?.directions||[]),...goal.variants]),warningVariants:warning?.warnings||[],warningDirections:warning?.directions||[],bridgeVariants:bridgesFor(goal).flatMap(b=>b.variants)};
 }
+const termAddedPraise=[['生活常規良好','平時生活表現穩定'],['整潔習慣良好','整潔方面表現良好'],['應對進退合宜','日常禮節表現良好'],['班級服務表現良好','能配合班級事務'],['日常誠信表現良好','能重視誠信'],['自律表現良好','生活上能自我要求']];
 export function semesterPlan(scores,note='',profile={}){
  const n=termNotes(note),p=planComment(scores,n.note,profile);
  if(!p.evidence.complete)return {...p,deferred:n.deferred};
@@ -689,7 +728,7 @@ export function semesterPlan(scores,note='',profile={}){
  p.evidence.strengths=p.observed;
  p.strengths=p.strengths.filter(e=>e.source!=='觀察'||p.observed.includes(e));
  // Add alternative grade-supported descriptions; retain existing vocabulary for sparse evidence.
- const added=[['生活常規良好','平時生活表現穩定'],['整潔習慣良好','整潔方面表現良好'],['應對進退合宜','日常禮節表現良好'],['班級服務表現良好','能配合班級事務'],['日常誠信表現良好','能重視誠信'],['自律表現良好','生活上能自我要求']];
+ const added=termAddedPraise;
  for(const e of [...p.strengths])if(e.source==='等第'&&e.grade===4)for(const phrase of added[e.dim])if(!p.strengths.some(s=>s.phrase===phrase))p.strengths.push({...e,phrase});
  if(!p.strengths.length||p.strengths.every(e=>e.source==='中性'))p.strengths=termNeutral.map(phrase=>({id:'neutral',kind:'strength',phrase,dim:-1,source:'中性'}));
  if(p.low<=2&&p.observedGoals.length){const covered=new Set(p.observedGoals.map(e=>e.dim));p.goals=[...p.goals,...scores.flatMap((v,dim)=>v===p.low&&!covered.has(dim)?[{id:'grade-goal-'+dim,kind:'goal',phrase:gradeGuidance[dim][v-1],dim,source:'等第',grade:v}]:[])];}
@@ -843,7 +882,7 @@ function termPool(p,profile){
   if(gg.some((g,i)=>{const domain=g.id==='punctual'?/守時/:g.id==='focus'?/學習專注/:null;return domain&&!domain.test((warnings.find(w=>w.id===g.id)?.text||'')+surfaces[i]);}))return;
   if(syntax&&(!warning||head.ss.some(e=>e.source==='中性')))return;
   if(p.focus==='延續優勢'&&tail&&/持續|繼續|延續/.test(goal)&&/持續|繼續|延續/.test(tail)&&/發揮|展現/.test(goal)&&/發揮|展現/.test(tail))return;
-  if(n<42||n>50||out.has(text)||eventWording.test(text)||harshWording.test(text)||/能[^，；。]{0,18}更能/.test(text)||validate(text,[]).length)return;
+  if(n<42||n>50||out.has(text)||eventWording.test(text)||harshWording.test(text)||/能[^，；。]{0,18}更能/.test(text)||repeatedStockEnding(text)||validate(text,[]).length)return;
   out.set(text,{text,ss:head.ss,gg,surfaces,form:warnings.length?'明確提醒與發展':bridge?'優勢延伸篇章':sep==='。'?'雙句學期期許':'分號學期期許',n,headText:head.text,headLen:length(head.text),tail,fused:!!head.fused,integratedPraise:!!head.integratedPraise,bridge,warnings,variant,joint,syntax:syntax||(warnings.length?(termConditionPattern.test(lead)?'提醒後條件':'提醒後期許'):(sep==='。'?'並列雙句':'分號連貫'))});
  };
  const add=(head,gg,surfaces,lead,tail,sep,bridge=false,warnings=[])=>{
@@ -970,7 +1009,7 @@ function semesterBalance(c,p){
 }
 function semesterStructure(text){
  const s=String(text||''),head=s.split(/[；。]|，(?:但|惟)/)[0].replace(/^雖/,'');
- const warning=/(?:仍須|仍需|仍待|仍有|仍不|仍未|有待)/;
+ const warning=/(?:仍須|仍需|仍待|仍有|仍可|仍不|仍未|有待)/;
  let form='分號連貫';
  if(/^雖.+，惟/.test(s))form='讓步轉折';
  else if(/，但[^；。]+；/.test(s))form='轉折收束';

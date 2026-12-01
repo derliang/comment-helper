@@ -17,6 +17,7 @@ test('issue #35: candidate search does a bounded amount of work for slow observa
  }
 });
 // Snapshot taken from the implementation before the optimisation (same inputs, same history). Any change here means ranking changed.
+// 2026-12-01 P2: 424544 first updated only because 「守時習慣仍不穩定」 was rewritten (COMMENT-STRUCTURE.md〈15.3〉); ranking unchanged.
 const snapshots=[
  {
   "scores": [
@@ -45,7 +46,7 @@ const snapshots=[
   ],
   "note": "常遲到，忘記帶課本",
   "history": [],
-  "first": "熱心投入班級事務，亦能重視誠信；守時習慣仍不穩定，盼能加強時間管理，並增進生活準備與自我管理的能力。",
+  "first": "熱心投入班級事務，亦能重視誠信；守時習慣仍待鞏固，盼能加強時間管理，並增進生活準備與自我管理的能力。",
   "second": "與人應對合宜，班級服務表現亦良好；守時仍須改善。期許能加強時間管理，並增進生活準備與自我管理的能力。"
  },
  {
