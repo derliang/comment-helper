@@ -42,7 +42,6 @@ export function previewReturn(rows,batches,project,history=[],audit=new Map()){
   if(!r)errors.push('學生不存在');
   if(m&&!seatEquivalent(x.seat,m.seat))errors.push('座號不一致');
   if(r&&m&&(r.seat!==m.seat||r.name!==m.name||snapshot(r)!==m.snapshot))errors.push('交接後學生資料已變更');
-  if(r?.confirmed)errors.push('評語已保護');
   if(r&&!complete(r.scores))errors.push('評分未完成');
   if(batch?.task==='review')errors.push('覆評任務不覆寫原評語');
   if(!x.comment)errors.push('無可採用評語');

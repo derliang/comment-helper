@@ -3,13 +3,17 @@ export const VERSION='1.14.2';
 export const seatCompare=(a,b)=>{const x=Number(a.seat),y=Number(b.seat);return Number.isNaN(x)||Number.isNaN(y)?String(a.seat).localeCompare(String(b.seat),'zh-Hant',{numeric:true}):x-y;};
 export const identity=v=>String(v??'').normalize('NFKC').replace(/\s+/g,'');
 export const sameStudent=(a,b)=>Boolean(identity(a.studentId)&&identity(a.studentId).toUpperCase()===identity(b.studentId).toUpperCase());
-export function relatedHistory(r,history,projects=[]){return [...history,...projects.flatMap(p=>p.students.filter(x=>x.id!==r.id&&x.comment&&x.confirmed).map(x=>({...x,source:p.name})))].filter(h=>sameStudent(r,h)&&h.comment);}
+// v1.11.1 移除了保護鎖定，但舊資料／舊備份可能仍帶 confirmed:true（已無解除入口，#63）。載入與還原時一次轉掉：
+// 解除鎖定；原評語視為手動稿（改分數不自動蓋掉）；confirmedText 讓「沒再改過的原確認評語」繼續作為歷史參考。
+export function releaseProtection(db){for(const p of [...db.projects,...(db.deletedProjects||[])])for(const r of [...(p.students||[]),...(p.trash||[])]){if(r.confirmed&&r.comment){r.confirmedText=r.comment;r.manualDraft=true;}r.confirmed=false;}return db;}
+const approved=x=>Boolean(x.confirmed||(x.confirmedText&&x.confirmedText===x.comment));
+export function relatedHistory(r,history,projects=[]){return [...history,...projects.flatMap(p=>p.students.filter(x=>x.id!==r.id&&x.comment&&approved(x)).map(x=>({...x,source:p.name})))].filter(h=>sameStudent(r,h)&&h.comment);}
 export function redact(text,people=[]){let s=String(text??'');const names=new Set();for(const p of people){const n=String(p.name??'').trim();if(n.length>=2){names.add(n);if(n.length>=3)names.add(n.slice(1));}const id=identity(p.studentId);if(id.length>=3)names.add(id);}for(const n of [...names].sort((a,b)=>b.length-a.length))s=s.split(n).join('學生');return s.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[電子郵件]').replace(/\d{5,}/g,'[數字]');}
 export function adaptiveProfile(base,feedback=[]){const edits=feedback.filter(x=>x.raw&&x.final&&x.raw!==x.final);const words=base.preferred||[];const preferred=[...words].sort((a,b)=>{const delta=w=>edits.reduce((n,e)=>n+(e.final.includes(w)?1:0)-(e.raw.includes(w)?1:0),0);return delta(b)-delta(a);});return {...base,preferred,edits:edits.length};}
 export function matchHistoricalId(history,index,value){const id=identity(value);if(!history[index])throw Error('找不到歷史紀錄');if(id&&!/^[\p{L}\p{N}][\p{L}\p{N}._-]{0,30}$/u.test(id))throw Error('學號格式不符');return history.map((h,i)=>i===index?{...h,studentId:id}:h);}
 
 // Stable IDs take precedence. A seat collision with another ID is a conflict, not a merge.
-export function mergeRoster(existing,incoming){const students=existing.map(r=>({...r,scores:[...r.scores],legacy:{...r.legacy}}));let added=0,updated=0,conflicts=0;const conflictDetails=[];for(const r of incoming){const seat=identity(r.seat).replace(/^0+(?=\d)/,''),sameSeat=students.find(x=>identity(x.seat).replace(/^0+(?=\d)/,'')===seat);const sameId=students.find(x=>sameStudent(x,r));const old=sameId||sameSeat;if(!old){students.push(r);added++;continue;}if(old.confirmed||identity(old.name)!==identity(r.name)||(old.studentId&&r.studentId&&!sameStudent(old,r))||(sameId&&sameSeat&&sameId!==sameSeat)){conflicts++;conflictDetails.push(`${r.seat} ${r.name}（與既有 ${old.seat} ${old.name} 衝突或已保護，將略過）`);continue;}old.studentId||=r.studentId;old.scores=old.scores.map((v,i)=>v??r.scores[i]);old.note||=r.note;old.comment||=r.comment;old.legacy={...r.legacy,...old.legacy};updated++;}students.sort(seatCompare);return {students,added,updated,conflicts,conflictDetails};}
+export function mergeRoster(existing,incoming){const students=existing.map(r=>({...r,scores:[...r.scores],legacy:{...r.legacy}}));let added=0,updated=0,conflicts=0;const conflictDetails=[];for(const r of incoming){const seat=identity(r.seat).replace(/^0+(?=\d)/,''),sameSeat=students.find(x=>identity(x.seat).replace(/^0+(?=\d)/,'')===seat);const sameId=students.find(x=>sameStudent(x,r));const old=sameId||sameSeat;if(!old){students.push(r);added++;continue;}if(identity(old.name)!==identity(r.name)||(old.studentId&&r.studentId&&!sameStudent(old,r))||(sameId&&sameSeat&&sameId!==sameSeat)){conflicts++;conflictDetails.push(`${r.seat} ${r.name}（與既有 ${old.seat} ${old.name} 衝突，將略過）`);continue;}old.studentId||=r.studentId;old.scores=old.scores.map((v,i)=>v??r.scores[i]);old.note||=r.note;old.comment||=r.comment;old.legacy={...r.legacy,...old.legacy};updated++;}students.sort(seatCompare);return {students,added,updated,conflicts,conflictDetails};}
 
 /** Transparent synonym-based local signals. Advisory only, not an embedding model. */
 const concepts=[
@@ -53,13 +57,13 @@ export function classReview(students,history=[],projects=[]){
   const all=[...history.map(h=>h.comment),...projects.flatMap(p=>p.students.filter(x=>x.id!==r.id&&x.comment).map(x=>x.comment)),...peers.map(x=>x.comment)].filter(Boolean);
   const hard=r.comment?validate(r.comment,all):[];
   const matches=historyMatches(r.comment,[...prior.map(h=>({...h,scope:'歷史'})),...peers.map(h=>({...h,scope:'同班'}))]);
-  return {id:r.id,seat:r.seat,name:r.name,complete:complete(r.scores),confirmed:!!r.confirmed,stale:!!r.stale,hasComment:!!r.comment,hard,advisory:[...new Set([...(r.aiWarnings||[]),...localHistoryWarnings(r.comment,prior)])],matches};
+  return {id:r.id,seat:r.seat,name:r.name,complete:complete(r.scores),stale:!!r.stale,hasComment:!!r.comment,hard,advisory:[...new Set([...(r.aiWarnings||[]),...localHistoryWarnings(r.comment,prior)])],matches};
  });
 }
 
 /** Select actual teacher examples near the current rating profile, excluding the target identity. */
 export function selectStyleExamples(r,history=[],projects=[],fallback=[],limit=8){
- const candidates=[...history,...projects.flatMap(p=>p.students.filter(x=>x.confirmed&&(!x.aiOriginal||x.aiOriginal!==x.comment)))].filter(h=>h.comment&&h.id!==r.id&&!sameStudent(r,h));
+ const candidates=[...history,...projects.flatMap(p=>p.students.filter(x=>approved(x)&&(!x.aiOriginal||x.aiOriginal!==x.comment)))].filter(h=>h.comment&&h.id!==r.id&&!sameStudent(r,h));
  const scored=candidates.map(h=>{
   const pairs=Array.isArray(h.scores)&&Array.isArray(r.scores)?r.scores.map((v,i)=>[v,h.scores[i]]).filter(([a,b])=>Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&a<=5&&b>=1&&b<=5):[];
   const distance=pairs.length?pairs.reduce((n,[a,b])=>n+Math.abs(a-b),0)/pairs.length:4;

@@ -98,7 +98,7 @@ main{max-width:1440px;margin:0 auto}
 .star{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.star:before{content:"★ ";color:var(--c3)}
 .empty-note{padding:28px 18px;color:var(--ink2);text-align:center;font-size:13px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap}
-.chip.done{background:var(--done-bg);color:var(--done-fg)}.chip.doing{background:var(--doing-bg);color:var(--doing-fg)}.chip.new{background:var(--new-bg);color:var(--new-fg)}.chip.warn{background:var(--warn-bg);color:var(--warn-fg)}.chip.lock{background:var(--accent-soft);color:var(--accent-d)}
+.chip.done{background:var(--done-bg);color:var(--done-fg)}.chip.doing{background:var(--doing-bg);color:var(--doing-fg)}.chip.new{background:var(--new-bg);color:var(--new-fg)}.chip.warn{background:var(--warn-bg);color:var(--warn-fg)}
 .attention{color:#a85a17;font-size:14px;line-height:1}.attention.critical{color:var(--t1)}
 
 /* 評分面板 */
