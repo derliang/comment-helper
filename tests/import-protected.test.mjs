@@ -19,7 +19,7 @@ test('#60 auxiliary 評語 columns are never taken as the body',()=>{
 });
 test('#63 legacy confirmed:true is released everywhere and keeps its reference value',()=>{
  const student=(id,more)=>({id,seat:'01',name:'合成甲',studentId:'TEST001',scores:[5,4,3,4,5,4],note:'',comment,confirmed:true,...more});
- const db=releaseProtection({version:1,history:[],projects:[{id:'p',name:'舊班',students:[student('a')],trash:[student('b')]}],deletedProjects:[{id:'q',name:'刪',students:[student('c')]}]});
+ const db=releaseProtection({version:1,history:[],projects:[{id:'p',name:'舊班',students:[student('a')],trash:[student('b')]}],deletedProjects:[{id:'q',name:'刪',deletedAt:'2026-12-01T00:00:00.000Z',students:[student('c')]}]});
  for(const r of [db.projects[0].students[0],db.projects[0].trash[0],db.deletedProjects[0].students[0]]){assert.equal(r.confirmed,false);assert.equal(r.manualDraft,true);assert.equal(r.comment,comment);}
  assert.ok(validBackup(db));
  const current={id:'now',studentId:'TEST001'};assert.equal(relatedHistory(current,[],db.projects).length,1);
