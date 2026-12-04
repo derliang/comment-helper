@@ -35,7 +35,7 @@ export const HANDOFF_RULES=[
  '若不能建立 Excel，回傳兩個獨立 UTF-8 TSV 程式碼區塊（正式評語、覆核紀錄），固定相同欄序，使用真正 Tab 分隔、一生一行、不在欄位中換行。另附簡短總覽，不以 Markdown 表格取代 TSV。最終只交付檔案或 TSV 與簡潔總覽，不顯示冗長內部推理。'
 ].join('\n\n');
 export function createHandoff(project,history=[],projects=[],profile={},options={}){
- const {scope='pending',names=false,includeHistory=false,task='generate',selected=[],batchId=''}=options;
+ const {scope='all',names=false,includeHistory=false,task='generate',selected=[],batchId=''}=options;
  const all=project.students.slice().sort((a,b)=>Number(a.seat)-Number(b.seat));
  const people=[...history,...projects.flatMap(p=>[...p.students,...(p.trash||[])]),...all];
  const clean=s=>redact(String(s||''),people);
@@ -43,9 +43,9 @@ export function createHandoff(project,history=[],projects=[],profile={},options=
  const targets=[],excluded=[],fixed=[],mapping=[];
  for(const [i,r] of all.entries()){
   const base={code:code(i),seat:String(r.seat),name:names?r.name:''};
-  const eligible=complete(r.scores)&&(scope==='selected'?selected.includes(r.id):scope==='all'||!r.confirmed);
-  if(!eligible){excluded.push({...base,reason:!complete(r.scores)?'評分未完成':scope==='selected'?'未選取':'已保護'});if(includeHistory&&r.confirmed&&r.comment)fixed.push({code:base.code,comment:clean(r.comment)});continue;}
-  const data={...base,scores:Object.fromEntries(dims.map((x,j)=>[x,r.scores[j]])),overall:Number(average(r.scores).toFixed(2)),observation:clean(r.note),confirmed:Boolean(r.confirmed)};
+  const eligible=complete(r.scores)&&(scope!=='selected'||selected.includes(r.id));
+  if(!eligible){excluded.push({...base,reason:!complete(r.scores)?'評分未完成':'未選取'});continue;}
+  const data={...base,scores:Object.fromEntries(dims.map((x,j)=>[x,r.scores[j]])),overall:Number(average(r.scores).toFixed(2)),observation:clean(r.note)};
   if(includeHistory){data.prior=[...new Set(relatedHistory(r,history,projects).map(h=>clean(h.comment)))];data.styleExamples=selectStyleExamples(r,history,projects,profile.examples||[],4).map(clean);}
   if(task!=='generate')data.currentComment=clean(r.comment);targets.push(data);mapping.push({code:base.code,id:r.id,seat:base.seat,name:r.name,snapshot:JSON.stringify([r.scores,r.note,r.comment,r.studentId||''])});
  }

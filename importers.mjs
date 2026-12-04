@@ -33,10 +33,12 @@ export function looseRecord(r,i=0){
  const name=words.join(/[A-Za-z]/.test(words.join(''))?' ':'');
  return newRecord(seat||i+1,name,studentId);
 }
+// 正文欄：先精確比對正式欄名；其他含「評語」的欄名要排除狀態／字數等輔助欄（#60：內部紀錄的「評語狀態」排在「評語」前面）。
+const commentColumn=h=>{for(const k of ['評語','學生評語','期末評語','正式評語']){const i=h.indexOf(k);if(i>=0)return i;}return h.findIndex(v=>/評語/.test(v)&&!/評語.{0,2}(狀態|字數|覆核|版本|檢查)/.test(v));};
 export function parseSheet(rows,{allowNames=false,skipped=null}={}){
  const hi=rows.findIndex(r=>r.some(v=>fields.name.includes(header(v))));
  if(hi<0){if(!allowNames)return [];return rows.map((r,row)=>({r,row})).filter(({r})=>r.some(v=>text(v))).map(({r,row},i)=>{const o=looseRecord(r,i);o.row=row;return o;}).filter(o=>{const row=o.row;delete o.row;if(!o.name)return false;const why=seatProblem(o.seat);if(why){skipped?.push({row:row+1,name:o.name,reason:why});return false;}return true;});}
- const h=rows[hi].map(header),find=keys=>h.findIndex(v=>keys.includes(v));const ni=find(fields.name),si=find(fields.seat),ii=find(fields.studentId),ci=h.findIndex(v=>/評語/.test(v));
+ const h=rows[hi].map(header),find=keys=>h.findIndex(v=>keys.includes(v));const ni=find(fields.name),si=find(fields.seat),ii=find(fields.studentId),ci=commentColumn(h);
  return rows.slice(hi+1).map((r,k)=>({r,row:hi+1+k})).filter(({r,row})=>{if(!text(r[ni])||fields.name.includes(header(r[ni])))return false;if(si>=0){const why=seatProblem(r[si]);if(why){skipped?.push({row:row+1,name:text(r[ni]),reason:why});return false;}}return true;}).map(({r})=>r).map((r,i)=>{
   const o=newRecord(si>=0?r[si]:i+1,r[ni],ii>=0?r[ii]:'');
   o.scores=dims.map((d,j)=>{const k=find(j===0?[d,'日常表現']:[d]);return k>=0?score(r[k]):null;});
