@@ -41,6 +41,22 @@ try:
         # storage event: B writes again while A is idle -> A is warned immediately, before any local edit.
         b.reload();b.locator('.row').nth(0).click();OBS(b).fill(NOTE_B+'二');expect(b.locator('#saved')).to_contain_text('已儲存')
         expect(a.locator('#saved')).to_contain_text('其他視窗')
+        # Issue #61: restoring a backup in a conflicted tab must fail loudly and change nothing.
+        before=stored(a)
+        backup={'version':1,'projects':[{'id':'src','name':'備份來源合成班','students':[]}],'history':[],'instant':False}
+        def restore(pg): pg.locator('#restore').set_input_files({'name':'b.json','mimeType':'application/json','buffer':json.dumps(backup).encode()})
+        restore(a);expect(a.locator('#toast')).to_contain_text('備份未還原')
+        assert stored(a)==before,'restore overwrote the other tab'
+        assert '備份來源合成班' not in a.evaluate('document.body.innerText'),'fake restored state on screen'
+        with a.expect_download() as dl: a.evaluate("document.querySelector('#backup').click()")
+        kept=Path(dl.value.path()).read_text(encoding='utf-8')
+        assert '備份來源合成班' not in kept and '測試甲' in kept,'in-memory data was replaced'
+        a.reload();expect(a.locator('.row')).to_have_count(1)
+        assert stored(a)==before and '備份來源合成班' not in a.evaluate('document.body.innerText')
+        # Without a conflict the same restore persists and survives reload.
+        restore(a);expect(a.locator('#toast')).to_contain_text('已還原備份')
+        a.reload();expect(a.locator('body')).to_contain_text('備份來源合成班')
+        assert '備份來源合成班' in stored(a)
         assert not errors,errors
         browser.close()
     print('multi-tab OK')

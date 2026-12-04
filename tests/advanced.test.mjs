@@ -26,3 +26,20 @@ test('legacy backups carrying an AI endpoint are still accepted (the field is ig
   assert.equal(validBackup({...base,endpoint}),true,'endpoint '+endpoint+' must not make a backup invalid');
  assert.equal(validBackup({...base,projects:'broken',endpoint:'https://example.org'}),false); // real damage is still rejected
 });
+
+test('#62 backup validates deletedProjects like active classes and stays compatible when absent',async()=>{
+ const {validBackup}=await import('../advanced.mjs');
+ const r=id=>({id,seat:'01',name:'合成甲',scores:Array(6).fill(null),comment:'',note:''});
+ const base={version:1,projects:[{id:'p',name:'合成班',students:[r('a')]}],history:[]};
+ const gone={id:'q',name:'合成舊班',students:[r('b')],trash:[r('c')],deletedAt:'2026-12-01T00:00:00.000Z'};
+ assert.equal(validBackup(base),true);
+ assert.equal(validBackup({...base,deletedProjects:[]}),true);
+ assert.equal(validBackup({...base,deletedProjects:[gone]}),true);
+ const bad={
+  object:{},nil:null,text:'x',nullItem:[null],noDate:[{...gone,deletedAt:undefined}],badDate:[{...gone,deletedAt:'不是日期'}],
+  noName:[{...gone,name:1}],noStudents:[{...gone,students:undefined}],badStudent:[{...gone,students:[{}]}],badTrash:[{...gone,trash:{}}],
+  badVersions:[{...gone,students:[{...r('b'),commentVersions:{}}]}],sameClassId:[{...gone,id:'p'}],twice:[gone,gone],
+  sameStudentId:[{...gone,students:[r('a')]}],
+ };
+ for(const [label,deletedProjects] of Object.entries(bad))assert.equal(validBackup({...base,deletedProjects}),false,label);
+});
