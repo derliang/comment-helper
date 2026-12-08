@@ -54,7 +54,7 @@ try:
         page.reload();page.locator('#search').fill('合成學生01');page.locator('#primaryAct').click();expect(page.locator('.student.open .name')).to_have_text('合成學生01');expect(page.locator('#search')).to_have_value('');expect(page.locator('[data-prev]')).to_be_disabled();page.locator('[data-browse-next]').click();expect(page.locator('.student.open .name')).to_have_text('合成學生02');page.locator('[data-prev]').click();expect(page.locator('.student.open .name')).to_have_text('合成學生01')
         page.locator('[data-browse-next]').click();expect(page.locator('.student.open .name')).to_have_text('合成學生02')
         page.locator('[data-back]').click();page.locator('#search').fill('fixture-002');expect(page.locator('.row')).to_have_count(1);page.locator('.row').click();expect(page.locator('.student.open .name')).to_have_text('合成學生02')
-        page.set_viewport_size({'width':1280,'height':800});expect(page.locator('[data-comment]')).to_be_editable();expect(page.locator('[data-score="0:5"]')).to_be_enabled()
+        page.set_viewport_size({'width':1280,'height':800});expect(page.locator('[data-comment]')).to_be_editable();expect(page.locator('[data-score="1:5"]')).to_be_enabled()
         assert not errors,errors
         browser.close();print('PASS: 46-pupil end-to-end import, automatic formal comments, no confirmations, Excel/Word export, restore, mobile views')
 finally:server.shutdown()
