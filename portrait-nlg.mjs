@@ -26,25 +26,28 @@ export function portraitPlan(scores,note='',profile={}){
  if(!complete(scores))return {base,messages:[],reason:'評分未完成'};
  // Preserve complicated observations for the legacy parser/realizer until
  // independently validated. Never discard unknown or contradictory evidence.
- if(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length)return {base,messages:[],reason:'觀察待教師核對，使用既有保守引擎'};
+ // Unknown and deferred observations remain visible in coverage, but do not disable supported evidence.
+ const reviewRequired=Boolean(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length);
  const high= scores.map((v,dim)=>({v,dim})).filter(x=>x.v>=3&&!base.blockedGradeDimensions.includes(x.dim)).sort((a,b)=>b.v-a.v||a.dim-b.dim);
  const low=Math.min(...scores.filter(v=>v!==null)),keep=low>=4;
  const goals=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null&&(keep?x.v>=4:x.v===low));
  const messages=[];
- if(String(note).trim()){
-  const strengths=base.observed||[], goals=base.observedGoals||[];
-  // Observation-led plans must carry every recognized observation; complex cases retain the established engine.
-  if(strengths.length>2||goals.length>2||(!strengths.length&&!goals.length))return {base,messages:[],reason:'多重或無法辨識的觀察使用既有引擎'};
+ if(base.observed.length||base.observedGoals.length){
+  const strengths=base.observed, observedGoals=base.observedGoals;
   const lowGoals=base.goals.filter(g=>g.source==='等第'&&g.grade<=2);
-  const required=[...goals,...lowGoals];
-  if(required.length>2)return {base,messages:[],reason:'多重重要成長方向由相容引擎處理'};
-  for(const goal of required.length?required:base.goals.filter(g=>g.dim>=0)){
-   for(const first of strengths.length?strengths:base.strengths.filter(x=>x.source==='等第').slice(0,8)){
-    if(first.dim===goal.dim&&goal.source==='觀察'&&first.source==='等第')continue;
-    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:strengths.length===2?strengths.map(e=>e.phrase).join('，'):first.phrase,headEvidence:first,goalEvidence:goal,observedGoal:required.length===2?required.map(e=>e.phrase).join('，並'):goal.phrase,requiredGoals:required,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
-   }
+  const required=[...observedGoals,...lowGoals];
+  const goalSets=required.length?[required]:base.goals.filter(g=>g.dim>=0).map(g=>[g]);
+  const heads=strengths.length?[strengths]:base.strengths.slice(0,12).map(e=>[e]);
+  for(const gg of goalSets)for(const hh of heads){
+   if(!gg.length||!hh.length)continue;
+   if(hh.some(e=>e.source==='等第'&&gg.some(g=>g.source==='觀察'&&g.dim===e.dim)))continue;
+   const goal=gg[0];
+   const variants=gg.map(e=>uniq([e.phrase,...(e.variants||[]),...(e.bridgeVariants||[])].filter(Boolean)).slice(0,5));
+   let combinations=[[]];
+   for(const v of variants)combinations=combinations.flatMap(c=>v.map(t=>[...c,t])).filter(c=>length(c.join('，並'))<=34).slice(0,125);
+   for(const words of combinations)messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:hh.map(e=>e.phrase).join('，'),headEvidence:hh[0],headEvidences:hh,goalEvidence:goal,observedGoal:words.join('，並'),requiredGoals:gg,relation:'觀察主導',keep:base.focus==='延續優勢',theme:goal.label||'個別發展',priority:100,reviewRequired});
   }
-  return {base,messages,reason:'觀察主導候選不足時使用既有引擎'};
+  return {base,messages,reason:'觀察主導候選不足'};
  }
  for(const goal of goals){
   for(const first of [...high,null]){
@@ -63,9 +66,13 @@ function realize(m){
  const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
  const heads=m.head?[m.head]:a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
  const g=goalText(m),o=outcomeText(m);
+ if(!g)return [];
  const result=[];
  for(const h of heads){
   result.push(h+'。期許能'+g+'，'+o+'。');
+  result.push(h+'，期許未來能'+g+'。');
+  result.push(h+'；期許能'+g+'，在團體生活中逐漸累積成長經驗。');
+  result.push(h+'，盼能'+g+'，使自己的表現更加穩定成熟。');
   result.push(h+'；若能'+g+'，'+o.replace(/^讓/,'將使').replace(/^使/,'將使').replace(/^為/,'也能為')+'。');
   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
   if(m.keep&&m.first?.dim!==m.goal.dim&&m.second?.dim!==m.goal.dim)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
@@ -96,11 +103,11 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  }
  const {m,comment}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,
- chosenStrengths:m.head?[{phrase:m.head,source:m.headEvidence.source,dimension:dims[m.headEvidence.dim]||'補充觀察'}]:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
+ chosenStrengths:m.head?(m.headEvidences||[m.headEvidence]).map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察'})):[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
  chosenGoals:m.requiredGoals?.length?m.requiredGoals.map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察',concept:e.label})): [{phrase:goalText(m),source:m.goalEvidence?.source||'等第',dimension:dims[m.goal.dim]||'補充觀察'}],
  coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
  quality:{level:'學期總結性評量',learnedSamples:profile.discourse?.samples||0,portrait:{relation:m.relation,theme:m.theme}},
- portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation}};
+ portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation,reviewRequired:Boolean(m.reviewRequired||plan.base.evidence.unknown.length||plan.base.evidence.conflicts.length||plan.base.deferred?.length)}};
 }
 export function portraitAlternatives(scores,note='',history=[],profile={},current='',limit=3){
  const out=[];for(let i=0;i<Math.min(6,limit);i++){
