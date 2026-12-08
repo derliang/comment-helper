@@ -1,0 +1,86 @@
+// Experimental NLG 3.0: plan the educational message before realizing it.
+// The existing semester parser remains authoritative for observation evidence.
+import {dims,complete,length,validate,similarity} from './engine.mjs';
+import {semesterPlan,semesterCoverage,deepGenerate} from './deep-nlg.mjs';
+export const PORTRAIT_VERSION='3.0.0-rc.1';
+const themes=['生活常規','整潔','禮節','服務','誠信','自律'];
+const praise=[
+ ['日常生活大致有序','平日生活常規良好','平日生活常規成熟穩定'],
+ ['大致能維持周遭整潔','平日能維持環境整潔','平日主動維護環境整潔'],
+ ['與人應對大致合宜','平日待人有禮','待人有禮且應對得宜'],
+ ['大致能配合班級事務','能盡責參與班級事務','熱心投入班級事務'],
+ ['日常言行大致合宜','平日待人誠懇','待人誠懇且言行一致'],
+ ['大致能配合團體規範','能配合團體生活規範','生活上能自律並自我要求']
+];
+const directions=['建立穩定的生活常規','培養主動整理的習慣','增進與人應對的分寸','更主動承擔班級事務','重視言行一致與承諾','培養穩定的自我管理習慣'];
+const outcomes=['讓生活步調更為有序','讓良好習慣逐步融入日常','讓彼此相處更加融洽','為團體多盡一份心力','使彼此的信任更加穩固','讓日常表現更加成熟穩定'];
+const maintain=['延續良好的生活常規','持續保持整理環境的習慣','延續有禮的待人態度','持續發揮服務精神','延續誠懇待人的態度','持續保持自律與自我要求'];
+const pairs=new Set(['2:4','4:2','3:5','5:3','1:5','5:1','0:5','5:0']);
+const uniq=a=>[...new Set(a)];
+export function portraitPlan(scores,note='',profile={}){
+ const base=semesterPlan(scores,note,profile);
+ if(!complete(scores))return {base,messages:[],reason:'評分未完成'};
+ // Preserve complicated observations for the legacy parser/realizer until
+ // independently validated. Never discard unknown or contradictory evidence.
+ if(String(note).trim())return {base,messages:[],reason:'個別觀察交由既有證據引擎保守處理'};
+ const high= scores.map((v,dim)=>({v,dim})).filter(x=>x.v>=3).sort((a,b)=>b.v-a.v||a.dim-b.dim);
+ const low=Math.min(...scores),keep=low>=4;
+ const goals=scores.map((v,dim)=>({v,dim})).filter(x=>keep?x.v>=4:x.v===low);
+ const messages=[];
+ for(const goal of goals){
+  for(const first of high.length?high:[null]){
+   if(first&&first.dim===goal.dim&&!keep)continue;
+   const seconds=high.filter(x=>x.dim!==first?.dim&&(keep||x.dim!==goal.dim)&&x.v>=Math.max(3,(first?.v||3)-1));
+   for(const second of [null,...seconds]){
+    const relation=keep?'延續所長':first&&pairs.has(first.dim+':'+goal.dim)?'連結優點與成長':first?'肯定與期待':'循序養成';
+    messages.push({first,second,goal,relation,keep,theme:themes[goal.dim],priority:(first?.v||0)*3+(second?.v||0)+(relation==='連結優點與成長'?4:0)});
+   }
+  }
+ }
+ return {base,messages:messages.sort((a,b)=>b.priority-a.priority),reason:''};
+}
+function realize(m){
+ const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
+ const heads=a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
+ const g=m.keep?maintain[m.goal.dim]:directions[m.goal.dim],o=outcomes[m.goal.dim];
+ const result=[];
+ for(const h of heads){
+  result.push(h+'。期許能'+g+'，'+o+'。');
+  result.push(h+'；若能'+g+'，相信日後能'+o.replace(/^讓/,'使')+'。');
+  if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
+  if(m.keep)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
+  if(!a)result.push('期許從日常生活著手，逐步'+g+'，在一次次的實踐中累積經驗，'+o+'。');
+ }
+ return uniq(result);
+}
+export function portraitGenerate(scores,note='',history=[],profile={}){
+ const plan=portraitPlan(scores,note,profile);
+ const candidates=[];
+ for(const m of plan.messages)for(const comment of realize(m)){
+  if(validate(comment,history).length)continue;
+  const preferred=(profile.preferred||[]).filter(w=>comment.includes(w)).length;
+  const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
+  candidates.push({comment,m,score:m.priority+Math.min(3,preferred)-risk*8-Math.abs(length(comment)-48)*.3});
+ }
+ candidates.sort((a,b)=>b.score-a.score||a.comment.localeCompare(b.comment,'zh-Hant'));
+ const best=candidates[0];
+ if(!best){
+  const legacy=deepGenerate(scores,note,history,profile);
+  return {...legacy,portraitEngine:{version:PORTRAIT_VERSION,mode:'legacy-fallback',reason:plan.reason||'無合規肖像候選'}};
+ }
+ const {m,comment}=best;
+ return {comment,source:'portrait',characters:length(comment),plan:plan.base,
+ chosenStrengths:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
+ chosenGoals:[{phrase:m.keep?maintain[m.goal.dim]:directions[m.goal.dim],source:'等第',dimension:dims[m.goal.dim]}],
+ coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
+ quality:{level:'學期總結性評量',portrait:{relation:m.relation,theme:m.theme}},
+ portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation}};
+}
+export function portraitAlternatives(scores,note='',history=[],profile={},current='',limit=3){
+ const out=[];for(let i=0;i<Math.min(6,limit);i++){
+  const exclusions=[...history,...(current?[current]:[]),...out];
+  const r=portraitGenerate(scores,note,exclusions,profile);
+  if(!r.comment||validate(r.comment,exclusions).length)break;
+  out.push(r.comment);
+ }return out;
+}
