@@ -22,11 +22,23 @@ export function portraitPlan(scores,note='',profile={}){
  if(!complete(scores))return {base,messages:[],reason:'評分未完成'};
  // Preserve complicated observations for the legacy parser/realizer until
  // independently validated. Never discard unknown or contradictory evidence.
- if(String(note).trim())return {base,messages:[],reason:'個別觀察交由既有證據引擎保守處理'};
+ if(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length)return {base,messages:[],reason:'觀察待教師核對，使用既有保守引擎'};
  const high= scores.map((v,dim)=>({v,dim})).filter(x=>x.v>=3).sort((a,b)=>b.v-a.v||a.dim-b.dim);
  const low=Math.min(...scores),keep=low>=4;
  const goals=scores.map((v,dim)=>({v,dim})).filter(x=>keep?x.v>=4:x.v===low);
  const messages=[];
+ if(String(note).trim()){
+  const strengths=base.observed||[], goals=base.observedGoals||[];
+  // Observation-led plans must carry every recognized observation; complex cases retain the established engine.
+  if(strengths.length>1||goals.length>1||(!strengths.length&&!goals.length))return {base,messages:[],reason:'多重或無法辨識的觀察使用既有引擎'};
+  for(const goal of goals.length?goals:base.goals.filter(g=>g.dim>=0)){
+   for(const first of strengths.length?strengths:base.strengths.filter(x=>x.source==='等第').slice(0,8)){
+    if(first.dim===goal.dim&&goal.source==='觀察')continue;
+    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:first.phrase,observedGoal:goal.phrase,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
+   }
+  }
+  return {base,messages,reason:'觀察主導候選不足時使用既有引擎'};
+ }
  for(const goal of goals){
   for(const first of high.length?high:[null]){
    if(first&&first.dim===goal.dim&&!keep)continue;
@@ -41,15 +53,15 @@ export function portraitPlan(scores,note='',profile={}){
 }
 function realize(m){
  const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
- const heads=a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
- const g=m.keep?maintain[m.goal.dim]:directions[m.goal.dim],o=outcomes[m.goal.dim];
+ const heads=m.head?[m.head]:a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
+ const g=m.observedGoal||(m.keep?maintain[m.goal.dim]:directions[m.goal.dim]),o=outcomes[m.goal.dim]||'讓日常表現更加穩定';
  const result=[];
  for(const h of heads){
   result.push(h+'。期許能'+g+'，'+o+'。');
   result.push(h+'；若能'+g+'，相信日後能'+o.replace(/^讓/,'使')+'。');
   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
   if(m.keep)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
-  if(!a)result.push('期許從日常生活著手，逐步'+g+'，在一次次的實踐中累積經驗，'+o+'。');
+  if(!a&&!m.head)result.push('期許從日常生活著手，逐步'+g+'，在一次次的實踐中累積經驗，'+o+'。');
  }
  return uniq(result);
 }
@@ -58,6 +70,8 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  const candidates=[];
  for(const m of plan.messages)for(const comment of realize(m)){
   if(validate(comment,history).length)continue;
+  const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[]);
+  if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
   const preferred=(profile.preferred||[]).filter(w=>comment.includes(w)).length;
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
   candidates.push({comment,m,score:m.priority+Math.min(3,preferred)-risk*8-Math.abs(length(comment)-48)*.3});
@@ -70,8 +84,8 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  }
  const {m,comment}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,
- chosenStrengths:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
- chosenGoals:[{phrase:m.keep?maintain[m.goal.dim]:directions[m.goal.dim],source:'等第',dimension:dims[m.goal.dim]}],
+ chosenStrengths:m.head?[{phrase:m.head,source:'觀察或等第',dimension:'補充觀察'}]:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
+ chosenGoals:[{phrase:m.observedGoal||(m.keep?maintain[m.goal.dim]:directions[m.goal.dim]),source:'等第',dimension:dims[m.goal.dim]}],
  coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
  quality:{level:'學期總結性評量',portrait:{relation:m.relation,theme:m.theme}},
  portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation}};
