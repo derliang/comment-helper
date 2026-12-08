@@ -34,11 +34,11 @@ export function portraitPlan(scores,note='',profile={}){
  if(String(note).trim()){
   const strengths=base.observed||[], goals=base.observedGoals||[];
   // Observation-led plans must carry every recognized observation; complex cases retain the established engine.
-  if(strengths.length>1||goals.length>1||(!strengths.length&&!goals.length))return {base,messages:[],reason:'多重或無法辨識的觀察使用既有引擎'};
+  if(strengths.length>2||goals.length>2||(!strengths.length&&!goals.length))return {base,messages:[],reason:'多重或無法辨識的觀察使用既有引擎'};
   for(const goal of goals.length?goals:base.goals.filter(g=>g.dim>=0)){
    for(const first of strengths.length?strengths:base.strengths.filter(x=>x.source==='等第').slice(0,8)){
     if(first.dim===goal.dim&&goal.source==='觀察'&&first.source==='等第')continue;
-    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:first.phrase,headEvidence:first,goalEvidence:goal,observedGoal:goal.phrase,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
+    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:strengths.length===2?strengths.map(e=>e.phrase).join('，'):first.phrase,headEvidence:first,goalEvidence:goal,observedGoal:goals.length===2?goals.map(e=>e.phrase).join('，並'):goal.phrase,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
    }
   }
   return {base,messages,reason:'觀察主導候選不足時使用既有引擎'};
@@ -65,7 +65,7 @@ function realize(m){
   result.push(h+'。期許能'+g+'，'+o+'。');
   result.push(h+'；若能'+g+'，'+o.replace(/^讓/,'將使').replace(/^使/,'將使').replace(/^為/,'也能為')+'。');
   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
-  if(m.keep)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
+  if(m.keep&&m.first?.dim!==m.goal.dim&&m.second?.dim!==m.goal.dim)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
   if(!a&&!m.head)result.push('期許從日常生活著手，'+g+'，在一次次的實踐中累積經驗，'+o+'。');
  }
  return uniq(result);
@@ -80,8 +80,9 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
   if(/逐步逐步|日常日常|持續持續|將將|能能/.test(comment))continue;
   const preferred=styleFit(comment,profile);
+  const themeReuse=history.filter(h=>h.includes(goalText(m))).length;
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
-  candidates.push({comment,m,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.abs(length(comment)-48)*.3});
+  candidates.push({comment,m,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-Math.abs(length(comment)-48)*.3});
  }
  candidates.sort((a,b)=>b.score-a.score||a.comment.localeCompare(b.comment,'zh-Hant'));
  const best=candidates[0];
