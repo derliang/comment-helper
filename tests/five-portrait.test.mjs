@@ -19,3 +19,6 @@ test('five-axis sample generation is independent of retired score',()=>{
  }
 });
 test('missing active score does not generate',()=>assert.equal(portraitGenerate([5,4,null,4,5]).comment,''));
+
+test('explicit observations and low ratings survive planning together',()=>{const p=portraitPlan([5,5,1,5,5],'經常遲到');assert.ok(p.base.goals.some(g=>g.dim===3&&g.source==='等第'));assert.ok(p.base.observedGoals.length);});
+test('all five active axes can independently be the weakest',()=>{for(let i=0;i<5;i++){const scores=Array(5).fill(5);scores[i]=1;const p=portraitPlan(scores);assert.ok(p.messages.length);assert.ok(p.messages.every(m=>m.goal.dim===i+1));}});

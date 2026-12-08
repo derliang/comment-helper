@@ -27,7 +27,7 @@ export function portraitPlan(scores,note='',profile={}){
  // Preserve complicated observations for the legacy parser/realizer until
  // independently validated. Never discard unknown or contradictory evidence.
  if(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length)return {base,messages:[],reason:'觀察待教師核對，使用既有保守引擎'};
- const high= scores.map((v,dim)=>({v,dim})).filter(x=>x.v>=3).sort((a,b)=>b.v-a.v||a.dim-b.dim);
+ const high= scores.map((v,dim)=>({v,dim})).filter(x=>x.v>=3&&!base.blockedGradeDimensions.includes(x.dim)).sort((a,b)=>b.v-a.v||a.dim-b.dim);
  const low=Math.min(...scores.filter(v=>v!==null)),keep=low>=4;
  const goals=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null&&(keep?x.v>=4:x.v===low));
  const messages=[];
@@ -35,10 +35,13 @@ export function portraitPlan(scores,note='',profile={}){
   const strengths=base.observed||[], goals=base.observedGoals||[];
   // Observation-led plans must carry every recognized observation; complex cases retain the established engine.
   if(strengths.length>2||goals.length>2||(!strengths.length&&!goals.length))return {base,messages:[],reason:'多重或無法辨識的觀察使用既有引擎'};
-  for(const goal of goals.length?goals:base.goals.filter(g=>g.dim>=0)){
+  const lowGoals=base.goals.filter(g=>g.source==='等第'&&g.grade<=2);
+  const required=[...goals,...lowGoals];
+  if(required.length>2)return {base,messages:[],reason:'多重重要成長方向由相容引擎處理'};
+  for(const goal of required.length?required:base.goals.filter(g=>g.dim>=0)){
    for(const first of strengths.length?strengths:base.strengths.filter(x=>x.source==='等第').slice(0,8)){
     if(first.dim===goal.dim&&goal.source==='觀察'&&first.source==='等第')continue;
-    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:strengths.length===2?strengths.map(e=>e.phrase).join('，'):first.phrase,headEvidence:first,goalEvidence:goal,observedGoal:goals.length===2?goals.map(e=>e.phrase).join('，並'):goal.phrase,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
+    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:strengths.length===2?strengths.map(e=>e.phrase).join('，'):first.phrase,headEvidence:first,goalEvidence:goal,observedGoal:required.length===2?required.map(e=>e.phrase).join('，並'):goal.phrase,requiredGoals:required,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
    }
   }
   return {base,messages,reason:'觀察主導候選不足時使用既有引擎'};
@@ -78,6 +81,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   if(validate(comment,history).length)continue;
   const coverage=String(note).trim()?semesterCoverage(note,scores,comment,profile.semanticRules||[]):{missingStrengths:[],missingGoals:[]};
   if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
+  if(m.requiredGoals?.some(e=>e.source==='等第'&&!comment.includes(e.phrase)))continue;
   if(/逐步逐步|日常日常|持續持續|將將|能能/.test(comment))continue;
   const preferred=styleFit(comment,profile);
   const themeReuse=history.filter(h=>h.includes(goalText(m))).length;
@@ -93,9 +97,9 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  const {m,comment}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,
  chosenStrengths:m.head?[{phrase:m.head,source:m.headEvidence.source,dimension:dims[m.headEvidence.dim]||'補充觀察'}]:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
- chosenGoals:[{phrase:goalText(m),source:m.goalEvidence?.source||'等第',dimension:dims[m.goal.dim]}],
+ chosenGoals:m.requiredGoals?.length?m.requiredGoals.map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察',concept:e.label})): [{phrase:goalText(m),source:m.goalEvidence?.source||'等第',dimension:dims[m.goal.dim]||'補充觀察'}],
  coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
- quality:{level:'學期總結性評量',portrait:{relation:m.relation,theme:m.theme}},
+ quality:{level:'學期總結性評量',learnedSamples:profile.discourse?.samples||0,portrait:{relation:m.relation,theme:m.theme}},
  portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation}};
 }
 export function portraitAlternatives(scores,note='',history=[],profile={},current='',limit=3){
