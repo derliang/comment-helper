@@ -102,6 +102,20 @@ export function auditPortrait(scores,note,comment,message,history=[],profile={},
  const reviewRequired=Boolean(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length);
  return {passed:!issues.length&&!evidenceIssues.length,semanticPassed:!evidenceIssues.length&&!reviewRequired,reviewRequired,issues:[...new Set([...issues,...evidenceIssues])],coverage};
 }
+// Penalize reused discourse patterns independently of lexical similarity.
+export function portraitDiversity(comment,history=[]){
+ const signature=text=>{
+  const clauses=String(text).split(/[，；。！？]/).filter(Boolean);
+  const opening=clauses[0]||'';
+  const connective=String(text).match(/期許日後|期許未來|期許能|期許將|若能|盼能|期許從/)?.[0]||'其他';
+  return {opening,connective,ending:clauses.at(-1)||'',structure:clauses.length};
+ };
+ const current=signature(comment),previous=history.map(signature);
+ const openings=previous.filter(x=>x.opening===current.opening).length;
+ const endings=previous.filter(x=>x.ending===current.ending).length;
+ const forms=previous.filter(x=>x.connective===current.connective&&x.structure===current.structure).length;
+ return {openings,endings,forms,penalty:Math.min(8,openings*2)+Math.min(6,endings*1.5)+Math.min(4,forms*.35)};
+}
 export function portraitGenerate(scores,note='',history=[],profile={}){
  scores=asFiveSlots(scores);
  const plan=portraitPlan(scores,note,profile);
@@ -112,8 +126,9 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   if(!audit.passed)continue;
   const preferred=styleFit(comment,profile);
   const themeReuse=history.filter(h=>h.includes(goalText(m))).length;
+  const diversity=portraitDiversity(comment,history);
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
-  candidates.push({comment,m,audit,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-Math.abs(length(comment)-48)*.3});
+  candidates.push({comment,m,audit,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-diversity.penalty-Math.abs(length(comment)-48)*.3});
  }
  candidates.sort((a,b)=>b.score-a.score||a.comment.localeCompare(b.comment,'zh-Hant'));
  const best=candidates[0];
@@ -126,7 +141,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  chosenStrengths:m.head?(m.headEvidences||[m.headEvidence]).map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察'})):[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
  chosenGoals:m.requiredGoals?.length?m.requiredGoals.map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察',concept:e.label})): [{phrase:goalText(m),source:m.goalEvidence?.source||'等第',dimension:dims[m.goal.dim]||'補充觀察'}],
  coverage:audit.coverage,issues:audit.issues,
- quality:{level:'學期總結性評量',audit:{passed:audit.passed,semanticPassed:audit.semanticPassed,reviewRequired:audit.reviewRequired},learnedSamples:profile.discourse?.samples||0,portrait:{relation:m.relation,theme:m.theme}},
+ quality:{level:'學期總結性評量',diversity:portraitDiversity(comment,history),audit:{passed:audit.passed,semanticPassed:audit.semanticPassed,reviewRequired:audit.reviewRequired},learnedSamples:profile.discourse?.samples||0,portrait:{relation:m.relation,theme:m.theme}},
  portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation,reviewRequired:Boolean(m.reviewRequired||plan.base.evidence.unknown.length||plan.base.evidence.conflicts.length||plan.base.deferred?.length)}};
 }
 export function portraitAlternatives(scores,note='',history=[],profile={},current='',limit=3){
