@@ -80,20 +80,40 @@ function realize(m){
  }
  return uniq(result);
 }
+// Independently audit realized evidence; a grammatical candidate is not automatically evidence-complete.
+export function auditPortrait(scores,note,comment,message,history=[],profile={},base=null){
+ scores=asFiveSlots(scores);
+ base=base||semesterPlan(scores,note,profile);
+ const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[]);
+ const issues=validate(comment,history), evidenceIssues=[];
+ const positives=message?.headEvidences||(message?.headEvidence?[message.headEvidence]:[]);
+ for(const e of positives){
+  if(e.source==='等第'&&(e.dim<1||scores[e.dim]<3||base.blockedGradeDimensions.includes(e.dim)))evidenceIssues.push('肯定與等第或觀察不符');
+  if(e.source==='觀察'&&!base.observed.some(x=>x.id===e.id&&x.phrase===e.phrase))evidenceIssues.push('肯定缺乏觀察依據');
+  if(!comment.includes(e.phrase))evidenceIssues.push('肯定未實際呈現');
+ }
+ for(const e of [message?.first,message?.second].filter(Boolean)){
+  if(e.dim<1||scores[e.dim]!==e.v||e.v<3||base.blockedGradeDimensions.includes(e.dim))evidenceIssues.push('肯定與五向度不符');
+ }
+ if(coverage.missingStrengths.length)evidenceIssues.push('肯定觀察未涵蓋');
+ if(coverage.missingGoals.length)evidenceIssues.push('成長觀察未涵蓋');
+ if(message?.requiredGoals?.some(e=>e.source==='等第'&&!comment.includes(e.phrase)))evidenceIssues.push('重要低分方向未涵蓋');
+ if(/逐步逐步|日常日常|持續持續|將將|能能|能能夠/.test(comment))issues.push('重複措辭');
+ const reviewRequired=Boolean(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length);
+ return {passed:!issues.length&&!evidenceIssues.length,semanticPassed:!evidenceIssues.length&&!reviewRequired,reviewRequired,issues:[...new Set([...issues,...evidenceIssues])],coverage};
+}
 export function portraitGenerate(scores,note='',history=[],profile={}){
  scores=asFiveSlots(scores);
  const plan=portraitPlan(scores,note,profile);
  const candidates=[];
  for(const m of plan.messages)for(const comment of realize(m)){
   if(validate(comment,history).length)continue;
-  const coverage=String(note).trim()?semesterCoverage(note,scores,comment,profile.semanticRules||[]):{missingStrengths:[],missingGoals:[]};
-  if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
-  if(m.requiredGoals?.some(e=>e.source==='等第'&&!comment.includes(e.phrase)))continue;
-  if(/逐步逐步|日常日常|持續持續|將將|能能/.test(comment))continue;
+  const audit=auditPortrait(scores,note,comment,m,history,profile,plan.base);
+  if(!audit.passed)continue;
   const preferred=styleFit(comment,profile);
   const themeReuse=history.filter(h=>h.includes(goalText(m))).length;
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
-  candidates.push({comment,m,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-Math.abs(length(comment)-48)*.3});
+  candidates.push({comment,m,audit,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-Math.abs(length(comment)-48)*.3});
  }
  candidates.sort((a,b)=>b.score-a.score||a.comment.localeCompare(b.comment,'zh-Hant'));
  const best=candidates[0];
@@ -101,12 +121,12 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   const legacy=deepGenerate(scores,note,history,profile);
   return {...legacy,portraitEngine:{version:PORTRAIT_VERSION,mode:'legacy-fallback',reason:plan.reason||'無合規肖像候選'}};
  }
- const {m,comment}=best;
+ const {m,comment,audit}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,
  chosenStrengths:m.head?(m.headEvidences||[m.headEvidence]).map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察'})):[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
  chosenGoals:m.requiredGoals?.length?m.requiredGoals.map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察',concept:e.label})): [{phrase:goalText(m),source:m.goalEvidence?.source||'等第',dimension:dims[m.goal.dim]||'補充觀察'}],
- coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
- quality:{level:'學期總結性評量',learnedSamples:profile.discourse?.samples||0,portrait:{relation:m.relation,theme:m.theme}},
+ coverage:audit.coverage,issues:audit.issues,
+ quality:{level:'學期總結性評量',audit:{passed:audit.passed,semanticPassed:audit.semanticPassed,reviewRequired:audit.reviewRequired},learnedSamples:profile.discourse?.samples||0,portrait:{relation:m.relation,theme:m.theme}},
  portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation,reviewRequired:Boolean(m.reviewRequired||plan.base.evidence.unknown.length||plan.base.evidence.conflicts.length||plan.base.deferred?.length)}};
 }
 export function portraitAlternatives(scores,note='',history=[],profile={},current='',limit=3){
