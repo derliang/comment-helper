@@ -1,6 +1,7 @@
 // Experimental NLG 3.0: plan the educational message before realizing it.
 // The existing semester parser remains authoritative for observation evidence.
 import {dims,complete,length,validate,similarity} from './engine.mjs';
+import {asFiveSlots} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate} from './deep-nlg.mjs';
 export const PORTRAIT_VERSION='3.0.0-rc.1';
 const themes=['生活常規','整潔','禮節','服務','誠信','自律'];
@@ -18,6 +19,7 @@ const maintain=['延續良好的生活常規','持續保持整理環境的習慣
 const pairs=new Set(['2:4','4:2','3:5','5:3','1:5','5:1','0:5','5:0']);
 const uniq=a=>[...new Set(a)];
 export function portraitPlan(scores,note='',profile={}){
+ scores=asFiveSlots(scores);
  const base=semesterPlan(scores,note,profile);
  if(!complete(scores))return {base,messages:[],reason:'評分未完成'};
  // Preserve complicated observations for the legacy parser/realizer until
@@ -54,7 +56,7 @@ export function portraitPlan(scores,note='',profile={}){
 function realize(m){
  const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
  const heads=m.head?[m.head]:a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
- const g=m.observedGoal||(m.keep?maintain[m.goal.dim]:directions[m.goal.dim]),o=outcomes[m.goal.dim]||'讓日常表現更加穩定';
+ const g=m.observedGoal||(m.keep?maintain[m.goal.dim]:m.goal.v===1?'循序'+directions[m.goal.dim]:m.goal.v===2?directions[m.goal.dim]:directions[m.goal.dim]),o=outcomes[m.goal.dim]||'讓日常表現更加穩定';
  const result=[];
  for(const h of heads){
   result.push(h+'。期許能'+g+'，'+o+'。');
@@ -66,6 +68,7 @@ function realize(m){
  return uniq(result);
 }
 export function portraitGenerate(scores,note='',history=[],profile={}){
+ scores=asFiveSlots(scores);
  const plan=portraitPlan(scores,note,profile);
  const candidates=[];
  for(const m of plan.messages)for(const comment of realize(m)){
@@ -85,7 +88,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  const {m,comment}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,
  chosenStrengths:m.head?[{phrase:m.head,source:'觀察或等第',dimension:'補充觀察'}]:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
- chosenGoals:[{phrase:m.observedGoal||(m.keep?maintain[m.goal.dim]:directions[m.goal.dim]),source:'等第',dimension:dims[m.goal.dim]}],
+ chosenGoals:[{phrase:m.observedGoal||(m.keep?maintain[m.goal.dim]:directions[m.goal.dim]),source:m.observedGoal?'觀察':'等第',dimension:dims[m.goal.dim]}],
  coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
  quality:{level:'學期總結性評量',portrait:{relation:m.relation,theme:m.theme}},
  portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation}};

@@ -1,6 +1,7 @@
-import {dims,levels,complete,average} from './engine.mjs';
+import {fiveComplete as complete,fiveScores} from './five-rating.mjs';
+import {dims,levels} from './engine.mjs';
 import {VERSION,redact,relatedHistory,selectStyleExamples} from './advanced.mjs';
-export const HANDOFF_VERSION='1.1.0';
+export const HANDOFF_VERSION='2.0.0';
 export const HANDOFF_COMMAND='請依附件「AI 評語交接檔」的現行規則，逐一生成學生評語，完成獨立覆評與全班去重檢查，修正不合格項目後輸出指定格式的 Excel（或 TSV）及覆核紀錄。不得編造資料、補填缺分或更動學生識別碼。';
 const safeRubric=[
  ['成熟穩定、可肯定自我要求','生活常規良好','基本常規尚可','常規需要更穩定','循序建立基本生活常規'],
@@ -45,7 +46,7 @@ export function createHandoff(project,history=[],projects=[],profile={},options=
   const base={code:code(i),seat:String(r.seat),name:names?r.name:''};
   const eligible=complete(r.scores)&&(scope!=='selected'||selected.includes(r.id));
   if(!eligible){excluded.push({...base,reason:!complete(r.scores)?'評分未完成':'未選取'});continue;}
-  const data={...base,scores:Object.fromEntries(dims.slice(1).map((x,j)=>[x,r.scores[j+1]])),overall:Number((r.scores.slice(1).reduce((a,b)=>a+b,0)/5).toFixed(2)),observation:clean(r.note)};
+  const data={...base,scores:Object.fromEntries(dims.slice(1).map((x,j)=>[x,fiveScores(r.scores)[j]])),overall:Number((fiveScores(r.scores).reduce((a,b)=>a+b,0)/5).toFixed(2)),observation:clean(r.note)};
   if(includeHistory){data.prior=[...new Set(relatedHistory(r,history,projects).map(h=>clean(h.comment)))];data.styleExamples=selectStyleExamples(r,history,projects,profile.examples||[],4).map(clean);}
   if(task!=='generate')data.currentComment=clean(r.comment);targets.push(data);mapping.push({code:base.code,id:r.id,seat:base.seat,name:r.name,snapshot:JSON.stringify([r.scores,r.note,r.comment,r.studentId||''])});
  }

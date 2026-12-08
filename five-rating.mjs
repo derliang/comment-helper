@@ -26,3 +26,6 @@ export function retireDailySlot(db){
  }
  db.ratingSchema=2;return db;
 }
+
+export function asFiveSlots(scores){return [null,...fiveScores(scores)];}
+export function retireRecord(r){if(r.scores.length===6&&r.scores[0]!==null)r.legacyDailyScore=r.scores[0];r.scores=asFiveSlots(r.scores);return r;}
