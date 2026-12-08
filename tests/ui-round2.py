@@ -36,7 +36,7 @@ try:
         page.locator('.row').first.click()
         assert page.locator('[data-next]').count()==0 and page.locator('[data-prev]').count()==1 and page.locator('[data-browse-next]').count()==1
         assert page.locator('[data-obs-toggle]').count()==0;expect(page.locator('.comment-pane')).to_be_visible();assert page.locator('[data-note]').bounding_box()['height']>=90
-        for i,v in enumerate([5,4,3,2,3]):page.locator(f'[data-score="{i}:{v}"]').click()
+        for i,v in enumerate([5,4,3,2],start=1):page.locator(f'[data-score="{i}:{v}"]').click()
         expect(page.locator('.row').first.locator('.chip')).to_have_text('評分中')
         page.locator('[data-score="5:1"]').click()
         expect(page.locator('.row').first.locator('.chip')).to_have_text('已評')
@@ -62,7 +62,7 @@ try:
         expect(page.locator('.admin-table tbody tr')).to_have_count(3);expect(page.locator('#trashTitle')).to_contain_text('3')
         # #12 匯出檔：標題區、人數、全班都列出、評語單獨一格
         page.locator('[data-tab="work"]').click();page.locator('.row').first.click()
-        for i,v in enumerate([5,4,3,3,3,3]):page.locator(f'[data-score="{i}:{v}"]').click()
+        for i,v in enumerate([5,4,3,3,3],start=1):page.locator(f'[data-score="{i}:{v}"]').click()
         page.wait_for_function("document.querySelector('#commentProgressText').textContent.startsWith('1')")
         with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#excel').click()
         x=tmp/'a.xlsx';d.value.save_as(x);ws=load_workbook(x).active;vals=list(ws.values)

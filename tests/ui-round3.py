@@ -23,7 +23,7 @@ try:
         expect(page.locator('.row')).to_have_count(3)
         # 只評 1 位也能前往檢查與下載
         page.locator('.row').first.click()
-        for i,v in enumerate([5,4,3,3,3,3]):page.locator(f'[data-score="{i}:{v}"]').click()
+        for i,v in enumerate([5,4,3,3,3],start=1):page.locator(f'[data-score="{i}:{v}"]').click()
         page.locator('#rail [data-goto="2"]').click();expect(page.locator('#auditDialog')).to_be_visible();expect(page.locator('#auditSummary')).to_contain_text('尚未評分完整 2');page.locator('#closeAudit').click()
         page.locator('#rail [data-goto="3"]').click();expect(page.locator('#menuDl')).to_have_attribute('open','')
         expect(page.locator('#rail')).to_contain_text('已評 1 位可下載')

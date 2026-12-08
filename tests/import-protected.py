@@ -24,14 +24,14 @@ try:
         assert page.evaluate(STORED+'.confirmed') is False
         edited=COMMENT.replace('主動','熱心')
         page.locator('[data-comment]').fill(edited);page.locator('[data-comment]').blur()
-        page.locator('[data-score="0:2"]').click();expect(page.locator('[data-note]')).to_be_editable()
+        page.locator('[data-score="1:2"]').click();expect(page.locator('[data-note]')).to_be_editable()
         page.locator('[data-note]').fill('常熱心幫忙');page.wait_for_timeout(1200)
         page.reload();page.locator('.row').first.click()
         expect(page.locator('[data-comment]')).to_have_value(edited);expect(page.locator('[data-note]')).to_have_value('常熱心幫忙')
-        expect(page.locator('[data-score="0:2"]')).to_have_attribute('aria-pressed','true')
+        expect(page.locator('[data-score="1:2"]')).to_have_attribute('aria-pressed','true')
         # 尚未重開就直接存在 localStorage 的舊旗標，載入時也要解除
         page.evaluate('(x)=>localStorage.setItem("comment-helper-v1",x)',json.dumps(old,ensure_ascii=False));page.reload();page.locator('.row').first.click()
-        page.locator('[data-score="0:4"]').click();assert page.evaluate(STORED+'.scores[0]')==4
+        page.locator('[data-score="1:4"]').click();assert page.evaluate(STORED+'.scores[1]')==4;assert page.evaluate(STORED+'.scores[0]') is None;assert page.evaluate(STORED+'.legacyDailyScore')==5
         expect(page.locator('[data-comment]')).to_have_value(COMMENT)
         page.locator('[data-keep-draft]').click()
         # #60
@@ -40,7 +40,7 @@ try:
         page.locator('#project').select_option('__new');page.locator('#projectName').fill('空白班');page.locator('#saveProject').click()
         page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(full);page.locator('#previewImport').click()
         expect(page.locator('#importPreview')).to_contain_text('辨識 1 人');page.locator('#applyImport').click()
-        page.locator('.row').first.click();expect(page.locator('[data-comment]')).to_have_value(COMMENT);expect(page.locator('[data-score="0:4"]')).to_have_attribute('aria-pressed','true')
+        page.locator('.row').first.click();expect(page.locator('[data-comment]')).to_have_value(COMMENT);expect(page.locator('[data-score="1:4"]')).to_have_attribute('aria-pressed','true')
         expect(page.locator('[data-note]')).to_have_value('補充觀察：常主動幫忙')
         assert page.evaluate('JSON.parse(localStorage.getItem("comment-helper-v1")).projects[1].students[0].studentId')=='TEST001'
         page.locator('[data-tab="history"]').click();page.locator('#historyFile').set_input_files(full);page.locator('#addHistory').click()
