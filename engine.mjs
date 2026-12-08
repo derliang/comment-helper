@@ -2,8 +2,8 @@ export const dims=['日常生活表現','整潔習慣','禮節','班級服務','
 export const levels=['亟待改進','需再加油','表現尚可','表現良好','表現優良'];
 // Count code points (same result as Array.from(s).length) without allocating: this runs in the hottest loops of deepGenerate.
 export const length=s=>{if(typeof s!=='string')return Array.from(s).length;let n=s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){n--;i++;}}}return n;};
-export const complete=s=>Array.isArray(s)&&s.length===6&&s.every(v=>Number.isInteger(v)&&v>=1&&v<=5);
-export const average=s=>complete(s)?s.reduce((a,b)=>a+b,0)/6:null;
+export const complete=s=>Array.isArray(s)&&s.length===6&&(s[0]===null?s.slice(1):s).every(v=>Number.isInteger(v)&&v>=1&&v<=5);
+export const average=s=>complete(s)?s.reduce((a,b)=>a+b,0)/(s[0]===null?5:6):null;
 export const normalize=s=>s.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,'');
 const grams=s=>new Set(Array.from({length:Math.max(0,s.length-1)},(_,i)=>s.slice(i,i+2)));// Normalised text + bigram set per string, cached: validate() compares one comment with the whole history on every render (issue #36).
 const featureCache=new Map(),features=s=>{let f=featureCache.get(s);if(f===undefined){const n=normalize(s);f={n,g:grams(n)};if(featureCache.size>=6000)featureCache.clear();featureCache.set(s,f);}return f;};const compare=(a,b)=>{if(a.n===b.n)return 1;let shared=0;for(const v of a.g)if(b.g.has(v))shared++;return a.g.size+b.g.size?2*shared/(a.g.size+b.g.size):0;};export function similarity(a,b){return compare(features(a),features(b));}
@@ -191,7 +191,7 @@ const development=['日常生活可從具體小事累積經驗','團體生活提
 const maintenance=['在日常生活中展現良好的態度','能維持值得肯定的生活表現','日常生活態度值得肯定'];
 export function draft(scores,note='',history=[],profile={preferred:[]}){
  if(!complete(scores))return '';
- const rank=scores.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v||a.i-b.i),low=Math.min(...scores),allStrong=low>=4;
+ const rank=scores.map((v,i)=>({v,i})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v||a.i-b.i),low=Math.min(...rank.map(x=>x.v)),allStrong=low>=4;
  const observation=analyzeObservation(note,scores,profile.semanticRules||[]),specific=observation.positives,targets=observation.goals;
  const eligible=rank.filter(x=>x.v>=4&&!observation.goalDims.includes(x.i));
  const ranked=eligible.map(x=>positive[x.i][x.v===5?0:1]);

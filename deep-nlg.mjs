@@ -50,7 +50,7 @@ const sortEvidence=(a,b)=>evidenceWeight(b)-evidenceWeight(a)||a.phrase.localeCo
 export function planComment(scores,note='',profile={}){
  const evidence=extractEvidence(scores,note,profile);
  if(!evidence.complete)return {evidence,strengths:[],goals:[],focus:'評分未完成'};
- const rank=scores.map((v,dim)=>({v,dim})).sort((a,b)=>b.v-a.v||a.dim-b.dim),low=Math.min(...scores);
+ const rank=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v||a.dim-b.dim),low=Math.min(...rank.map(x=>x.v));
  const observed=[...evidence.strengths].sort(sortEvidence),observedGoals=[...evidence.goals].sort(sortEvidence);
  // Cross-dimension overlap: punctuality/attendance and daily routine both
  // support broad life-routine praise. Preserve specific observed strengths.

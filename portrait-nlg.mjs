@@ -24,8 +24,8 @@ export function portraitPlan(scores,note='',profile={}){
  // independently validated. Never discard unknown or contradictory evidence.
  if(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length)return {base,messages:[],reason:'觀察待教師核對，使用既有保守引擎'};
  const high= scores.map((v,dim)=>({v,dim})).filter(x=>x.v>=3).sort((a,b)=>b.v-a.v||a.dim-b.dim);
- const low=Math.min(...scores),keep=low>=4;
- const goals=scores.map((v,dim)=>({v,dim})).filter(x=>keep?x.v>=4:x.v===low);
+ const low=Math.min(...scores.filter(v=>v!==null)),keep=low>=4;
+ const goals=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null&&(keep?x.v>=4:x.v===low));
  const messages=[];
  if(String(note).trim()){
   const strengths=base.observed||[], goals=base.observedGoals||[];
@@ -58,7 +58,7 @@ function realize(m){
  const result=[];
  for(const h of heads){
   result.push(h+'。期許能'+g+'，'+o+'。');
-  result.push(h+'；若能'+g+'，相信日後能'+o.replace(/^讓/,'使')+'。');
+  result.push(h+'；若能'+g+'，日後'+o+'。');
   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
   if(m.keep)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
   if(!a&&!m.head)result.push('期許從日常生活著手，逐步'+g+'，在一次次的實踐中累積經驗，'+o+'。');
@@ -70,7 +70,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  const candidates=[];
  for(const m of plan.messages)for(const comment of realize(m)){
   if(validate(comment,history).length)continue;
-  const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[]);
+  const coverage=String(note).trim()?semesterCoverage(note,scores,comment,profile.semanticRules||[]):{missingStrengths:[],missingGoals:[]};
   if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
   const preferred=(profile.preferred||[]).filter(w=>comment.includes(w)).length;
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
