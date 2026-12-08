@@ -119,7 +119,7 @@ def main():
             w=Workbook(); s=w.active
             s.append(['座號','學號','姓名','日常生活表現','整潔習慣','禮節','班級服務','待人誠信','自律自重'])
             for n in range(1,47):
-                scores=[4,None,None,None,None,None] if n==1 else [4]*6 if n<=30 else [None]*6
+                scores=[None,4,None,None,None,None] if n==1 else [4]*6 if n<=30 else [None]*6
                 s.append([f'{n:02}',f'fixture-{n:03}',f'合成學生{n:02}',*scores])
             w.save(tmp/'class.xlsx')
             for engine,mobile in [(p.chromium,False),(p.webkit,True)]:
