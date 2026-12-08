@@ -4,20 +4,22 @@ import {dims,complete,length,validate,similarity,styleFit,gradeGuidance} from '.
 import {asFiveSlots} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate} from './deep-nlg.mjs';
 export const PORTRAIT_VERSION='3.0.0-rc.1';
-const themes=['生活常規','整潔','禮節','服務','誠信','自律'];
+const themes=[null,'整潔','禮節','服務','誠信','自律'];
 const praise=[
- ['日常生活大致有序','平日生活常規良好','平日生活常規成熟穩定'],
+ null,
  ['大致能維持周遭整潔','平日能維持環境整潔','平日主動維護環境整潔'],
  ['與人應對大致合宜','平日待人有禮','待人有禮且應對得宜'],
  ['大致能配合班級事務','能盡責參與班級事務','熱心投入班級事務'],
  ['日常言行大致合宜','平日待人誠懇','待人誠懇且言行一致'],
  ['大致能配合團體規範','能配合團體生活規範','生活上能自律並自我要求']
 ];
-const directions=['建立穩定的生活常規','培養主動整理的習慣','增進與人應對的分寸','更主動承擔班級事務','重視言行一致與承諾','培養穩定的自我管理習慣'];
-const outcomes=['讓生活步調更為有序','讓良好習慣逐步融入日常','讓彼此相處更加融洽','為團體多盡一份心力','使彼此的信任更加穩固','讓日常表現更加成熟穩定'];
-const maintain=['延續良好的生活常規','持續保持整理環境的習慣','延續有禮的待人態度','持續發揮服務精神','延續誠懇待人的態度','持續保持自律與自我要求'];
-const pairs=new Set(['2:4','4:2','3:5','5:3','1:5','5:1','0:5','5:0']);
+const directions=[null,'培養主動整理的習慣','增進與人應對的分寸','更主動承擔班級事務','重視言行一致與承諾','培養穩定的自我管理習慣'];
+const outcomes=[null,'讓良好習慣逐步融入日常','讓彼此相處更加融洽','為團體多盡一份心力','使彼此的信任更加穩固','讓日常表現更加成熟穩定'];
+const maintain=[null,'持續保持整理環境的習慣','延續有禮的待人態度','持續發揮服務精神','延續誠懇待人的態度','持續保持自律與自我要求'];
+const pairs=new Set(['2:4','4:2','3:5','5:3','1:5','5:1']);
 const uniq=a=>[...new Set(a)];
+const goalText=m=>m.observedGoal||(m.keep?maintain[m.goal.dim]:m.goal.v<=2?gradeGuidance[m.goal.dim][m.goal.v-1]:directions[m.goal.dim]);
+const outcomeText=m=>outcomes[m.goal.dim]||'讓日常表現更加穩定';
 export function portraitPlan(scores,note='',profile={}){
  scores=asFiveSlots(scores);
  const base=semesterPlan(scores,note,profile);
@@ -35,8 +37,8 @@ export function portraitPlan(scores,note='',profile={}){
   if(strengths.length>1||goals.length>1||(!strengths.length&&!goals.length))return {base,messages:[],reason:'多重或無法辨識的觀察使用既有引擎'};
   for(const goal of goals.length?goals:base.goals.filter(g=>g.dim>=0)){
    for(const first of strengths.length?strengths:base.strengths.filter(x=>x.source==='等第').slice(0,8)){
-    if(first.dim===goal.dim&&goal.source==='觀察')continue;
-    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:first.phrase,observedGoal:goal.phrase,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
+    if(first.dim===goal.dim&&goal.source==='觀察'&&first.source==='等第')continue;
+    messages.push({first:null,second:null,goal:{dim:goal.dim,phrase:goal.phrase},head:first.phrase,headEvidence:first,goalEvidence:goal,observedGoal:goal.phrase,relation:'觀察主導',keep:false,theme:goal.label||'個別發展',priority:100});
    }
   }
   return {base,messages,reason:'觀察主導候選不足時使用既有引擎'};
@@ -57,14 +59,14 @@ export function portraitPlan(scores,note='',profile={}){
 function realize(m){
  const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
  const heads=m.head?[m.head]:a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
- const g=m.observedGoal||(m.keep?maintain[m.goal.dim]:m.goal.v<=2?gradeGuidance[m.goal.dim][m.goal.v-1]:directions[m.goal.dim]),o=outcomes[m.goal.dim]||'讓日常表現更加穩定';
+ const g=goalText(m),o=outcomeText(m);
  const result=[];
  for(const h of heads){
   result.push(h+'。期許能'+g+'，'+o+'。');
-  result.push(h+'；若能'+g+'，便能'+o.replace(/^讓/,'使')+'。');
+  result.push(h+'；若能'+g+'，'+o.replace(/^讓/,'將使').replace(/^使/,'將使').replace(/^為/,'也能為')+'。');
   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
   if(m.keep)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
-  if(!a&&!m.head)result.push('期許從日常生活著手，逐步'+g+'，在一次次的實踐中累積經驗，'+o+'。');
+  if(!a&&!m.head)result.push('期許從日常生活著手，'+g+'，在一次次的實踐中累積經驗，'+o+'。');
  }
  return uniq(result);
 }
@@ -76,6 +78,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   if(validate(comment,history).length)continue;
   const coverage=String(note).trim()?semesterCoverage(note,scores,comment,profile.semanticRules||[]):{missingStrengths:[],missingGoals:[]};
   if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
+  if(/逐步逐步|日常日常|持續持續|將將|能能/.test(comment))continue;
   const preferred=styleFit(comment,profile);
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
   candidates.push({comment,m,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.abs(length(comment)-48)*.3});
@@ -88,8 +91,8 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  }
  const {m,comment}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,
- chosenStrengths:m.head?[{phrase:m.head,source:'觀察或等第',dimension:'補充觀察'}]:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
- chosenGoals:[{phrase:m.observedGoal||(m.keep?maintain[m.goal.dim]:directions[m.goal.dim]),source:m.observedGoal?'觀察':'等第',dimension:dims[m.goal.dim]}],
+ chosenStrengths:m.head?[{phrase:m.head,source:m.headEvidence.source,dimension:dims[m.headEvidence.dim]||'補充觀察'}]:[m.first,m.second].filter(Boolean).map(x=>({phrase:praise[x.dim][x.v-3],source:'等第',dimension:dims[x.dim]})),
+ chosenGoals:[{phrase:goalText(m),source:m.goalEvidence?.source||'等第',dimension:dims[m.goal.dim]}],
  coverage:semesterCoverage(note,scores,comment,profile.semanticRules||[]),issues:validate(comment,history),
  quality:{level:'學期總結性評量',portrait:{relation:m.relation,theme:m.theme}},
  portraitEngine:{version:PORTRAIT_VERSION,mode:'portrait',theme:m.theme,relation:m.relation}};
