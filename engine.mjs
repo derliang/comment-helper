@@ -315,7 +315,7 @@ const basicStrengths=[['日常作息大致有序','生活常規大致能配合']
 /** Read-only descriptions, sourced directly from the actual built-in rules. */
 export const builtinSemanticRules=observations.map(r=>Object.freeze({id:r.id,dimension:r.dim===null?'不限向度':dims[r.dim],positive:r.positive?.source||'',negative:r.negative?.source||'',exclusion:r.neutral?.source||'',strength:r.good||'',goal:r.goal||'',progress:r.progress||''}));
 export function inspectObservation(scores,note='',profile={}){
- if(!complete(scores))throw Error('試驗需完整六向度等第');
+ if(!complete(scores))throw Error('試驗需完整五向度等第');
  const custom=profile.semanticRules||[],analysis=analyzeObservation(note,scores,custom),comment=draft(scores,note,[],profile);
  return {analysis,comment,characters:length(comment),issues:validate(comment,[]),coverage:observationCoverage(note,scores,comment,custom)};
 }

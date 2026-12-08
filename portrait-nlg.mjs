@@ -1,6 +1,6 @@
 // Experimental NLG 3.0: plan the educational message before realizing it.
 // The existing semester parser remains authoritative for observation evidence.
-import {dims,complete,length,validate,similarity} from './engine.mjs';
+import {dims,complete,length,validate,similarity,styleFit,gradeGuidance} from './engine.mjs';
 import {asFiveSlots} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate} from './deep-nlg.mjs';
 export const PORTRAIT_VERSION='3.0.0-rc.1';
@@ -42,9 +42,10 @@ export function portraitPlan(scores,note='',profile={}){
   return {base,messages,reason:'觀察主導候選不足時使用既有引擎'};
  }
  for(const goal of goals){
-  for(const first of high.length?high:[null]){
+  for(const first of [...high,null]){
    if(first&&first.dim===goal.dim&&!keep)continue;
-   const seconds=high.filter(x=>x.dim!==first?.dim&&(keep||x.dim!==goal.dim)&&x.v>=Math.max(3,(first?.v||3)-1));
+   if(!first&&keep)continue;
+   const seconds=first?high.filter(x=>x.dim!==first?.dim&&(keep||x.dim!==goal.dim)&&x.v>=Math.max(3,(first?.v||3)-1)):[];
    for(const second of [null,...seconds]){
     const relation=keep?'延續所長':first&&pairs.has(first.dim+':'+goal.dim)?'連結優點與成長':first?'肯定與期待':'循序養成';
     messages.push({first,second,goal,relation,keep,theme:themes[goal.dim],priority:(first?.v||0)*3+(second?.v||0)+(relation==='連結優點與成長'?4:0)});
@@ -56,11 +57,11 @@ export function portraitPlan(scores,note='',profile={}){
 function realize(m){
  const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
  const heads=m.head?[m.head]:a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
- const g=m.observedGoal||(m.keep?maintain[m.goal.dim]:m.goal.v===1?'循序'+directions[m.goal.dim]:m.goal.v===2?directions[m.goal.dim]:directions[m.goal.dim]),o=outcomes[m.goal.dim]||'讓日常表現更加穩定';
+ const g=m.observedGoal||(m.keep?maintain[m.goal.dim]:m.goal.v<=2?gradeGuidance[m.goal.dim][m.goal.v-1]:directions[m.goal.dim]),o=outcomes[m.goal.dim]||'讓日常表現更加穩定';
  const result=[];
  for(const h of heads){
   result.push(h+'。期許能'+g+'，'+o+'。');
-  result.push(h+'；若能'+g+'，日後'+o+'。');
+  result.push(h+'；若能'+g+'，便能'+o.replace(/^讓/,'使')+'。');
   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
   if(m.keep)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
   if(!a&&!m.head)result.push('期許從日常生活著手，逐步'+g+'，在一次次的實踐中累積經驗，'+o+'。');
@@ -75,9 +76,9 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   if(validate(comment,history).length)continue;
   const coverage=String(note).trim()?semesterCoverage(note,scores,comment,profile.semanticRules||[]):{missingStrengths:[],missingGoals:[]};
   if(coverage.missingStrengths.length||coverage.missingGoals.length)continue;
-  const preferred=(profile.preferred||[]).filter(w=>comment.includes(w)).length;
+  const preferred=styleFit(comment,profile);
   const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
-  candidates.push({comment,m,score:m.priority+Math.min(3,preferred)-risk*8-Math.abs(length(comment)-48)*.3});
+  candidates.push({comment,m,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.abs(length(comment)-48)*.3});
  }
  candidates.sort((a,b)=>b.score-a.score||a.comment.localeCompare(b.comment,'zh-Hant'));
  const best=candidates[0];

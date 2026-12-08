@@ -21,7 +21,7 @@ export function migrateFiveBackup(db){
 // Internal slot zero is retired, never counted or displayed. Preserve legacy value separately.
 export function retireDailySlot(db){
  for(const p of [...db.projects,...(db.deletedProjects||[])])for(const r of [...p.students,...(p.trash||[])]){
-  if(r.scores.length===6&&r.scores[0]!==null){r.legacyDailyScore=r.scores[0];r.scores[0]=null;if(r.comment){r.manualDraft=true;r.stale=true;}}
+  if(r.scores.length===6&&r.scores[0]!==null){r.legacyDailyScore=r.scores[0];r.scores[0]=null;if(r.comment){r.manualDraft=true;r.stale=true;r.semanticChecked=false;r.qualityChecked=false;}}
   else if(r.scores.length===5)r.scores=[null,...r.scores];
  }
  db.ratingSchema=2;return db;
