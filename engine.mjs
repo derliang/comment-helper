@@ -324,3 +324,9 @@ export function inspectObservation(scores,note='',profile={}){
  const custom=profile.semanticRules||[],analysis=analyzeObservation(note,scores,custom),comment=draft(scores,note,[],profile);
  return {analysis,comment,characters:length(comment),issues:validate(comment,[]),coverage:observationCoverage(note,scores,comment,custom)};
 }
+
+/** Comments to exclude when the teacher presses 重新生成 / 其他寫法: the current text plus recent earlier versions of the
+ *  same student, so A→B→A loops cannot happen (issue #70). Order: newest first, de-duplicated, capped. */
+export function regenerationExclusions(current='',versions=[],cap=24){
+ const out=[];for(const s of [current,...(versions||[]).map(v=>v?.comment)]){if(typeof s==='string'&&s&&!out.includes(s))out.push(s);if(out.length>=cap)break;}return out;
+}
