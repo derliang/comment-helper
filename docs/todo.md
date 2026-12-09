@@ -110,3 +110,5 @@ PR #75 已合併 main（14f7d09403439d1e7c9ff17c01965593bb6d26e7）。目前 app
 - [ ] **先讀 [NLG3-RECOVERY-HANDOFF.md](NLG3-RECOVERY-HANDOFF.md)**：本次代理造成的變更清冊、失敗紀錄、具體程式缺陷與待驗證風險、完整驗收及接手命令。取代前文過時的版本狀態，但保留原待辦。
 - [ ] 196 項 Node 測試曾全過（48094522791），但 browser gate 失敗；ec0a9ec 修正殘留 selector，最新 48100328656 尚未完成。不得宣稱發布成功。
 - [ ] 不回退、不刪除成果；在獨立分支整體修復後再發布。文件提交可能重啟 CI，查最新 main run。
+
+> 2026-12-09／Claude：#64 已把 multi-tab、storage-quota、import-encoding、ui-round2、ui-round3、accessibility 接進 CI 瀏覽器門檻，並更新 accessibility.py 的四步驟斷言；batch-yield.py（等待逾時問題）與 generation-speed.py（量測用）仍維持手動。
