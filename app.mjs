@@ -1,5 +1,5 @@
 import {newId} from './advanced.mjs';
-import {dims,levels,length,complete,average,validate,draft,styleProfile,analyzeObservation,alternativeDrafts,observationCoverage,builtinSemanticTopics,validSemanticRule,builtinSemanticRules,inspectObservation} from './engine.mjs';
+import {dims,levels,length,complete,average,validate,draft,styleProfile,analyzeObservation,alternativeDrafts,observationCoverage,builtinSemanticTopics,validSemanticRule,builtinSemanticRules,inspectObservation,regenerationExclusions} from './engine.mjs';
 import {portraitGenerate as deepGenerate,portraitAlternatives as deepAlternatives,PORTRAIT_VERSION as NLG_VERSION} from './portrait-nlg.mjs';
 import {retireDailySlot,retireRecord} from './five-rating.mjs';
 import {learnDiscourse,clearCandidateCache,semesterCoverage,semesterPlan} from './deep-nlg.mjs';
@@ -132,7 +132,7 @@ $('adminTrash').onclick=e=>{const row=e.target.closest('[data-trash-id]');if(!ro
 
 function showAlternatives(r,a){
  if(!complete(r.scores))return;
- const list=deepAlternatives(r.scores,r.note,historyFor(r),profile(),r.comment,3);
+ const list=deepAlternatives(r.scores,r.note,[...historyFor(r),...regenerationExclusions('',r.commentVersions).slice(0,23)],profile(),r.comment,3);
  choices.set(r.id,{rev:r.rev||0,list});
  a.querySelector('[data-choice-panel]').innerHTML='<div class="choice-panel"><div class="choice-title">其他寫法（本機草稿）<button data-dismiss-choice>收合</button></div>'+(list.length?list.map((s,i)=>'<div class="choice-row"><p>'+esc(s)+'</p><button data-use-choice="'+i+'">採用</button></div>').join(''):'<p class="muted">目前沒有通過字數及重複檢查的其他寫法，請自行調整。</p>')+'</div>';
 }
@@ -185,9 +185,9 @@ function renderClassView(){
 }
 $('matrixBtn').onclick=()=>openClassView('scores');$('classEditBtn').onclick=()=>openClassView('comments');$('closeClassDialog').onclick=()=>$('classDialog').close();
 $('classDialog').addEventListener('close',()=>{save();render();});
-$('classView').onchange=e=>{if(!e.target.hasAttribute('data-matrix'))return;const [i,j]=e.target.dataset.matrix.split(':').map(Number),r=project().students[i];if(!r)return;undoScores.set(r.id,[...r.scores]);r.scores[j]=Number(e.target.value)||null;e.target.style.background=r.scores[j]?pale[r.scores[j]-1]:'#fff';changed(r);commentProgress(project().students);};
+$('classView').onchange=e=>{if(!e.target.hasAttribute('data-matrix'))return;const [i,j]=e.target.dataset.matrix.split(':').map(Number),r=project().students[i];if(!r)return;undoScores.set(r.id,[...r.scores]);r.scores[j]=Number(e.target.value)||null;e.target.style.background=r.scores[j]?pale[r.scores[j]-1]:'#fff';changed(r);paintProgress(project().students);renderRoster();};
 $('classView').onkeydown=e=>{const el=e.target;if(!el.hasAttribute('data-matrix'))return;let [i,j]=el.dataset.matrix.split(':').map(Number);if(/^[1-5]$/.test(e.key)){e.preventDefault();el.value=e.key;el.dispatchEvent(new Event('change',{bubbles:true}));j++;if(j===dims.length){j=1;i++;}}else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(e.key==='ArrowUp')i--;if(e.key==='ArrowDown')i++;if(e.key==='ArrowLeft')j--;if(e.key==='ArrowRight')j++;}else return;$('classView').querySelector('[data-matrix="'+i+':'+j+'"]')?.focus();};
-$('classView').oninput=e=>{if(!e.target.hasAttribute('data-class-comment'))return;const i=Number(e.target.dataset.classComment),r=project().students[i];if(!r)return;if(!r.manualDraft)rememberVersion(r);r.generationError='';r.comment=e.target.value;r.manualDraft=true;r.stale=false;r.aiWarnings=[];r.semanticChecked=false;r.qualityChecked=false;r.rev=(r.rev||0)+1;clearTimeout(timers.get(r.id));requests.delete(r.id);r.pending=false;save();$('classView').querySelector('[data-class-count="'+i+'"]').textContent=length(r.comment)+' / 50 字';$('classView').querySelector('[data-class-issue="'+i+'"]').textContent=issuesFor(r).join('；');commentProgress(project().students);};
+$('classView').oninput=e=>{if(!e.target.hasAttribute('data-class-comment'))return;const i=Number(e.target.dataset.classComment),r=project().students[i];if(!r)return;if(!r.manualDraft)rememberVersion(r);r.generationError='';r.comment=e.target.value;r.manualDraft=true;r.stale=false;r.aiWarnings=[];r.semanticChecked=false;r.qualityChecked=false;r.rev=(r.rev||0)+1;clearTimeout(timers.get(r.id));requests.delete(r.id);r.pending=false;save();$('classView').querySelector('[data-class-count="'+i+'"]').textContent=length(r.comment)+' / 50 字';$('classView').querySelector('[data-class-issue="'+i+'"]').textContent=issuesFor(r).join('；');paintProgress(project().students);renderRoster();};
 $('classView').addEventListener('focusout',e=>{if(!e.target.hasAttribute('data-class-comment'))return;const r=project().students[Number(e.target.dataset.classComment)];if(r&&r.manualDraft&&!validate(r.comment,[]).length){archiveFeedback(r);save();}});
 
 let importedReturn=[],importedAudit=new Map(),returnRevision=0;for(const id of ['returnFile','returnText'])$(id).addEventListener('input',()=>{returnRevision++;importedReturn=[];importedAudit=new Map();$('applyReturn').disabled=true;$('selectAllReturn').disabled=true;$('clearReturnSelection').disabled=true;$('returnRows').innerHTML='';$('returnSummary').textContent='資料已變更，請重新預覽';$('returnAudit').hidden=true;});
