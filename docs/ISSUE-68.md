@@ -24,7 +24,7 @@
 
 ## 獨立審查與處理
 
-依共用 WORKFLOW 用全新上下文子代理唯讀審查，僅提供原目標與 diff；不是使用者指定的驗收員，也不冒稱獨立產品驗收。重要發現：歷史畸形評分可能中斷啟動、合併匯入遺失舊評語旗標、舊限定等第規則變成不限等第。三項均已修正並加入 `tests/issue-68.test.mjs`。空規則容錯、README 現行說明及交接常數重複也已處理。
+依共用 WORKFLOW 用全新上下文子代理唯讀審查，僅提供原目標與 diff；不是使用者指定的驗收員，也不冒稱獨立產品驗收。重要發現：歷史畸形評分可能中斷啟動、合併匯入遺失舊評語旗標、舊限定等第規則變成不限等第。三項均已修正並加入 `tests/issue-68.test.mjs`；後續兩個匯入邊界於第三輪限縮複驗 3/3 通過，無剩餘重要問題。空規則容錯、README 現行說明及交接常數重複也已處理。
 
 ## 驗證記錄
 
@@ -34,7 +34,10 @@
 - 46 人 portrait 門檻由至少 40 人提升為 46/46。
 - 本機 `browser-smoke.py` 已通過；`class-release.py` 已通過，包含實際檔案、備份、手機畫面與 46 人生成。
 - 本機 WebKit：BLOCKED。Windows 應用程式控制原則拒載 `ngtcp2_crypto_quictls.dll`；未變更安全原則。Linux PR CI 的 WebKit 與全套發布門檻必須成功才整合。
-- 全量 Node、最終瀏覽器與發布 SHA：待測試／遠端完成後補齊，不以此段視為已部署。
+- [PR #76 完整 CI](https://github.com/derliang/comment-helper/actions/runs/48227527286)：**207/207 Node，0 fail、0 skipped**；語法、建置、Chromium、WebKit、46 人桌機 Chromium／手機 WebKit 全通過。
+- 本機既有 pre-push：181/181；另 `tests/engine.test.mjs` + advanced 共 37/37（其中 advanced 11 項重疊，不加總為新測試數）。版本檢查 16/16。
+- 最終 v1.15.1 本機建置兩個 vendor SHA-256 通過；browser-smoke、five-rating-browser、import-protected、ui-round2、ui-round3、multi-tab、storage-quota、import-encoding 共八支瀏覽器測試 exit 0；46 人桌機及手機 Chromium 另通過。
+- [正式 main 測試與 Pages 部署](https://github.com/derliang/comment-helper/actions/runs/48228637487) 成功後，實際開啟正式站核對版本、五項平均與缺分判定、25 個評分按鈕、退休值另存、儲存與 375px 無橫向溢出；無 page error。測試限全新瀏覽器 context 與合成資料，未操作使用者真實名單。
 
 ## 保留限制與其他議題
 
@@ -42,6 +45,22 @@
 
 ## 發布與回復
 
-main push 會正式上線，依 `.github/workflows/ci.yml`：Node → 建置 → Chromium／WebKit／46 人 E2E → Pages。使用者本次已授權發布；測試失敗不得跳過。工作分支 `codex/issue-68-five-dimensions`，PR／main SHA／部署 run 待完成填入。
+main push 會正式上線，依 `.github/workflows/ci.yml`：Node → 建置 → Chromium／WebKit／46 人 E2E → Pages。使用者本次已授權發布；測試失敗不得跳過。工作分支 `codex/issue-68-five-dimensions`；[PR #76](https://github.com/derliang/comment-helper/pull/76) 已合併。
+
+| 狀態 | 證據 |
+| --- | --- |
+| 本機修復 commit | `08c652e`（修復提交縮寫） |
+| 升版／分支遠端 SHA | `6ad9b62401a5b688986758d82454ea9d9958da97` |
+| 功能整合 main SHA | `eee1aff84f6db3eadce02cd9f3c3ecf40bb714ea`，遠端祖先檢查通過，本機主目錄已 ff-only 同步 |
+| 部署 | GitHub Pages，v1.15.1；run `48228637487` test/deploy success |
+| 正式站 | https://derliang.github.io/comment-helper/ |
+| Release | https://github.com/derliang/comment-helper/releases/tag/v1.15.1 |
+| 程式自驗與審查 | Codex B 軌整合；獨立 code review 三輪通過；未由使用者指定驗收員，沒有宣稱獨立產品驗收 |
+
+本文件的後續收尾提交只更新發布證據，沒有更動已發布程式。
 
 回復程式需透過新的 revert PR，不能 force push。評分資料保留舊首欄於 JSON；回復舊程式不代表自動還原資料形狀，教師應保留升級前 JSON，不擅自修改正式資料。
+
+正式站實測時間（UTC）：`2026-12-09T04:35:53.678460+00:00`；實際 module asset：`app.mjs?v=0f58d9ed2f26fc5e`。本次無遺留阻擋；其餘已知限制沿各自 Issue，不混為 #68 完成內容。
+
+Issue #68 已於 `2026-12-09T04:36:42Z` 關閉；已附修復摘要、Release、SHA 與部署證據：[結案留言](https://github.com/derliang/comment-helper/issues/68#issuecomment-7540494295)。
