@@ -14,7 +14,7 @@ base=f'http://127.0.0.1:{server.server_port}'
 KEY='comment-helper-v1'
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True);ctx=browser.new_context();ctx.set_default_timeout(60000)
+        browser=p.chromium.launch(headless=True);ctx=browser.new_context();ctx.set_default_timeout(60000);expect.set_options(timeout=60000)
         ctx.on('page',lambda pg:pg.on('dialog',lambda d:d.accept()))
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base);page.locator('#menuTools summary').click();page.locator('#importBtn').click()

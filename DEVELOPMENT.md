@@ -56,7 +56,7 @@
 
 ## 本機 pre-push
 
-`.githooks/pre-push` 在 push 前跑 `node --check` 與除 `tests/engine.test.mjs`（約 5 分鐘）外的測試。新電腦 clone 後執行一次 `git config core.hooksPath .githooks` 才生效；完整測試與 E2E 仍手動跑。
+`.githooks/pre-push` 在 push 前跑 `node --check` 與除 `tests/engine.test.mjs`（約 5 分鐘）外的測試。新電腦 clone 後執行一次 `git config core.hooksPath .githooks` 才生效；完整測試仍手動跑。瀏覽器 E2E 統一用 `python tests/run-browser.py [fast|release|slow|all]`（清單 `tests/browser-suites.json`，本機與 CI 共用；新增 .py 測試須列入，否則 `tests/browser-suites.test.mjs` 失敗）。`generation-speed.py` 屬手動量測（`run-browser.py manual`）。GitHub Actions 只手動觸發，不隨 push 執行。
 
 ## v1.0.0 結案範圍（原始清單與歷史紀錄保留）
 
