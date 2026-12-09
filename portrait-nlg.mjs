@@ -84,7 +84,7 @@ function realize(m){
 export function auditPortrait(scores,note,comment,message,history=[],profile={},base=null){
  scores=asFiveSlots(scores);
  base=base||semesterPlan(scores,note,profile);
- const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[]);
+ const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[],base);
  const issues=validate(comment,history), evidenceIssues=[];
  const positives=message?.headEvidences||(message?.headEvidence?[message.headEvidence]:[]);
  for(const e of positives){
@@ -134,7 +134,12 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  const best=candidates[0];
  if(!best){
   const legacy=deepGenerate(scores,note,history,profile);
-  return {...legacy,portraitEngine:{version:PORTRAIT_VERSION,mode:'legacy-fallback',reason:plan.reason||'無合規肖像候選'}};
+  const coverage=legacy.coverage,issues=[...legacy.issues];
+  const evidence=legacy.quality?.evidence;
+  if(evidence?.strengths.some(e=>e.source==='等第'&&(e.dimension<1||scores[e.dimension]<3||plan.base.blockedGradeDimensions?.includes(e.dimension))))issues.push('肯定與五向度不符');
+  const reviewRequired=Boolean(plan.base.evidence.unknown.length||plan.base.evidence.conflicts.length||plan.base.deferred?.length||coverage.missingStrengths.length||coverage.missingGoals.length||coverage.missingWarnings?.length);
+  const passed=Boolean(legacy.comment)&&!issues.length;
+  return {...legacy,issues,quality:{...legacy.quality,audit:{passed,semanticPassed:passed&&!reviewRequired,reviewRequired}},portraitEngine:{version:PORTRAIT_VERSION,mode:'legacy-fallback',reason:plan.reason||'無合規肖像候選',reviewRequired}};
  }
  const {m,comment,audit}=best;
  return {comment,source:'portrait',characters:length(comment),plan:plan.base,

@@ -1,5 +1,6 @@
 // 匯出檔的版面（docs/design/DESIGN.md〈5〉匯出檔）：Excel 與 Word 都有標題區、班級、匯出時間（台北）與人數。
 // 不依賴瀏覽器：只產生檔案內容（字串），由 app.mjs 用 JSZip 封裝；SheetJS 社群版不能寫儲存格樣式，所以 Excel 自己組 XML。
+import {fiveScores} from './five-rating.mjs';
 const X=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
 export function taipeiStamp(ms=Date.now()){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms).map(x=>[x.type,x.value]));
@@ -78,10 +79,10 @@ export function internalSheet(sum,rows,average){
  const dimsShort=['整潔習慣','禮節','班級服務','待人誠信','自律自重'];
  const heads=['座號','姓名','學號',...dimsShort,'平均','補充觀察','評語狀態','評語'],last=heads.length-1;
  const cw=[8,12,12,...dimsShort.map(()=>9),8,34,11,60];
- const avgs=rows.map(r=>average([null,...r.scores.slice(-5)])).filter(v=>v!==null),classAvg=avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length*10)/10:'—';
+ const avgs=rows.map(r=>average(fiveScores(r.scores))).filter(v=>v!==null),classAvg=avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length*10)/10:'—';
  const fill=(t,n)=>[{v:t,s:n},...Array.from({length:last},()=>({v:'',s:n}))];
  const out=[{ht:32,cells:fill(sum.name+'　教師內部紀錄',STYLE.title)},{ht:22,cells:fill('教師內部紀錄，請勿提供學生或家長。',STYLE.bar)},{ht:24,cells:fill(`匯出時間 ${sum.stamp}　·　全班 ${sum.total} 位　·　已有評語 ${sum.ready} 位　·　班級平均 ${classAvg}`,STYLE.meta)},{ht:36,cells:heads.map(h=>({v:h,s:STYLE.head}))}];
- for(const r of rows){const avg=average([null,...r.scores.slice(-5)]);out.push({ht:Math.max(heightFor(r.comment,57),heightFor(r.note,32)),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},{v:r.studentId||'',s:STYLE.gray},...r.scores.slice(-5).map(v=>({v:v??'',s:v?STYLE['s'+v]:STYLE.gray})),{v:avg===null?'':avg,s:STYLE.avg},{v:r.note||'',s:STYLE.text},{v:r.statusText||statusOf(r),s:r.ok?STYLE.center:STYLE.warn},{v:r.comment||'',s:STYLE.comment}]});}
+ for(const r of rows){const avg=average(fiveScores(r.scores));out.push({ht:Math.max(heightFor(r.comment,57),heightFor(r.note,32)),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},{v:r.studentId||'',s:STYLE.gray},...fiveScores(r.scores).map(v=>({v:v??'',s:v?STYLE['s'+v]:STYLE.gray})),{v:avg===null?'':avg,s:STYLE.avg},{v:r.note||'',s:STYLE.text},{v:r.statusText||statusOf(r),s:r.ok?STYLE.center:STYLE.warn},{v:r.comment||'',s:STYLE.comment}]});}
  return {name:'評分總表',cols:cw,rows:out,merges:['A1:'+col(last)+'1','A2:'+col(last)+'2','A3:'+col(last)+'3'],freezeRow:4,printTitleRow:4,landscape:true};
 }
 export function rubricSheet(dims,levels,RUBRIC){
