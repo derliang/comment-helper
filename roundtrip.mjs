@@ -21,12 +21,12 @@ export function parseReturnRows(rows){
  if(ci<0||si<0||ti<0)throw Error('必須包含資料代碼、座號、評語欄');
  return rows.slice(1).filter(r=>r.some(x=>String(x??'').trim())).map(r=>({code:String(r[ci]??'').trim(),seat:String(r[si]??'').trim(),comment:String(r[ti]??'')}));
 }
-export function parseReturnAudit(rows){
+export function parseReturnAudit(rows,formalRows=null){
  const result=new Map();if(!Array.isArray(rows)||!rows.length)return result;
  const header=rows[0].map(x=>String(x??'').trim()),ci=header.indexOf('資料代碼'),ri=header.indexOf('結果');
- if(ci<0||ri<0)return result;
+ if(ci<0||ri<0)return result;let formal=null;try{formal=formalRows?new Map(parseReturnRows(formalRows).map(x=>[x.code,x])):null;}catch{formal=null;}const si=header.indexOf('座號'),wi=header.indexOf('實際字數');
  for(const row of rows.slice(1)){const code=String(row[ci]??'').trim(),status=String(row[ri]??'').trim();if(!code)continue;
-  const cols=['A','B','C','D','E','F','G','H'].map(k=>header.findIndex(h=>h===k||h.startsWith(k+' ')));const values=cols.map(i=>i<0?'':String(row[i]??'').trim());let verified=status;if(values.includes('0'))verified='未通過';else if(status==='通過'&&(!values.every(v=>v==='2')||/未提供/.test(String(row[header.indexOf('歷史範圍')]??''))))verified='待教師核對';result.set(code,result.has(code)?'重複覆核紀錄':verified);
+  const cols=['A','B','C','D','E','F','G','H'].map(k=>header.findIndex(h=>h===k||h.startsWith(k+' ')));const values=cols.map(i=>i<0?'':String(row[i]??'').trim());let verified=status;if(values.includes('0'))verified='未通過';else if(status==='通過'&&(!values.every(v=>v==='2')||/未提供/.test(String(row[header.indexOf('歷史範圍')]??''))))verified='待教師核對';if(verified==='通過'&&formal){const f=formal.get(code);const seat=si>=0?String(row[si]??'').trim():null,words=wi>=0?String(row[wi]??'').trim():null;if(!f||(seat!==null&&!seatEquivalent(seat,f.seat))||(words!==null&&words!==String([...f.comment.trim()].length)))verified='待教師核對';}result.set(code,result.has(code)?'重複覆核紀錄':verified);
  }
  return result;
 }

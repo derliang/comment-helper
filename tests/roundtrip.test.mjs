@@ -21,3 +21,5 @@ test('issue #46: export file names carry the class name and date, strip illegal 
  assert.equal(exportFileName('班','期末評語','xlsx'),'班_期末評語.xlsx');
  assert.ok(exportFileName('長'.repeat(100),'期末評語','xlsx','2026-11-28').startsWith('長'.repeat(40)+'_'));
 });
+
+test('audit sheet seat and character count must match the formal row before a pass is trusted (#74-1)',async()=>{const {parseReturnAudit}=await import('../roundtrip.mjs');const comment='本學期上課態度認真，能主動完成作業並協助同學，建議持續保持良好習慣，讓學習表現更穩定。';const n=String([...comment].length);const formal=[['資料代碼','座號','姓名','評語'],['B1-S001','01','',comment]];const aud=(seat,words)=>[['資料代碼','座號','實際字數','A 身分','B 評分','C 觀察','D 安全','E 建議','F 格式','G 風格','H 去重','結果'],['B1-S001',seat,words,'2','2','2','2','2','2','2','2','通過']];assert.equal(parseReturnAudit(aud('01',n),formal).get('B1-S001'),'通過');assert.equal(parseReturnAudit(aud('1',n),formal).get('B1-S001'),'通過');assert.equal(parseReturnAudit(aud('07',n),formal).get('B1-S001'),'待教師核對');assert.equal(parseReturnAudit(aud('01','1'),formal).get('B1-S001'),'待教師核對');assert.equal(parseReturnAudit(aud('07','1')).get('B1-S001'),'通過');});

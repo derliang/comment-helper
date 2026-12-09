@@ -1,6 +1,6 @@
 import {dims,complete,length,similarity,validate ,validSemanticRule} from './engine.mjs';
 import {fiveScores,retireRecord} from './five-rating.mjs';
-export const VERSION='1.15.3';
+export const VERSION='1.15.4';
 export const seatCompare=(a,b)=>{const x=Number(a.seat),y=Number(b.seat);return Number.isNaN(x)||Number.isNaN(y)?String(a.seat).localeCompare(String(b.seat),'zh-Hant',{numeric:true}):x-y;};
 export const identity=v=>String(v??'').normalize('NFKC').replace(/\s+/g,'');
 export const sameStudent=(a,b)=>Boolean(identity(a.studentId)&&identity(a.studentId).toUpperCase()===identity(b.studentId).toUpperCase());
@@ -58,7 +58,7 @@ export function classReview(students,history=[],projects=[]){
   const all=[...history.map(h=>h.comment),...projects.flatMap(p=>p.students.filter(x=>x.id!==r.id&&x.comment).map(x=>x.comment)),...peers.map(x=>x.comment)].filter(Boolean);
   const hard=r.comment?validate(r.comment,all):[];
   const matches=historyMatches(r.comment,[...prior.map(h=>({...h,scope:'歷史'})),...peers.map(h=>({...h,scope:'同班'}))]);
-  return {id:r.id,seat:r.seat,name:r.name,complete:complete(r.scores),stale:!!r.stale,hasComment:!!r.comment,hard,advisory:[...new Set([...(r.aiWarnings||[]),...localHistoryWarnings(r.comment,prior)])],matches};
+  return {id:r.id,seat:r.seat,name:r.name,complete:complete(r.scores),stale:!!r.stale,pending:!!r.pending,generationError:r.generationError||'',hasComment:!!r.comment,hard,advisory:[...new Set([...(r.aiWarnings||[]),...localHistoryWarnings(r.comment,prior)])],matches};
  });
 }
 

@@ -20,3 +20,5 @@ test('header-less roster still accepts 座號 姓名 and name-only rows',()=>{
  assert.deepEqual(b.map(r=>[r.seat,r.name]),[['1','王小明'],['2','陳大文']]);
 });
 test('header-less roster reports a row that has no name',()=>{const skipped=[];const r=mergeSheets([[['310001','01','王小明'],['310002','02','']]],{allowNames:true,skipped});assert.equal(r.length,1);});
+
+test('mergeSheets reports conflicting values between sheets instead of silently keeping the first (#74-5)',async()=>{const {mergeSheets}=await import('../importers.mjs');const a=[['座號','姓名','整潔習慣','評語'],['1','測試甲','2','評語甲甲']];const b=[['座號','姓名','整潔習慣','評語'],['1','測試甲','5','評語乙乙']];const skipped=[];const out=mergeSheets([a,b],{skipped});assert.equal(out.length,1);assert.equal(out[0].scores[1],2);assert.equal(skipped.conflicts.length,1);assert.match(skipped.conflicts[0],/整潔習慣 2→5/);assert.match(skipped.conflicts[0],/評語不同/);const same=[];mergeSheets([a,a],{skipped:same});assert.equal(same.conflicts,undefined);});
