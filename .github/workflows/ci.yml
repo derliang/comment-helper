@@ -33,6 +33,7 @@ jobs:
         run: |
           python tests/browser-smoke.py
           python tests/five-rating-browser.py
+          python tests/return-selection.py
           python tests/class-release.py
           python tests/mobile-webkit.py
       - name: Classroom E2E regression (46 synthetic students)
