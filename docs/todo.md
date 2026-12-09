@@ -1,3 +1,5 @@
+> 2026-12-09／Issue #73（施工中，分支 fix-export-a4-73）：匯出 A4 列印版面。現況查證：xlsx 已有 paperSize=9、fitToWidth=1／fitToHeight=0、評分總表橫向、printTitles；docx 已為 A4（11906×16838）、表格寬 ≤ 版心、列 cantSplit。本次補：Excel 水平置中、頁尾「第 P 頁，共 N 頁」，並加 OOXML 版面測試（paperSize／fit／方向／元素順序／printTitles／Word 版心寬）。未用 LibreOffice 轉 PDF 驗頁數（本機沒有 soffice）。
+
 > 2026-12-09／作者：Codex：#69 已發布 v1.15.2 並關閉；完整修復、CI、線上驗證與保留事項見 [ISSUE-69.md](ISSUE-69.md)。#72 正式站未重現，維持開啟。
 
 > 2026-12-09：#69 修復 AI 回傳審查全選／全部取消。瀏覽器重現按鈕缺漏後補上，沿用硬性錯誤阻擋；測試入口 `tests/return-selection.py`。#72 先重現，不依早期推測修改。

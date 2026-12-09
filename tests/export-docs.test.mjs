@@ -24,3 +24,15 @@ test('xml escaping keeps control characters and markup out of cells',()=>{const 
 test('word: header block, repeating table header, A4, footer with page numbers, unfinished rows labelled',()=>{const f=wordFiles({...sum,version:'v1'},rows),d=f['word/document.xml'];
  assert.match(d,/示範班　期末評語/);assert.match(d,/匯出時間：2026-11-28 14:35（台北）/);assert.match(d,/全班 3 位/);assert.match(d,/<w:tblHeader\/>/);assert.match(d,/w:w="11906"/);assert.match(d,/（尚未評）/);assert.ok(rows[0].comment&&d.includes(rows[0].comment));
  assert.match(f['word/footer1.xml'],/PAGE/);assert.match(f['word/footer1.xml'],/NUMPAGES/);assert.match(f['[Content_Types].xml'],/footer1\.xml/);});
+
+test('xlsx A4 print layout: paperSize 9, fit to 1 page wide, orientation by sheet, print titles, element order valid',()=>{const f=xlsxFiles([finalSheet(sum,rows),internalSheet(sum,rows,avg)]);
+ const s1=f['xl/worksheets/sheet1.xml'],s2=f['xl/worksheets/sheet2.xml'];
+ for(const s of [s1,s2]){assert.match(s,/<pageSetUpPr fitToPage="1"\/>/);assert.match(s,/paperSize="9"/);assert.match(s,/fitToWidth="1" fitToHeight="0"/);assert.match(s,/<headerFooter><oddFooter>/);
+  assert.ok(s.indexOf('<printOptions')<s.indexOf('<pageMargins')&&s.indexOf('<pageMargins')<s.indexOf('<pageSetup')&&s.indexOf('<pageSetup')<s.indexOf('<headerFooter'));}
+ assert.match(s1,/orientation="portrait"/);assert.match(s2,/orientation="landscape"/);
+ assert.match(f['xl/workbook.xml'],/localSheetId="0">'期末評語'!\$4:\$4/);assert.match(f['xl/workbook.xml'],/localSheetId="1">'評分總表'!\$4:\$4/);});
+test('word: tables fit inside the A4 text width and rows never split across pages',()=>{for(const hasId of [true,false]){const rs=rows.map(r=>({...r,studentId:hasId?'1':''})),d=wordFiles(exportSummary('A',rs,'x'),rs)['word/document.xml'];
+ const pg=d.match(/<w:pgSz w:w="(\d+)" w:h="(\d+)"/),mar=d.match(/w:right="(\d+)" w:bottom="\d+" w:left="(\d+)"/);
+ assert.deepEqual([pg[1],pg[2]],['11906','16838']);const text=11906-Number(mar[1])-Number(mar[2]);
+ const grid=[...d.matchAll(/<w:gridCol w:w="(\d+)"/g)].reduce((a,m)=>a+Number(m[1]),0);assert.ok(grid<=text,`${grid}>${text}`);
+ assert.equal((d.match(/<w:cantSplit\/>/g)||[]).length,rs.length+1);}});
