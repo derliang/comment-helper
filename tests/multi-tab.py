@@ -51,6 +51,13 @@ try:
         assert stored(b)==before,'restore must not overwrite data written by another tab (issue #61)'
         assert 'restore-p' not in stored(b)
         assert a.locator('.row').count()==1,'failed restore must keep previous data in this tab'
+        # Issue #74-2: a handoff batch that could not be persisted must not be downloaded (its codes could never be matched later).
+        for i in range(1,6):a.locator(f'[data-score="{i}:4"]').click()
+        MORE(a,'[data-ai-help]').first.click()
+        dl=[];a.on('download',lambda d:dl.append(d))
+        a.locator('#downloadHandoff').click();a.wait_for_timeout(800)
+        assert not dl,'handoff downloaded although its batch was not saved'
+        assert 'handoffBatches' not in stored(b) or '[]' in stored(b).split('handoffBatches')[1][:8]
         assert not errors,errors
         browser.close()
     print('multi-tab OK')
