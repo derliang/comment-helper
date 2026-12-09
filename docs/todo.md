@@ -110,3 +110,12 @@ PR #75 已合併 main（14f7d09403439d1e7c9ff17c01965593bb6d26e7）。目前 app
 - [ ] **先讀 [NLG3-RECOVERY-HANDOFF.md](NLG3-RECOVERY-HANDOFF.md)**：本次代理造成的變更清冊、失敗紀錄、具體程式缺陷與待驗證風險、完整驗收及接手命令。取代前文過時的版本狀態，但保留原待辦。
 - [ ] 196 項 Node 測試曾全過（48094522791），但 browser gate 失敗；ec0a9ec 修正殘留 selector，最新 48100328656 尚未完成。不得宣稱發布成功。
 - [ ] 不回退、不刪除成果；在獨立分支整體修復後再發布。文件提交可能重啟 CI，查最新 main run。
+
+## 2026-12-09 #64／#65 測試入口整理（分支 fix-ci-64-65）
+
+- [x] #65：#60（內部紀錄匯回讀錯欄）、#63（舊 confirmed 無解除入口）已由 4db1634 修復，回歸測試 `tests/import-protected.test.mjs`、`tests/import-protected.py`；#61 由 acdfdce（`tests/multi-tab.py` 新增還原失敗案例）、#62 由 5df839d（`tests/advanced.test.mjs`）修復。本次重跑 import-protected.py、multi-tab.py 皆通過。
+- [x] #64：新增統一入口 `python tests/run-browser.py [fast|release|slow|manual|all|<測試名>]`，清單在 `tests/browser-suites.json`（fast＝multi-tab、storage-quota、import-encoding、import-protected、ui-round2、ui-round3、accessibility、batch-yield；release＝原 CI 閘門；slow＝classroom-e2e；manual＝generation-speed）。`tests/browser-suites.test.mjs` 保證每支 `tests/*.py` 都已分類（進 pre-push），新增瀏覽器測試忘了列入就紅燈。
+- [x] 修正過時測試：accessibility.py 步驟數 2→4（Enter 改測第 3 步審核）；batch-yield.py 的 `expect` 等待預算設 60 秒（原 5 秒不足）。
+- [x] CI 政策：`ci.yml` 移除 push／pull_request 觸發，只留 `workflow_dispatch`（手動），改呼叫同一份清單；日常驗證走本機。
+- [x] 沒有 Playwright 自帶 Chromium 時，入口自動退回系統 Chrome（或設 `CHROME_PATH`）。
+- [ ] 未驗到：mobile-webkit（本機無 WebKit）、release 與 slow 群組本次未在這台跑。

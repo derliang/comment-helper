@@ -1,8 +1,7 @@
 name: CI and Pages
+# 專案政策：不自動觸發會產生費用的 Actions。日常驗證走本機（.githooks/pre-push 與 python tests/run-browser.py）。
+# 此 workflow 只在手動觸發（Actions 頁 Run workflow）時執行，並與本機共用 tests/browser-suites.json。
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 concurrency:
   group: comment-helper-${{ github.workflow }}-${{ github.ref }}
@@ -29,15 +28,8 @@ jobs:
         run: |
           pip install playwright==1.51.0 openpyxl==3.1.5
           python -m playwright install --with-deps chromium webkit
-      - name: Browser release gate
-        run: |
-          python tests/browser-smoke.py
-          python tests/five-rating-browser.py
-          python tests/return-selection.py
-          python tests/class-release.py
-          python tests/mobile-webkit.py
-      - name: Classroom E2E regression (46 synthetic students)
-        run: python tests/classroom-e2e.py
+      - name: Browser tests (shared list tests/browser-suites.json)
+        run: python tests/run-browser.py --keep-going all
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

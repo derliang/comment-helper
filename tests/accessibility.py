@@ -24,8 +24,8 @@ try:
         page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#previewImport').click();page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(1);page.locator('.row').nth(0).click()
         # #39: Enter / Space on the focused rail steps behave like a click.
-        steps=page.locator('#rail [data-goto]');expect(steps).to_have_count(2)
-        steps.nth(0).focus();page.keyboard.press('Enter');expect(page.locator('#auditDialog')).to_have_attribute('open','')
+        steps=page.locator('#rail [data-goto]');expect(steps).to_have_count(4)
+        steps.nth(2).focus();page.keyboard.press('Enter');expect(page.locator('#auditDialog')).to_have_attribute('open','')
         page.keyboard.press('Escape');expect(page.locator('#auditDialog')).not_to_have_attribute('open','')
         page.locator('#rail [data-goto="2"]').focus();page.keyboard.press('Space');expect(page.locator('#auditDialog')).to_have_attribute('open','')
         page.keyboard.press('Escape')
