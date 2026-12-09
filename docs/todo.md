@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 > 2026-12-09／Issue #73（施工中，分支 fix-export-a4-73）：匯出 A4 列印版面。現況查證：xlsx 已有 paperSize=9、fitToWidth=1／fitToHeight=0、評分總表橫向、printTitles；docx 已為 A4（11906×16838）、表格寬 ≤ 版心、列 cantSplit。本次補：Excel 水平置中、頁尾「第 P 頁，共 N 頁」，並加 OOXML 版面測試（paperSize／fit／方向／元素順序／printTitles／Word 版心寬）。未用 LibreOffice 轉 PDF 驗頁數（本機沒有 soffice）。
-=======
 > 2026-12-09／fix-engine-72-70-71：#72 主要路徑重現不了（46 位、單一學生；名單與班級矩陣評分），僅補強班級對話框編輯後同步進度列／名單，並加 `tests/issue-72.py`，Issue 建議維持開啟。#70 重新生成改為排除該生所有歷史版本（原只排除目前一則，造成 A↔B 輪替），測試 `tests/regenerate-variety.test.mjs`。#71 擴充 `portrait-nlg.mjs` 措辭池與句型、修正「也＋名詞」病句，NLG 升 3.1.0；合成 46 人班級不同結尾 13→31 種。
->>>>>>> c83eeea (feat: widen built-in portrait wording pools and templates; fix 'also+noun' joins; NLG 3.1.0 (#71))
 
 > 2026-12-09／作者：Codex：#69 已發布 v1.15.2 並關閉；完整修復、CI、線上驗證與保留事項見 [ISSUE-69.md](ISSUE-69.md)。#72 正式站未重現，維持開啟。
 
