@@ -40,6 +40,7 @@ jobs:
           python tests/ui-round2.py
           python tests/ui-round3.py
           python tests/accessibility.py
+          python tests/regenerate-variety.py
           python tests/class-release.py
           python tests/mobile-webkit.py
       - name: Classroom E2E regression (46 synthetic students)
