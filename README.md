@@ -2,7 +2,7 @@
 
 [![CI and Pages](https://github.com/derliang/comment-helper/actions/workflows/ci.yml/badge.svg)](https://github.com/derliang/comment-helper/actions/workflows/ci.yml)
 
-**版本：v1.15.1**　｜　[開啟評語工作台](https://derliang.github.io/comment-helper/)　｜　[查看發布紀錄](https://github.com/derliang/comment-helper/actions)
+**版本：v1.15.2**　｜　[開啟評語工作台](https://derliang.github.io/comment-helper/)　｜　[查看發布紀錄](https://github.com/derliang/comment-helper/actions)
 
 以國高中導師期末評語工作為核心：快速匯入班級名單，評量學生的日常表現，生成 42～50 字（含標點）的發展性評語，自動生成且符合硬性規範即可輸出 Excel 或 Word，不需逐筆確認；教師可自由修改。網頁本身可由 GitHub Pages 提供，不必先架設伺服器。預設在瀏覽器內運作，不需要 AI API 金鑰。
 
@@ -324,3 +324,5 @@ CSV/TSV 以文字解析保留前導零及引號；Excel 若將座號轉為數字
 平均、完成判定、強弱向度、評語、語意規則、教師風格配對、匯入匯出與交接只使用五項現行評分。舊六欄的第一欄保留於 `legacyDailyScore`，不計分；JSON 備份保存此欄，內部 Excel 只輸出五項現行分數。為維持既有個人語意規則與操作索引，內部槽位仍為 `[null, 整潔, 禮節, 服務, 誠信, 自律]`，首槽是相容標記，沒有第六向度；算法入口同時接受真正五元素陣列。
 
 帶有退役分數的舊評語保留為人工稿並標示待核對，不自動覆蓋。舊日常向度規則若限定等第，會保留原設定並停用，教師需編輯、重新選擇現行向度與等第，再啟用；未限定等第的規則保留為純觀察。舊 AI 批次若因評分證據改變而失效，請重新下載交接檔。細節與測試證據見 [Issue #68 修復報告](docs/ISSUE-68.md)。
+
+AI 回傳審查可按「全選可採用項目」與「全部取消」；硬性檢查不通過的列維持停用。待教師核對的列預設不勾選，全選視為教師主動選取；採用時仍重新驗證。
