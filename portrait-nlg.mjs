@@ -3,23 +3,55 @@
 import {dims,complete,length,validate,similarity,styleFit,gradeGuidance} from './engine.mjs';
 import {asFiveSlots} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate} from './deep-nlg.mjs';
-export const PORTRAIT_VERSION='3.0.0-rc.1';
+export const PORTRAIT_VERSION='3.1.0';
 const themes=[null,'整潔','禮節','服務','誠信','自律'];
+// Every cell lists wording variants; index 0 is the original (kept first so existing exports stay recognisable).
+// Variants only restate the grade or the generic direction — no new facts. Added for issues #70/#71 (class-wide variety).
 const praise=[
  null,
- ['大致能維持周遭整潔','平日能維持環境整潔','平日主動維護環境整潔'],
- ['與人應對大致合宜','平日待人有禮','待人有禮且應對得宜'],
- ['大致能配合班級事務','能盡責參與班級事務','熱心投入班級事務'],
- ['日常言行大致合宜','平日待人誠懇','待人誠懇且言行一致'],
- ['大致能配合團體規範','能配合團體生活規範','生活上能自律並自我要求']
+ [['大致能維持周遭整潔','平日能維持基本的環境整潔','對整理環境大致能盡到本分','座位與周遭環境大致能維持整潔'],
+  ['平日能維持環境整潔','能維持座位與周遭環境的整潔','整理環境時態度踏實','平日對環境整潔有一定的要求'],
+  ['平日主動維護環境整潔','能主動整理並維護環境整潔','對環境整潔十分用心','總能主動把座位與周遭整理得乾淨整齊']],
+ [['與人應對大致合宜','待人接物大致有禮','日常應對大致合宜','與師長同學互動大致得宜'],
+  ['平日待人有禮','與師長同學相處有禮','應對進退合宜','平日言談舉止合宜有禮'],
+  ['待人有禮且應對得宜','對待師長同學謙和有禮','言談舉止得體，應對進退十分合宜','待人謙和有禮，應對從容得體']],
+ [['大致能配合班級事務','能參與並配合班級工作','對分配的班級事務大致能完成','班級事務上大致能盡本分'],
+  ['能盡責參與班級事務','對分內的班級工作能負責完成','能認真完成班級交辦的工作','平日能負責地參與班級服務'],
+  ['熱心投入班級事務','樂於為班級服務並盡心盡力','主動承擔班級工作，十分盡責','對班級事務熱心主動，值得肯定']],
+ [['日常言行大致合宜','待人處事大致誠懇','日常言行大致能保持誠實','與人相處大致能言行一致'],
+  ['平日待人誠懇','為人誠實，待人真誠','日常言行誠懇踏實','能秉持誠實的態度待人處事'],
+  ['待人誠懇且言行一致','為人正直誠懇，言行一致','言行一致，深受同學信賴','處事誠實可靠，言行一致令人放心']],
+ [['大致能配合團體規範','能配合基本的團體規範','生活常規大致能自我約束','日常作息與規範大致能配合'],
+  ['能配合團體生活規範','能遵守團體規範並管理自己','生活作息規律，能自我約束','平日能自我要求，配合團體規範'],
+  ['生活上能自律並自我要求','能自律守規並嚴謹要求自己','生活規律，自我管理表現成熟','能自動自發遵守規範，自律性高']]
 ];
-const directions=[null,'培養主動整理的習慣','增進與人應對的分寸','更主動承擔班級事務','重視言行一致與承諾','培養穩定的自我管理習慣'];
-const outcomes=[null,'讓良好習慣逐步融入日常','讓彼此相處更加融洽','為團體多盡一份心力','使彼此的信任更加穩固','讓日常表現更加成熟穩定'];
-const maintain=[null,'持續保持整理環境的習慣','延續有禮的待人態度','持續發揮服務精神','延續誠懇待人的態度','持續保持自律與自我要求'];
+const directions=[null,
+ ['培養主動整理的習慣','養成隨手整理座位與周遭的習慣','更主動投入整理與清潔工作'],
+ ['增進與人應對的分寸','留意與人應對的用語與態度','在言談應對上多一分體貼與分寸'],
+ ['更主動承擔班級事務','多參與班級服務並盡好分內的責任','主動認領班級工作並完成到底'],
+ ['重視言行一致與承諾','更重視說到做到的承諾','在言行一致上更有自我要求'],
+ ['培養穩定的自我管理習慣','建立規律的作息與自我管理','更有自覺地遵守團體規範']];
+const outcomes=[null,
+ ['讓良好習慣逐步融入日常','使環境維護更加確實','讓整潔成為自然的生活習慣'],
+ ['讓彼此相處更加融洽','使人際互動更加和諧','讓與人相處更為自在'],
+ ['為團體多盡一份心力','使班級服務表現更臻成熟','在團體中發揮更多助益'],
+ ['使彼此的信任更加穩固','使待人處事更值得信賴','讓言行與承諾更為一致'],
+ ['讓日常表現更加成熟穩定','使生活安排更有條理','讓自我管理更為穩健']];
+const maintain=[null,
+ ['持續保持整理環境的習慣','延續主動維護環境的用心','把整潔的好習慣一直保持下去'],
+ ['延續有禮的待人態度','持續以謙和的態度與人相處','保持這份合宜得體的應對'],
+ ['持續發揮服務精神','延續對班級事務的熱忱','持續為班級盡心付出'],
+ ['延續誠懇待人的態度','持續秉持誠實守信的態度','保持言行一致的好品格'],
+ ['持續保持自律與自我要求','延續規律自律的生活態度','持續保持成熟穩健的自我管理']];
+const VARIANTS=3;
 const pairs=new Set(['2:4','4:2','3:5','5:3','1:5','5:1']);
 const uniq=a=>[...new Set(a)];
-const goalText=m=>m.observedGoal||(m.keep?maintain[m.goal.dim]:m.goal.v<=2?gradeGuidance[m.goal.dim][m.goal.v-1]:directions[m.goal.dim]);
-const outcomeText=m=>outcomes[m.goal.dim]||'讓日常表現更加穩定';
+const pickAt=(list,i)=>list[i%list.length];
+const goalText=(m,vi=0)=>m.observedGoal||(m.keep?pickAt(maintain[m.goal.dim],vi):m.goal.v<=2?gradeGuidance[m.goal.dim][m.goal.v-1]:pickAt(directions[m.goal.dim],vi));
+const outcomeText=(m,vi=0)=>outcomes[m.goal.dim]?pickAt(outcomes[m.goal.dim],vi):'讓日常表現更加穩定';
+// Joins a second praise to the first without producing 「也＋名詞」 (e.g. 也待人誠懇).
+const joinPraise=(a,b)=>{const t=b.replace(/^平日/,'');return /^(?:大致)?能/.test(t)?a+'，也'+t:a+'，'+t;};
+const asConsequence=o=>o.replace(/^讓/,'將使').replace(/^使/,'將使').replace(/^為/,'也能為').replace(/^在/,'將在');
 export function portraitPlan(scores,note='',profile={}){
  scores=asFiveSlots(scores);
  const base=semesterPlan(scores,note,profile);
@@ -63,20 +95,26 @@ export function portraitPlan(scores,note='',profile={}){
  return {base,messages:messages.sort((a,b)=>b.priority-a.priority),reason:''};
 }
 function realize(m){
- const a=m.first?praise[m.first.dim][m.first.v-3]:'',b=m.second?praise[m.second.dim][m.second.v-3]:'';
- const heads=m.head?[m.head]:a?(b?[a+'，'+b,a+'，也'+b.replace(/^平日/,'')]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
- const g=goalText(m),o=outcomeText(m);
- if(!g)return [];
  const result=[];
- for(const h of heads){
-  result.push(h+'。期許能'+g+'，'+o+'。');
-  result.push(h+'，期許未來能'+g+'。');
-  result.push(h+'；期許能'+g+'，在團體生活中逐漸累積成長經驗。');
-  result.push(h+'，盼能'+g+'，使自己的表現更加穩定成熟。');
-  result.push(h+'；若能'+g+'，'+o.replace(/^讓/,'將使').replace(/^使/,'將使').replace(/^為/,'也能為')+'。');
-  if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
-  if(m.keep&&m.first?.dim!==m.goal.dim&&m.second?.dim!==m.goal.dim)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
-  if(!a&&!m.head)result.push('期許從日常生活著手，'+g+'，在一次次的實踐中累積經驗，'+o+'。');
+ // Free-text observation paths keep one realization of the evidence; only grade-only messages get wording variants.
+ const variants=m.head||m.observedGoal?1:VARIANTS;
+ for(let vi=0;vi<variants;vi++){
+  const a=m.first?pickAt(praise[m.first.dim][m.first.v-3],vi):'',b=m.second?pickAt(praise[m.second.dim][m.second.v-3],vi+1):'';
+  const heads=m.head?[m.head]:a?(b?[joinPraise(a,b)]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
+  const g=goalText(m,vi),o=outcomeText(m,vi);
+  if(!g)return [];
+  for(const h of heads){
+   result.push(h+'。期許能'+g+'，'+o+'。');
+   result.push(h+'，期許未來能'+g+'。');
+   result.push(h+'；期許能'+g+'，在團體生活中逐漸累積成長經驗。');
+   result.push(h+'，盼能'+g+'，使自己的表現更加穩定成熟。');
+   result.push(h+'；若能'+g+'，'+asConsequence(o)+'。');
+   result.push(h+'。希望能'+g+'，'+o+'。');
+   result.push(h+'，期待能'+g+'，'+o+'。');
+   if(m.relation==='連結優點與成長')result.push(h+'，期許將這份用心延伸至日常生活，'+g+'。');
+   if(m.keep&&m.first?.dim!==m.goal.dim&&m.second?.dim!==m.goal.dim)result.push(h+'，期許日後'+g+'，在團體生活中繼續發揮所長。');
+   if(!a&&!m.head)result.push('期許從日常生活著手，'+g+'，在一次次的實踐中累積經驗，'+o+'。');
+  }
  }
  return uniq(result);
 }
