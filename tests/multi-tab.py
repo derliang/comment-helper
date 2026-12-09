@@ -41,6 +41,16 @@ try:
         # storage event: B writes again while A is idle -> A is warned immediately, before any local edit.
         b.reload();b.locator('.row').nth(0).click();OBS(b).fill(NOTE_B+'二');expect(b.locator('#saved')).to_contain_text('已儲存')
         expect(a.locator('#saved')).to_contain_text('其他視窗')
+        # Issue #61: restoring a backup while this tab is stale must not claim success, and must keep the live data.
+        before=stored(b)
+        backup={'version':1,'projects':[{'id':'restore-p','name':'還原測試班','students':[]}],'history':[],'instant':False}
+        import tempfile,os
+        fd,bp=tempfile.mkstemp(suffix='.json');os.write(fd,json.dumps(backup,ensure_ascii=False).encode('utf-8'));os.close(fd)
+        a.locator('#restore').set_input_files(bp);os.remove(bp)
+        expect(a.locator('.toast, [role=status]').filter(has_text='還原失敗').first).to_be_visible()
+        assert stored(b)==before,'restore must not overwrite data written by another tab (issue #61)'
+        assert 'restore-p' not in stored(b)
+        assert a.locator('.row').count()==1,'failed restore must keep previous data in this tab'
         assert not errors,errors
         browser.close()
     print('multi-tab OK')
