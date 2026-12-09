@@ -58,6 +58,12 @@ try:
         a.locator('#downloadHandoff').click();a.wait_for_timeout(800)
         assert not dl,'handoff downloaded although its batch was not saved'
         assert 'handoffBatches' not in stored(b) or '[]' in stored(b).split('handoffBatches')[1][:8]
+        # Issue #74-3: removing a student while this tab is stale must roll back in memory and never report success.
+        before=stored(b)
+        a.keyboard.press('Escape');a.locator('[data-tab="settings"]').first.click();a.locator('[data-admin-remove]').first.click()
+        expect(a.locator('.toast, [role=status]').filter(has_text='復原').first).to_be_visible()
+        assert stored(b)==before,'stale tab removal must not overwrite data (issue #74-3)'
+        assert a.locator('[data-admin-id]').count()==1,'failed removal must roll back the in-memory roster'
         assert not errors,errors
         browser.close()
     print('multi-tab OK')
