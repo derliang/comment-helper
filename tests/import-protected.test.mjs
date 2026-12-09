@@ -30,6 +30,6 @@ test('#63 legacy confirmed:true is released everywhere and keeps its reference v
 
 test('legacy six-axis import preserves retired score separately during migration',()=>{
  const [r]=parseSheet([['座號','姓名','日常生活表現','整潔習慣','禮節','班級服務','待人誠信','自律自重'],['01','合成甲','5','4','3','4','5','4']]);
- assert.deepEqual(r.scores,[5,4,3,4,5,4]);retireRecord(r);
+ assert.deepEqual(r.scores,[null,4,3,4,5,4]);assert.equal(r.legacyDailyScore,5);retireRecord(r);
  assert.deepEqual(r.scores,[null,4,3,4,5,4]);assert.equal(r.legacyDailyScore,5);retireRecord(r);assert.equal(r.legacyDailyScore,5);
 });

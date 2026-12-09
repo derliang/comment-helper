@@ -128,10 +128,10 @@ test('expanded language inventory doubles each connective resource family withou
 
 
 test('development lexicon doubles each concept and grade resource family',()=>{
- const inv=semesterLexicalInventory();assert.equal(inv.observation.groups,22);assert.equal(inv.grades.groups,6);
+ const inv=semesterLexicalInventory();assert.equal(inv.observation.groups,22);assert.equal(inv.grades.groups,5);
  for(const row of [...inv.observationGroups,...inv.gradeGroups])assert.ok(row.after>=2*row.before,JSON.stringify(row));
  const a=semesterPlan([4,4,4,4,4,3],'經常遲到');assert.ok(a.observedGoals.some(g=>g.variants.includes('加強時間規劃與守時觀念')));
- const b=semesterPlan([2,4,4,4,4,4],'');assert.ok(b.goals.some(g=>g.variants.includes('重視生活作息與日常條理')));
+ const b=semesterPlan([4,2,4,4,4,4],'');assert.ok(b.goals.some(g=>g.dim===1&&g.variants.includes('落實日常整理與整潔工作')));
 });
 
 

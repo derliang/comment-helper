@@ -1,5 +1,6 @@
 import {dims,complete,length,normalize,validate,similarity,styleFit,gradeGuidance,analyzeObservation,builtinSemanticRules,validSemanticRule,draft} from './engine.mjs';
-export const NLG_VERSION='2.8.0';
+import {asFiveSlots} from './five-rating.mjs';
+export const NLG_VERSION='2.8.1';
 
 // Only these rated descriptions may be inferred from a score. No invented incident.
 const gradePraise=[
@@ -36,6 +37,7 @@ const strengthOf=(phrase,kind,raw,rules,idx)=>{
 // 1. Evidence extraction and 2. concept mapping. Global parser is authoritative;
 // clause-local matches provide provenance, never introduce rejected claims.
 export function extractEvidence(scores,note='',profile={}){
+ if(complete(scores))scores=asFiveSlots(scores);
  if(!complete(scores))return {complete:false,strengths:[],goals:[],unknown:[],conflicts:[],goalDims:[]};
  const custom=(profile.semanticRules||[]).filter(validSemanticRule).filter(r=>r.enabled!==false);
  const rules=[...builtinSemanticRules,...custom.map((r,i)=>({id:'custom-'+i,dimension:dims[r.dim]||'不限向度',strength:r.kind==='positive'?r.phrase:'',goal:r.kind==='goal'?r.phrase:'',priority:r.priority||0}))];
@@ -48,6 +50,7 @@ const evidenceWeight=e=>100+e.priority*3+(e.frequency==='反覆'?12:e.frequency=
 const sortEvidence=(a,b)=>evidenceWeight(b)-evidenceWeight(a)||a.phrase.localeCompare(b.phrase,'zh-Hant');
 // 3. Student profile and 4. educational decisions. Explicit goals beat generic score goals.
 export function planComment(scores,note='',profile={}){
+ if(complete(scores))scores=asFiveSlots(scores);
  const evidence=extractEvidence(scores,note,profile);
  if(!evidence.complete)return {evidence,strengths:[],goals:[],focus:'評分未完成'};
  const rank=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v||a.dim-b.dim),low=Math.min(...rank.map(x=>x.v));
@@ -248,6 +251,7 @@ function explain(text,plan,source,ranked,history,profile){
 // Compatibility engine is retained for exceptional coverage or a saturated history.
 // Previous incident/action-based engine retained for compatibility regression only.
 export function eventGenerate(scores,note='',history=[],profile={}){
+ if(complete(scores))scores=asFiveSlots(scores);
  const plan=planComment(scores,note,profile);
  if(!plan.evidence.complete)return {comment:'',source:'incomplete',characters:0,plan,chosenStrengths:[],chosenGoals:[],issues:['評分未完成'],coverage:{recognized:0,missingStrengths:[],missingGoals:[],unknown:0},quality:{}};
  const div=diversityIndex(history),historyFeatures=history.map(similarityFeatures);
@@ -699,7 +703,7 @@ function goalTone(e,scores,focus){
  if(e.source==='等第')return e.grade<=2?'基礎養成':'精進引導';
  if(e.time==='改善')return '鞏固進步';
  if(e.frequency==='偶發')return '精進引導';
- return e.frequency==='反覆'||(e.dim>=0&&scores[e.dim]<=2)?'明確警醒':'委婉提醒';
+ return e.frequency==='反覆'||(e.dim>0&&Number.isInteger(scores[e.dim])&&scores[e.dim]<=2)?'明確警醒':'委婉提醒';
 }
 const compactWarningPairs=[["守時仍須改善","培養守時習慣"],["同儕相處仍須改善","培養包容與尊重"],["互動分寸仍須調整","增進尊重與體諒"],["整潔仍待加強","盡好整潔責任"],["生活自律仍須加強","尊重團體規範"],["分內責任仍須加強","確實完成班務"],["言行誠信仍須改善","培養誠信態度"],["守約表現仍須改善","重視履行承諾"],["學習專注仍須加強","培養學習專注的習慣"],["學習責任仍待落實","培養負責態度"]];
 function warningSpec(e){
@@ -719,6 +723,7 @@ function termGoal(e,focus){
 }
 const termAddedPraise=[['生活常規良好','平時生活表現穩定'],['整潔習慣良好','整潔方面表現良好'],['應對進退合宜','日常禮節表現良好'],['班級服務表現良好','能配合班級事務'],['日常誠信表現良好','能重視誠信'],['自律表現良好','生活上能自我要求']];
 export function semesterPlan(scores,note='',profile={}){
+ if(complete(scores))scores=asFiveSlots(scores);
  const n=termNotes(note),p=planComment(scores,n.note,profile);
  if(!p.evidence.complete)return {...p,deferred:n.deferred};
  const conflicts=new Set(p.observedGoals.map(e=>e.id));
@@ -765,7 +770,7 @@ const termConditionPattern=/(?:若能|如能|倘能|如果能|假如能|倘若�
 // Count unique authored resources by conceptual group, not possible combinations.
 export function semesterLexicalInventory(){
  const observation=termGroups.map(([,label,...base])=>{const original=unique([...base,...(naturalGoals.get(label)||[])]);const expanded=unique([...original,...(expandedTermLexicon.get(label)||[])]);return {label,before:original.length,after:expanded.length};});
- const grades=termGrade.map((base,i)=>{const original=unique([...base,...naturalGrade[i]]);return {dimension:dims[i],before:original.length,after:unique([...original,...expandedGradeLexicon[i]]).length};});
+ const grades=termGrade.map((base,i)=>{const original=unique([...base,...naturalGrade[i]]);return {dimension:dims[i],before:original.length,after:unique([...original,...expandedGradeLexicon[i]]).length};}).filter(row=>row.dimension);
  const summary=rows=>({before:rows.reduce((n,r)=>n+r.before,0),after:rows.reduce((n,r)=>n+r.after,0),groups:rows.length});
  return {observation:summary(observation),grades:summary(grades),observationGroups:observation,gradeGroups:grades};
 }
@@ -1111,8 +1116,8 @@ function termScore(c,profile,div,localStyle){
  const praisePenalty=c.structure.headParts.reduce((n,part)=>n+Math.min(2.4,(div.praiseParts.get(part)||0)*.38),0);
  return c.base+diversity+style*2+learn-semanticDiversityPenalty(c.semantic,div)-syntaxPenalty-praisePenalty+semesterStyleFeatureFit(c.styleFeatures,localStyle);
 }
-export function semesterCoverage(note,scores,comment,custom=[]){
- const p=semesterPlan(scores,note,{semanticRules:custom});
+export function semesterCoverage(note,scores,comment,custom=[],plan=null){
+ const p=plan||semesterPlan(scores,note,{semanticRules:custom});
  if(!p.evidence.complete)return {recognized:0,missingStrengths:[],missingGoals:[],deferred:p.deferred||[]};
  const joint=jointDevelopmentCoverage(p.observedGoals,comment);
  return {recognized:p.observed.length+p.observedGoals.length,missingStrengths:p.observed.filter(e=>!comment.includes(e.phrase)).map(e=>e.phrase),missingGoals:p.observedGoals.filter(e=>!joint.has(e.id)&&(![...e.variants,...(e.bridgeVariants||[])].some(v=>comment.includes(v))||e.warningVariants?.length&&!e.warningVariants.some(v=>comment.includes(v)))).map(e=>e.phrase),missingWarnings:p.observedGoals.filter(e=>!joint.has(e.id)&&e.warningVariants?.length&&!e.warningVariants.some(v=>comment.includes(v))).map(e=>e.phrase),deferred:p.deferred};
@@ -1143,6 +1148,7 @@ function selectSemesterCandidate(ranked,hf,model){
  return {best:chosen.c,adaptation:{...baseInfo,applied:true,selected:chosen.c.styleFeatures.leadFamily,reason:'同等證據且品質界限內',eligible,scoreCost:first.score-chosen.score}};
 }
 export function deepGenerate(scores,note='',history=[],profile={}){
+ if(complete(scores))scores=asFiveSlots(scores);
  const p=semesterPlan(scores,note,profile);
  if(!p.evidence.complete)return {comment:'',source:'incomplete',characters:0,plan:p,chosenStrengths:[],chosenGoals:[],issues:['評分未完成'],coverage:{recognized:0,missingStrengths:[],missingGoals:[],deferred:p.deferred},quality:{}};
  const div=semesterHistoryDiversity(history),hf=history.map(similarityFeatures),localStyle=semesterStyleModel(profile);
@@ -1153,7 +1159,7 @@ export function deepGenerate(scores,note='',history=[],profile={}){
   selection=selectSemesterCandidate(ranked,hf,localStyle);if(selection.best)break;
  }
  const best=selection.best,comment=best?.text||'';
- const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[]);
+ const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[],p);
  const chosenStrengths=(best?.ss||[]).map(e=>({phrase:e.phrase,source:e.source,dimension:dims[e.dim]||'補充觀察'}));
  const chosenGoals=(best?.gg||[]).map((e,i)=>({phrase:best.surfaces[i],canonical:e.phrase,concept:e.label,source:e.source,dimension:dims[e.dim]||'補充觀察',frequency:e.frequency||'未明'}));
  return {comment,source:best?'deep':'unavailable',characters:length(comment),plan:p,chosenStrengths,chosenGoals,coverage:{...coverage,unknown:p.evidence.unknown.length},issues:best?validate(comment,history):['暫無符合學期評量及字數去重規範的候選評語'],quality:{level:'學期總結性評量',evidence:best?{strengths:best.ss.map(e=>({source:e.source,dimension:e.dim,grade:e.grade??null,concept:e.id,canonical:e.phrase})),blockedGradeDimensions:p.blockedGradeDimensions||[],unresolved:p.evidence.unknown.length}:null,form:best?.form||'',syntax:best?.syntax||'',balance:best?.composition||null,wording:best?.wording||null,praise:best?.praiseQuality||null,style:best?{samples:localStyle.samples,confidence:localStyle.confidence,fit:semesterStyleFeatureFit(best.styleFeatures,localStyle),features:best.styleFeatures,adaptation:selection.adaptation}:null,tone:best?best.gg.map(g=>({concept:g.label,target:g.tone,realized:best.warnings?.find(w=>w.id===g.id)?warningToneOf(best.warnings.find(w=>w.id===g.id).text):g.tone})):[],action:'',connective:connectiveFamily(comment),learnedSamples:profile.discourse?.samples||0,openingLength:best?.headLen||0,portrait:best?{fused:best.fused,strengthThemes:unique(best.ss.filter(e=>e.source!=='中性').map(portraitTheme)),growthThemes:unique(best.gg.map(portraitTheme))}:null,discourse:best?{relation:best.relation,bridged:best.bridge,crossClauseOverlap:consequenceOverlap(best.surfaces,best.tail)}:null,warning:best?{explicit:best.warnings||[],missing:coverage.missingWarnings||[],realizedClauses:best.joint?1:(best.warnings||[]).length}:null,integration:best?.joint?{theme:best.joint.theme,concepts:best.joint.ids,warning:best.joint.warning,direction:best.joint.direction,integratedPraise:best.integratedPraise}:null,semantic:best?{...best.semantic,historyPenalty:semanticDiversityPenalty(best.semantic,div)}:null}};

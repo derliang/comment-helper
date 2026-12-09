@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {ana
 const cases=[
   {
     "id": "queue",
-    "dim": 0,
+    "dim": 5,
     "good": "排隊能遵守秩序",
     "goal": "養成依序排隊的習慣",
     "progress": "排隊秩序已有改善",
@@ -11,7 +11,7 @@ const cases=[
   },
   {
     "id": "mealRoutine",
-    "dim": 0,
+    "dim": 5,
     "good": "用餐時能維持秩序",
     "goal": "留意用餐時的秩序",
     "progress": "用餐秩序已有改善",
@@ -20,7 +20,7 @@ const cases=[
   },
   {
     "id": "assemblySpeed",
-    "dim": 0,
+    "dim": 5,
     "good": "能迅速完成集合",
     "goal": "養成迅速集合的習慣",
     "progress": "集合速度已有改善",
@@ -29,7 +29,7 @@ const cases=[
   },
   {
     "id": "assemblyOrder",
-    "dim": 0,
+    "dim": 5,
     "good": "集合時能維持秩序",
     "goal": "留意集合與行進的秩序",
     "progress": "集合秩序已有改善",
@@ -38,7 +38,7 @@ const cases=[
   },
   {
     "id": "sharedSpace",
-    "dim": 0,
+    "dim": 5,
     "good": "能愛惜公物",
     "goal": "養成愛護公物的習慣",
     "progress": "使用公物的態度已有改善",
@@ -47,7 +47,7 @@ const cases=[
   },
   {
     "id": "dailyPreparation",
-    "dim": 0,
+    "dim": 5,
     "good": "能事先備妥用品",
     "goal": "養成事前準備的習慣",
     "progress": "事前準備已有改善",
@@ -56,7 +56,7 @@ const cases=[
   },
   {
     "id": "returnSeat",
-    "dim": 0,
+    "dim": 5,
     "good": "能按時回到座位",
     "goal": "養成鐘響即回座的習慣",
     "progress": "回座情形已有改善",
@@ -344,6 +344,6 @@ const cases=[
   }
 ];
 const scores=[4,4,4,4,4,4];
-test('expanded semantic library retains old topics and covers all six dimensions',()=>{assert.equal(builtinSemanticRules.length,67);assert.equal(new Set(builtinSemanticRules.map(r=>r.id)).size,builtinSemanticRules.length);assert.ok(builtinSemanticRules.some(r=>r.id==='punctual'));assert.equal(new Set(cases.filter(r=>r.dim!==null).map(r=>r.dim)).size,6);});
+test('expanded semantic library retains old topics and covers all five active dimensions',()=>{assert.equal(builtinSemanticRules.length,67);assert.equal(new Set(builtinSemanticRules.map(r=>r.id)).size,builtinSemanticRules.length);assert.ok(builtinSemanticRules.some(r=>r.id==='punctual'));assert.equal(new Set(cases.filter(r=>r.dim!==null).map(r=>r.dim)).size,5);});
 for(const f of cases)test('semantic evidence: '+f.id,()=>{const a=analyzeObservation(f.positiveExample,scores);assert.ok(a.positives.includes(f.good),JSON.stringify(a));const p=draft(scores,f.positiveExample);assert.ok(p.includes(f.good),p);assert.deepEqual(validate(p),[]);if(!f.negativeExample)return;const b=analyzeObservation(f.negativeExample,scores);assert.ok(b.goals.includes(f.goal),JSON.stringify(b));if(f.dim!==null)assert.ok(b.goalDims.includes(f.dim));const no=analyzeObservation('沒有'+f.negativeExample,scores);assert.ok(!no.goals.includes(f.goal));const better=analyzeObservation('不再'+f.negativeExample,scores);assert.ok(!better.goals.includes(f.goal));assert.ok(better.positives.includes(f.progress),JSON.stringify(better));const both=analyzeObservation(f.positiveExample+'，但'+f.negativeExample,scores);assert.ok(!both.positives.includes(f.good));assert.ok(both.goals.includes(f.goal));assert.ok(both.conflicts.some(x=>x.includes('同一觀察主題')));assert.ok(!analyzeObservation('希望能'+f.positiveExample,scores).positives.includes(f.good));const c=draft(scores,'待人有禮，但'+f.negativeExample);assert.ok(c.includes(f.goal),c);assert.ok(c.includes('待人有禮'),c);assert.deepEqual(validate(c),[]);});
 test('explicit permission, historical context, and unresolved observations are not guessed',()=>{assert.ok(!analyzeObservation('上課使用手機',scores).goals.some(g=>g.includes('手機')));assert.equal(analyzeObservation('曾經插隊',scores).goals.length,0);assert.ok(analyzeObservation('插隊情形已有改善',scores).positives.includes('排隊秩序已有改善'));assert.ok(analyzeObservation('不再插隊，但經常忘記打掃',scores).goals.includes('主動完成整潔工作'));assert.ok(!analyzeObservation('希望能遵守約定',scores).positives.includes('能履行與他人的約定'));});

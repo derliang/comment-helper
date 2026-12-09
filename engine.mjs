@@ -1,9 +1,11 @@
-export const dims=['日常生活表現','整潔習慣','禮節','班級服務','待人誠信','自律自重'];
+import {FIVE_DIMENSIONS,fiveComplete,fiveAverage,asFiveSlots} from './five-rating.mjs';
+// Slot 0 is a compatibility sentinel, not a rating dimension. Stable IDs 1..5 must not shift.
+export const dims=Object.freeze(['',...FIVE_DIMENSIONS]);
 export const levels=['亟待改進','需再加油','表現尚可','表現良好','表現優良'];
 // Count code points (same result as Array.from(s).length) without allocating: this runs in the hottest loops of deepGenerate.
 export const length=s=>{if(typeof s!=='string')return Array.from(s).length;let n=s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){n--;i++;}}}return n;};
-export const complete=s=>Array.isArray(s)&&s.length===6&&(s[0]===null?s.slice(1):s).every(v=>Number.isInteger(v)&&v>=1&&v<=5);
-export const average=s=>complete(s)?s.reduce((a,b)=>a+b,0)/(s[0]===null?5:6):null;
+export const complete=fiveComplete;
+export const average=fiveAverage;
 export const normalize=s=>s.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,'');
 const grams=s=>new Set(Array.from({length:Math.max(0,s.length-1)},(_,i)=>s.slice(i,i+2)));// Normalised text + bigram set per string, cached: validate() compares one comment with the whole history on every render (issue #36).
 const featureCache=new Map(),features=s=>{let f=featureCache.get(s);if(f===undefined){const n=normalize(s);f={n,g:grams(n)};if(featureCache.size>=6000)featureCache.clear();featureCache.set(s,f);}return f;};const compare=(a,b)=>{if(a.n===b.n)return 1;let shared=0;for(const v of a.g)if(b.g.has(v))shared++;return a.g.size+b.g.size?2*shared/(a.g.size+b.g.size):0;};export function similarity(a,b){return compare(features(a),features(b));}
@@ -52,13 +54,13 @@ const observations=[
  {id:'quiet',dim:null,positive:/個性內向|沉穩內斂|個性安靜|文靜|個性沉穩/,good:'個性沉靜'},
  {id:'confidence',dim:null,negative:/缺乏自信|不夠自信|需要.{0,4}自信|不敢表達|希望.{0,4}勇於表達/,positive:/勇於表達|有自信/,good:'能主動表達想法',goal:'逐步建立自信並勇於表達'},
  {id:'study',dim:null,negative:/讀書方法.{0,4}(不佳|需調整)|需要.{0,3}複習|成績退步|成績不好|成績需提升/,positive:/成績優秀|成績很好|學習成果亮眼|成績出色/,good:'學習成果亮眼',goal:'建立規律複習習慣'},
- {id:"queue",dim:0,expanded:true,positive:/排隊.{0,3}(有序|守秩序)|依序排隊/,negative:/插隊|排隊.{0,3}(推擠|喧鬧)/,good:"排隊能遵守秩序",goal:"養成依序排隊的習慣",progress:"排隊秩序已有改善"},
- {id:"mealRoutine",dim:0,expanded:true,positive:/用餐.{0,4}(有序|守秩序)|遵守用餐規定/,negative:/用餐.{0,4}(喧鬧|秩序不佳)|用餐時大聲喧嘩/,good:"用餐時能維持秩序",goal:"留意用餐時的秩序",progress:"用餐秩序已有改善"},
- {id:"assemblySpeed",dim:0,expanded:true,positive:/集合.{0,3}迅速|準時集合/,negative:/集合.{0,4}(拖拉|動作緩慢)|集合經常落後/,good:"能迅速完成集合",goal:"養成迅速集合的習慣",progress:"集合速度已有改善"},
- {id:"assemblyOrder",dim:0,expanded:true,positive:/集合.{0,3}有序|行進間保持秩序/,negative:/集合.{0,4}喧鬧|集合時大聲喧嘩|行進間推擠/,good:"集合時能維持秩序",goal:"留意集合與行進的秩序",progress:"集合秩序已有改善"},
- {id:"sharedSpace",dim:0,expanded:true,positive:/愛惜公物|妥善使用公物|維護公共設施/,negative:/任意破壞公物|不愛惜公物|隨意使用公物/,good:"能愛惜公物",goal:"養成愛護公物的習慣",progress:"使用公物的態度已有改善"},
- {id:"dailyPreparation",dim:0,expanded:true,positive:/事前準備妥當|事先備妥用品|生活用品準備齊全/,negative:/生活用品準備不足|經常臨時找用品/,good:"能事先備妥用品",goal:"養成事前準備的習慣",progress:"事前準備已有改善"},
- {id:"returnSeat",dim:0,expanded:true,positive:/下課後按時回座|鐘響即回座/,negative:/鐘響後仍未回座|鐘響後仍在聊天|上課鐘響未回座/,good:"能按時回到座位",goal:"養成鐘響即回座的習慣",progress:"回座情形已有改善"},
+ {id:"queue",dim:5,expanded:true,positive:/排隊.{0,3}(有序|守秩序)|依序排隊/,negative:/插隊|排隊.{0,3}(推擠|喧鬧)/,good:"排隊能遵守秩序",goal:"養成依序排隊的習慣",progress:"排隊秩序已有改善"},
+ {id:"mealRoutine",dim:5,expanded:true,positive:/用餐.{0,4}(有序|守秩序)|遵守用餐規定/,negative:/用餐.{0,4}(喧鬧|秩序不佳)|用餐時大聲喧嘩/,good:"用餐時能維持秩序",goal:"留意用餐時的秩序",progress:"用餐秩序已有改善"},
+ {id:"assemblySpeed",dim:5,expanded:true,positive:/集合.{0,3}迅速|準時集合/,negative:/集合.{0,4}(拖拉|動作緩慢)|集合經常落後/,good:"能迅速完成集合",goal:"養成迅速集合的習慣",progress:"集合速度已有改善"},
+ {id:"assemblyOrder",dim:5,expanded:true,positive:/集合.{0,3}有序|行進間保持秩序/,negative:/集合.{0,4}喧鬧|集合時大聲喧嘩|行進間推擠/,good:"集合時能維持秩序",goal:"留意集合與行進的秩序",progress:"集合秩序已有改善"},
+ {id:"sharedSpace",dim:5,expanded:true,positive:/愛惜公物|妥善使用公物|維護公共設施/,negative:/任意破壞公物|不愛惜公物|隨意使用公物/,good:"能愛惜公物",goal:"養成愛護公物的習慣",progress:"使用公物的態度已有改善"},
+ {id:"dailyPreparation",dim:5,expanded:true,positive:/事前準備妥當|事先備妥用品|生活用品準備齊全/,negative:/生活用品準備不足|經常臨時找用品/,good:"能事先備妥用品",goal:"養成事前準備的習慣",progress:"事前準備已有改善"},
+ {id:"returnSeat",dim:5,expanded:true,positive:/下課後按時回座|鐘響即回座/,negative:/鐘響後仍未回座|鐘響後仍在聊天|上課鐘響未回座/,good:"能按時回到座位",goal:"養成鐘響即回座的習慣",progress:"回座情形已有改善"},
  {id:"deskOrganization",dim:1,expanded:true,positive:/桌面.{0,3}(整齊|清爽)|抽屜.{0,3}整齊/,negative:/桌面.{0,3}(雜亂|堆滿雜物)|抽屜.{0,3}(雜亂|堆滿雜物)/,good:"能維持個人區域整齊",goal:"養成隨手整理個人區域的習慣",progress:"個人區域整理已有改善"},
  {id:"waste",dim:1,expanded:true,positive:/確實垃圾分類|落實垃圾分類|隨手清理垃圾/,negative:/亂丟垃圾|垃圾未分類|垃圾隨意丟棄/,good:"能妥善處理垃圾",goal:"落實垃圾分類與清理",progress:"垃圾處理習慣已有改善"},
  {id:"mealCleanup",dim:1,expanded:true,positive:/餐後.{0,4}(清理桌面|收拾餐具)|餐具收拾妥當/,negative:/餐後未清理桌面|餐具未收拾|吃完未收拾/,good:"餐後能妥善收拾",goal:"養成餐後收拾的習慣",progress:"餐後收拾情形已有改善"},
@@ -126,6 +128,8 @@ function expandedEvidence(clause,r){
  return {negative,positive,progress,recognized};
 }
 export function analyzeObservation(note='',scores=[],custom=[]){
+ if(Array.isArray(scores)&&[5,6].includes(scores.length))scores=asFiveSlots(scores);
+ custom=custom.filter(validSemanticRule).map(r=>r.dim===0?{...r,dim:null,grades:[],...(r.grades?.length?{enabled:false}:{})}:r);
  const clauses=String(note).normalize('NFKC').split(/[，,。；;、\n！!]+|但是|但|然而|不過|而且|並且|(?=現在|目前|近期|最近)/).map(x=>x.trim()).filter(Boolean);
  const positives=[],goals=[],unknown=[],conflicts=[],goalDims=new Set(),positiveDims=new Set(),expandedSignals=new Map();
  for(const clause of clauses){
@@ -191,6 +195,7 @@ const development=['日常生活可從具體小事累積經驗','團體生活提
 const maintenance=['在日常生活中展現良好的態度','能維持值得肯定的生活表現','日常生活態度值得肯定'];
 export function draft(scores,note='',history=[],profile={preferred:[]}){
  if(!complete(scores))return '';
+ scores=asFiveSlots(scores);
  const rank=scores.map((v,i)=>({v,i})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v||a.i-b.i),low=Math.min(...rank.map(x=>x.v)),allStrong=low>=4;
  const observation=analyzeObservation(note,scores,profile.semanticRules||[]),specific=observation.positives,targets=observation.goals;
  const eligible=rank.filter(x=>x.v>=4&&!observation.goalDims.includes(x.i));
@@ -243,7 +248,7 @@ export function draft(scores,note='',history=[],profile={preferred:[]}){
  if(best)return best;
  return '日常生活各方面仍有成長空間，期待逐步建立穩定的生活習慣，持續累積自我管理與團體生活經驗。';
 }
-export function parseRows(rows){if(!rows.length)return [];const header=rows[0].map(x=>String(x??'').trim());const find=(...keys)=>header.findIndex(x=>keys.includes(x));const ni=find('姓名','學生姓名','name'),si=find('座號','seat'),id=find('學號','studentId');const has=ni>=0;return (has?rows.slice(1):rows).filter(r=>r.some(x=>String(x??'').trim())).map((r,i)=>({id:crypto.randomUUID(),seat:String((has?r[si]:r.length>1?r[0]:i+1)??i+1).trim()||String(i+1),name:String((has?r[ni]:r.length>1?r[1]:r[0])??'').trim(),studentId:has?String(r[id]??''):'',scores:dims.map(d=>{const v=Number(r[header.indexOf(d)]);return v>=1&&v<=5&&Number.isInteger(v)?v:null}),note:'',comment:'',rated:false,confirmed:false})).filter(r=>r.name);}
+export function parseRows(rows){if(!rows.length)return [];const header=rows[0].map(x=>String(x??'').trim());const find=(...keys)=>header.findIndex(x=>keys.includes(x));const ni=find('姓名','學生姓名','name'),si=find('座號','seat'),id=find('學號','studentId'),daily=find('日常生活表現','日常表現');const has=ni>=0;return (has?rows.slice(1):rows).filter(r=>r.some(x=>String(x??'').trim())).map((r,i)=>({id:crypto.randomUUID(),seat:String((has?r[si]:r.length>1?r[0]:i+1)??i+1).trim()||String(i+1),name:String((has?r[ni]:r.length>1?r[1]:r[0])??'').trim(),studentId:has?String(r[id]??''):'',legacyDailyScore:has&&Number.isInteger(Number(r[daily]))&&Number(r[daily])>=1&&Number(r[daily])<=5?Number(r[daily]):null,scores:dims.map((d,i)=>{if(i===0)return null;const v=Number(r[header.indexOf(d)]);return v>=1&&v<=5&&Number.isInteger(v)?v:null}),note:'',comment:'',rated:false,confirmed:false})).filter(r=>r.name);}
 
 /** Alternative drafts retain the same observation and rating constraints. */
 export function alternativeDrafts(scores,note='',history=[],profile={},current='',limit=3){
