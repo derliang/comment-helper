@@ -9,6 +9,8 @@ def OBS(pg):
 def MORE(pg,sel):
     pg.evaluate("document.querySelectorAll('.more-actions').forEach(d=>d.open=true)");return pg.locator(sel)
 ROOT=Path(__file__).resolve().parents[1]/'site'
+def dl_anyway(pg):
+    if pg.locator('#confirmDialog[open]').count():pg.locator('#confirmAlt').click()
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kw):super().__init__(*args,directory=str(ROOT),**kw)
     def log_message(self,*args):pass
@@ -41,9 +43,9 @@ try:
         page.locator('[data-comment]').fill(edited);OBS(page).tap();expect(page.locator('[data-comment]')).to_have_value(edited)
         page.reload();expect(page.locator('[data-comment]')).to_have_value(edited);expect(page.locator('#commentProgressText')).to_contain_text('2 / 2');width_ok()
         before=len(dialogs)
-        with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#excel').tap()
+        with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#excel').tap();dl_anyway(page)
         result=tmp/'formal.xlsx';dl.value.save_as(result);rows=list(load_workbook(result).active.values);rows=rows[3:];ci=rows[0].index('評語');assert len(rows)==3 and rows[0][-3:]==('評語','字數','狀態') and rows[1][ci]==edited
-        with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#word').tap()
+        with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#word').tap();dl_anyway(page)
         result=tmp/'formal.docx';dl.value.save_as(result)
         with zipfile.ZipFile(result) as z:
             root=ET.fromstring(z.read('word/document.xml'));assert edited in ''.join(root.itertext())
