@@ -36,3 +36,19 @@ test('word: tables fit inside the A4 text width and rows never split across page
  assert.deepEqual([pg[1],pg[2]],['11906','16838']);const text=11906-Number(mar[1])-Number(mar[2]);
  const grid=[...d.matchAll(/<w:gridCol w:w="(\d+)"/g)].reduce((a,m)=>a+Number(m[1]),0);assert.ok(grid<=text,`${grid}>${text}`);
  assert.equal((d.match(/<w:cantSplit\/>/g)||[]).length,rs.length+1);}});
+
+// #73 G3：評語欄列高依字數與欄寬計算，46～50 字評語不會只給一行高（第二行被切掉）。
+test('G3 row height grows with comment length and column width (42/50 CJK, mixed ASCII, line breaks)',async()=>{const {cellLines,heightFor,textUnits,LINE_PT}=await import('../export-docs.mjs');
+ const cjk=n=>'評'.repeat(n);
+ assert.equal(textUnits('評A1，'),2+1+1+2);
+ for(const n of [42,46,50])assert.ok(cellLines(cjk(n),72)>=2,n+' 字在 72 寬應至少 2 行');
+ assert.equal(cellLines(cjk(20),72),1);assert.equal(cellLines('',72),0);assert.equal(heightFor('',72),20);
+ assert.ok(cellLines(cjk(50),60)>=2&&cellLines(cjk(50),34)>=4,'內部紀錄較窄欄位要更多行');
+ assert.ok(cellLines('A'.repeat(60),72)<cellLines(cjk(60),72),'英數字只佔半格');
+ assert.equal(cellLines('甲\n乙',72),2,'換行各算一行');
+ const s=finalSheet(sum,[{...rows[0],comment:cjk(50)},{...rows[0],seat:'02',comment:cjk(42)+'ABCdef123'}]);
+ for(const r of s.rows.slice(4))assert.ok(r.ht>=2*LINE_PT+4,'final row '+r.ht);
+ const i=internalSheet(sum,[{...rows[0],comment:cjk(50),note:cjk(10)}],avg);assert.ok(i.rows[4].ht>=2*LINE_PT+4);
+ assert.match(xlsxFiles([s])['xl/worksheets/sheet1.xml'],new RegExp(`<row r="5" ht="${s.rows[4].ht}" customHeight="1">`));
+ // 不能高到浪費版面：50 字在 72 寬不超過 3 行。
+ assert.ok(cellLines(cjk(50),72)<=3);});

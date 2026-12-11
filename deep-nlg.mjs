@@ -1,5 +1,5 @@
 import {dims,complete,length,normalize,validate,similarity,styleFit,gradeGuidance,analyzeObservation,builtinSemanticRules,validSemanticRule,draft} from './engine.mjs';
-import {asFiveSlots} from './five-rating.mjs';
+import {slotScores} from './five-rating.mjs';
 export const NLG_VERSION='2.8.1';
 
 // Only these rated descriptions may be inferred from a score. No invented incident.
@@ -37,7 +37,7 @@ const strengthOf=(phrase,kind,raw,rules,idx)=>{
 // 1. Evidence extraction and 2. concept mapping. Global parser is authoritative;
 // clause-local matches provide provenance, never introduce rejected claims.
 export function extractEvidence(scores,note='',profile={}){
- if(complete(scores))scores=asFiveSlots(scores);
+ scores=slotScores(scores);
  if(!complete(scores))return {complete:false,strengths:[],goals:[],unknown:[],conflicts:[],goalDims:[]};
  const custom=(profile.semanticRules||[]).filter(validSemanticRule).filter(r=>r.enabled!==false);
  const rules=[...builtinSemanticRules,...custom.map((r,i)=>({id:'custom-'+i,dimension:dims[r.dim]||'不限向度',strength:r.kind==='positive'?r.phrase:'',goal:r.kind==='goal'?r.phrase:'',priority:r.priority||0}))];
@@ -50,7 +50,7 @@ const evidenceWeight=e=>100+e.priority*3+(e.frequency==='反覆'?12:e.frequency=
 const sortEvidence=(a,b)=>evidenceWeight(b)-evidenceWeight(a)||a.phrase.localeCompare(b.phrase,'zh-Hant');
 // 3. Student profile and 4. educational decisions. Explicit goals beat generic score goals.
 export function planComment(scores,note='',profile={}){
- if(complete(scores))scores=asFiveSlots(scores);
+ scores=slotScores(scores);
  const evidence=extractEvidence(scores,note,profile);
  if(!evidence.complete)return {evidence,strengths:[],goals:[],focus:'評分未完成'};
  const rank=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v||a.dim-b.dim),low=Math.min(...rank.map(x=>x.v));
@@ -251,7 +251,7 @@ function explain(text,plan,source,ranked,history,profile){
 // Compatibility engine is retained for exceptional coverage or a saturated history.
 // Previous incident/action-based engine retained for compatibility regression only.
 export function eventGenerate(scores,note='',history=[],profile={}){
- if(complete(scores))scores=asFiveSlots(scores);
+ scores=slotScores(scores);
  const plan=planComment(scores,note,profile);
  if(!plan.evidence.complete)return {comment:'',source:'incomplete',characters:0,plan,chosenStrengths:[],chosenGoals:[],issues:['評分未完成'],coverage:{recognized:0,missingStrengths:[],missingGoals:[],unknown:0},quality:{}};
  const div=diversityIndex(history),historyFeatures=history.map(similarityFeatures);
@@ -315,7 +315,8 @@ const termGrade=[
  ['逐步建立重視誠信與責任的態度','在言行一致與責任承擔上更有自我要求','使言行與承諾更加一致'],
  ['逐步建立生活自律與自我管理的習慣','在自我管理與團體規範上更加成熟','增進自律與團體規範的實踐']
 ];
-const termNeutral=['日常生活的各項習慣仍在養成中','生活常規與自我管理仍有發展空間','目前各項日常表現仍有成長空間','日常生活的基本表現仍可逐步累積'];
+// Five-axis wording only: the retired 日常生活 rating must not be evaluated in output.
+const termNeutral=['各項基本習慣仍在養成中','生活常規與自我管理仍有發展空間','目前各項表現仍有成長空間','各方面的基本表現仍可逐步累積'];
 const termEnd=[
  ['使日常表現更加穩定','讓生活步調更有條理','使生活態度更臻成熟'],
  ['使生活習慣更為成熟','讓周遭環境更加舒適','使整潔與責任的表現更為穩定'],
@@ -723,7 +724,7 @@ function termGoal(e,focus){
 }
 const termAddedPraise=[['生活常規良好','平時生活表現穩定'],['整潔習慣良好','整潔方面表現良好'],['應對進退合宜','日常禮節表現良好'],['班級服務表現良好','能配合班級事務'],['日常誠信表現良好','能重視誠信'],['自律表現良好','生活上能自我要求']];
 export function semesterPlan(scores,note='',profile={}){
- if(complete(scores))scores=asFiveSlots(scores);
+ scores=slotScores(scores);
  const n=termNotes(note),p=planComment(scores,n.note,profile);
  if(!p.evidence.complete)return {...p,deferred:n.deferred};
  const conflicts=new Set(p.observedGoals.map(e=>e.id));
@@ -1148,7 +1149,7 @@ function selectSemesterCandidate(ranked,hf,model){
  return {best:chosen.c,adaptation:{...baseInfo,applied:true,selected:chosen.c.styleFeatures.leadFamily,reason:'同等證據且品質界限內',eligible,scoreCost:first.score-chosen.score}};
 }
 export function deepGenerate(scores,note='',history=[],profile={}){
- if(complete(scores))scores=asFiveSlots(scores);
+ scores=slotScores(scores);
  const p=semesterPlan(scores,note,profile);
  if(!p.evidence.complete)return {comment:'',source:'incomplete',characters:0,plan:p,chosenStrengths:[],chosenGoals:[],issues:['評分未完成'],coverage:{recognized:0,missingStrengths:[],missingGoals:[],deferred:p.deferred},quality:{}};
  const div=semesterHistoryDiversity(history),hf=history.map(similarityFeatures),localStyle=semesterStyleModel(profile);

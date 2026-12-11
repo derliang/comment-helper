@@ -24,9 +24,10 @@
 
 | 包 | 範圍 | 主要檔案 | 狀態 | 前置條件 |
 | --- | --- | --- | --- | --- |
-| 包一 匯出匯入 | #73 收尾：Excel 列高依評語字數（G3）；匯入小項 G5～G8、G12 繁中錯誤訊息 | `export-docs.mjs`、`importers.mjs`、`advanced.mjs`（validBackup） | 已派 | 無 |
-| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | 已派 | 每步一個 PR，併入後才做下一步 |
-| 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 設計稿 12-11 定案（`mockups/ux-batch1.html`）；已實作，分支 `claude/ux-batch1-a45f2b` 待調度員審核併入 | — |
+| 包一 匯出匯入 | #73 收尾：Excel 列高依評語字數（G3）；匯入小項 G5～G8、G12 繁中錯誤訊息 | `export-docs.mjs`、`importers.mjs`、`advanced.mjs`（validBackup） | 步驟 1 已併入 main（PR #95）（分支 `claude/fix-export-import-73-ad2039`）：G3 列高依字數與欄寬計算（本機 Excel 轉 PDF 46 人不切字）；G5 重開對話框清檔；G6 姓名含 `?` 警告；G7 一次列出全部重複座號與列號；G8 還原說明錯在哪、擋同班重複座號、可選 `.txt`；G12 toast 英文錯誤改繁中。測試 `tests/io-gaps.test.mjs`、`tests/io-gaps.py`、`tests/export-docs.test.mjs`。未驗：Mac Excel／Numbers 列高、實機 iOS 剪貼簿 | 無 |
+| 包一 步驟 2 AI 回傳 Excel | 使用者原話（2026-12-11）：「我希望在AI交接命令指名，AI給回的結果是Excel檔案，格式比照我們匯出的完整版格式相同，要有每個學生的五向度成績跟潤飾後的評語」。調度員決定（使用者離開）：交接命令要求回傳 .xlsx，欄位同內部完整 Excel＋資料代碼欄；匯入沿用代碼／座號／字數／覆核驗證；AI 成績與本機不同標「待核對」不預勾不覆寫；保留 TSV 備援 | `handoff.mjs`、`roundtrip.mjs`、`importers.mjs`、`app.mjs`（回傳審查） | 已派 | 步驟 1 併入後放行 |
+| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②～④待放行 | 每步一個 PR，併入後才做下一步 |
+| 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已併入 main（PR #96）；設計稿 12-11 定案（`mockups/ux-batch1.html`）；已實作，分支 `claude/ux-batch1-a45f2b` 待調度員審核併入 | — |
 | 包四 備份安全網 | IO-BACKUP 第一批 §3.1～3.3 | `app.mjs`、`advanced.mjs`、`index.html`、`style.css`、設計文件 | 已派（待命） | 包三併入 main 後開工（同檔） |
 
 未派、等使用者：T1、T2、T3、R2 驗收；批 2 個性開頭句（等詞清單）；批 4 P3 語意庫（等去識別化語料與 `評語對照.xlsx`）；人評盲測時間；UX 第 2、3 批；IO 的 G9、G11；#83、#84。
