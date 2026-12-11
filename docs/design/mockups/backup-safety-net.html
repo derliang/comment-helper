@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>備份安全網設計稿</title>
+<style>
+:root{--bg:#f3f6f4;--surface:#ffffff;--sunken:#eaf0ed;--ink:#17302b;--ink2:#4b5f59;--line:#dbe3e0;--line2:#bfcbc7;--accent:#14604d;--accent-d:#0e4a3b;--accent-soft:#e2f0ea;--done-fg:#1f6b42;--done-bg:#e0f2e6;--warn-fg:#7d4f0b;--warn-bg:#fff3dc;--danger:#b32631;--danger-bg:#fff2f2;--danger-line:#e8b4b8;--r1:6px;--r2:10px;--r3:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+.doc{max-width:1320px;margin:0 auto;padding:24px 20px 60px;display:flex;flex-direction:column;gap:28px}
+.doc>header h1{margin:0;font-size:22px}.doc>header p{margin:4px 0 0;color:var(--ink2)}
+section.board{display:flex;flex-direction:column;gap:12px}
+section.board>h2{margin:0;font-size:16px}section.board>p{margin:0;color:var(--ink2);font-size:13px}
+.lab{font-size:12px;font-weight:650;color:var(--ink2);margin:6px 0 2px}
+.dev{border:1px solid var(--line2);border-radius:var(--r2);overflow:hidden;background:var(--bg)}
+.dev.phone{width:375px;max-width:100%}
+.row2{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+/* ---- 專案元件（與 style.css 相同） ---- */
+.top{display:flex;align-items:center;gap:20px;height:56px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:15px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:750}
+.ver{font-size:11px;font-weight:650;color:var(--accent-d);background:var(--accent-soft);padding:1px 8px;border-radius:99px}
+.tabs{display:flex;gap:4px;height:100%}
+.tab{display:flex;align-items:center;padding:0 14px;border:0;background:none;border-bottom:3px solid transparent;font:inherit;font-weight:600;color:var(--ink2)}
+.tab[aria-current=page]{color:var(--accent-d);border-bottom-color:var(--accent)}
+.saved{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--done-fg);font-weight:600;white-space:nowrap}
+.saved.paused{color:var(--warn-fg)}
+.phone .top{height:52px;padding:0 14px;gap:14px}.phone .tabs{display:none}.phone .saved{font-size:11px}
+/* ---- 新元件：備份提醒標籤 ---- */
+.backup-due{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0;padding:0;border:0;background:none;font:inherit;cursor:pointer}
+.backup-due>span{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap;background:var(--warn-bg);color:var(--warn-fg);border:1px solid transparent}
+.backup-due:hover>span,.backup-due:focus-visible>span{border-color:var(--warn-fg)}
+.backup-due:focus-visible{outline:none}.backup-due:focus-visible>span{outline:2px solid var(--accent);outline-offset:2px}
+.backup-due.overdue>span{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
+.ic{width:14px;height:14px;flex:none}
+/* ---- 手機備案：分頁籤紅點 ---- */
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line)}
+.tabbar .tab{justify-content:center;min-height:56px;font-size:13px;border-bottom:0;border-top:3px solid transparent;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--danger)}
+/* ---- 新元件：衝突提示條 ---- */
+.conflict-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:var(--warn-bg);color:var(--warn-fg);border-bottom:1px solid #ecd3a3;font-size:13px;line-height:1.6}
+.conflict-bar .msg{flex:1 1 420px;min-width:0;font-weight:600}
+.conflict-bar .msg small{display:block;font-weight:400}
+.conflict-bar .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.conflict-bar .hint{flex-basis:100%;font-size:12px}
+.phone .conflict-bar{padding:10px 14px}.phone .conflict-bar .acts{width:100%}.phone .conflict-bar .btn{flex:1;min-height:44px}
+.btn{min-height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r1);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.btn.sm{min-height:30px;font-size:13px;padding:0 12px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.dng{color:var(--danger);border-color:var(--danger-line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* ---- 對話框與卡片 ---- */
+.dlg{width:min(560px,100%);background:var(--surface);border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px #12312a2e}
+.dlg h3{margin:0 0 10px;font-size:19px}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 12px;padding:10px 12px;background:var(--sunken);border-radius:var(--r2);font-size:13px}
+.cmp dt{color:var(--ink2);font-weight:600}.cmp dd{margin:0}
+.issue{padding:8px 12px;border-radius:var(--r1);background:var(--warn-bg);color:var(--warn-fg);font-weight:600;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:18px 20px;max-width:620px}
+.card h3{margin:0 0 6px;font-size:14px}.muted{color:var(--ink2);font-size:13px;margin:0 0 8px}
+.last{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:10px 0;font-size:13px}
+.last strong{font-weight:650}
+.chip{display:inline-flex;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap}
+.chip.warn{background:var(--warn-bg);color:var(--warn-fg)}.chip.done{background:var(--done-bg);color:var(--done-fg)}
+.file{font-size:13px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="doc">
+<header>
+<h1>備份安全網設計稿（IO-BACKUP 第一批）</h1>
+<p>2026-12-11 · 僅淺色 · 只用假資料。1 標題列提醒標籤、2 手機寬度、3 多分頁衝突提示條、4 還原確認框、5 備份與還原頁。</p>
+</header>
+
+<section class="board" id="1">
+<h2>1　標題列：備份提醒標籤（桌機 1280）</h2>
+<p>放在「已儲存」右側，整顆是按鈕，點了切到「設定與備份 → 備份與還原」。只有「上次備份後資料有變動」才出現；從未備份則資料建立滿 1 天且至少 1 位學生才出現。</p>
+<div class="lab">1-1 正常（7 天內有備份，或備份後沒有變動）：不顯示標籤</div>
+<div class="dev"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><nav class="tabs"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab">設定與備份</button></nav><div class="saved">✓ 已儲存於此瀏覽器</div></div></div>
+<div class="lab">1-2 從未備份（資料建立滿 1 天）</div>
+<div class="dev"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><nav class="tabs"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab">設定與備份</button></nav><div class="saved">✓ 已儲存於此瀏覽器</div><button class="backup-due" type="button" aria-label="尚未備份，前往備份與還原"><span>尚未備份</span></button></div></div>
+<div class="lab">1-3 7～29 天未備份且有變動</div>
+<div class="dev"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><nav class="tabs"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab">設定與備份</button></nav><div class="saved">✓ 已儲存於此瀏覽器</div><button class="backup-due" type="button" aria-label="已 8 天未備份，前往備份與還原"><span>8 天未備份</span></button></div></div>
+<div class="lab">1-4 30 天以上未備份且有變動（較醒目：淡紅底、紅字、紅框；只有兩段，不加第三段）</div>
+<div class="dev"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><nav class="tabs"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab">設定與備份</button></nav><div class="saved">✓ 已儲存於此瀏覽器</div><button class="backup-due overdue" type="button" aria-label="已 45 天未備份，前往備份與還原"><span>45 天未備份</span></button></div></div>
+</section>
+
+<section class="board" id="2">
+<h2>2　手機 375：標題列只剩約 115px</h2>
+<p>方案 2a（建議）：有標籤時，「已儲存於此瀏覽器」縮成「✓ 已儲存」，標籤只寫「未備份」，完整天數放在 aria-label 與備份頁。點擊區高 44px。方案 2b（備案，放不下時才用）：標題列不放標籤，只在底部「設定與備份」分頁籤加紅點。</p>
+<div class="row2">
+<div><div class="lab">2a-1 正常</div><div class="dev phone"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><div class="saved">✓ 已儲存於此瀏覽器</div></div></div></div>
+<div><div class="lab">2a-2 8 天未備份</div><div class="dev phone" id="m-due"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><div class="saved">✓ 已儲存</div><button class="backup-due" type="button" aria-label="已 8 天未備份，前往備份與還原"><span>未備份</span></button></div></div></div>
+<div><div class="lab">2a-3 45 天未備份</div><div class="dev phone"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><div class="saved">✓ 已儲存</div><button class="backup-due overdue" type="button" aria-label="已 45 天未備份，前往備份與還原"><span>未備份</span></button></div></div></div>
+<div><div class="lab">2b 備案：分頁籤紅點</div><div class="dev phone"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><div class="saved">✓ 已儲存於此瀏覽器</div></div><div style="height:40px"></div><nav class="tabbar"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab" aria-label="設定與備份（尚有未備份的變動）">設定與備份<span class="dot" aria-hidden="true"></span></button></nav></div></div>
+</div>
+</section>
+
+<section class="board" id="3">
+<h2>3　多分頁衝突：標題列下方的提示條</h2>
+<p>取代現在塞在「已儲存」位置的長句。標題列改顯示「⚠ 已暫停儲存」，備份提醒標籤在衝突時隱藏（提示條已有下載按鈕）。重新載入＝重新讀取最新資料（等同 F5）。</p>
+<div class="lab">3-1 桌機：衝突後本分頁沒有再修改 → 兩個按鈕都可按</div>
+<div class="dev"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><nav class="tabs"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab">設定與備份</button></nav><div class="saved paused">⚠ 已暫停儲存</div></div>
+<div class="conflict-bar" role="alert"><div class="msg">資料已在其他分頁更新，本分頁已暫停儲存，以免互相覆蓋。<small>建議先下載本分頁備份（日後可在「設定與備份 → 備份與還原」還原），再重新載入最新資料。</small></div><div class="acts"><button class="btn sm pri" type="button">下載本分頁備份</button><button class="btn sm" type="button">重新載入最新資料</button></div><div class="hint">重新載入會放棄本分頁尚未儲存的修改。</div></div></div>
+<div class="lab">3-2 桌機：衝突後本分頁又有修改、尚未下載 → 重新載入先停用</div>
+<div class="dev"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><nav class="tabs"><button class="tab" aria-current="page">評語工作台</button><button class="tab">歷史與風格</button><button class="tab">設定與備份</button></nav><div class="saved paused">⚠ 已暫停儲存</div></div>
+<div class="conflict-bar" role="alert"><div class="msg">資料已在其他分頁更新，本分頁已暫停儲存，以免互相覆蓋。<small>建議先下載本分頁備份（日後可在「設定與備份 → 備份與還原」還原），再重新載入最新資料。</small></div><div class="acts"><button class="btn sm pri" type="button">下載本分頁備份</button><button class="btn sm" type="button" disabled aria-describedby="h32">重新載入最新資料</button></div><div class="hint" id="h32">本分頁在暫停儲存後還有修改，請先下載本分頁備份，才能重新載入。</div></div></div>
+<div class="row2">
+<div><div class="lab">3-3 手機：已下載 → 可重新載入</div><div class="dev phone"><div class="top"><div class="brand"><span class="mark">評</span><span>智慧評語小幫手</span><span class="ver">v1.15.7</span></div><div class="saved paused">⚠ 已暫停儲存</div></div>
+<div class="conflict-bar" role="alert"><div class="msg">資料已在其他分頁更新，本分頁已暫停儲存。<small>先下載本分頁備份（可在「設定與備份 → 備份與還原」還原），再重新載入。</small></div><div class="acts"><button class="btn pri" type="button">再下載一次</button><button class="btn" type="button">重新載入</button></div><div class="hint">✓ 已下載 comment-helper-backup-20261211-1532.json。重新載入會放棄本分頁尚未儲存的修改。</div></div></div></div>
+</div>
+</section>
+
+<section class="board" id="4">
+<h2>4　還原確認框（取代原生 confirm）</h2>
+<p>流程：選檔並驗證通過 → 先下載「還原前備份」→ 再開這個確認框。下載被瀏覽器擋下時網頁偵測不到，所以不強制，靠框內文字請老師確認；取消就不還原。</p>
+<div class="row2">
+<div class="dlg" role="dialog" aria-labelledby="t41"><h3 id="t41">還原會取代目前的所有資料</h3>
+<dl class="cmp"><dt>目前資料</dt><dd>3 班、86 位學生</dd><dt>備份檔</dt><dd>匯出於 2026-12-03 16:42（8 天前）· 2 班、58 位學生</dd></dl>
+<p class="issue">已先下載目前資料：comment-helper-還原前備份-20261211-1530.json。請到下載資料夾確認有這個檔案再按「還原」；沒看到請按取消。</p>
+<div class="toolbar"><button class="btn" type="button">取消</button><button class="btn dng" type="button">還原</button></div></div>
+<div class="dlg" role="dialog" aria-labelledby="t42"><h3 id="t42">還原會取代目前的所有資料</h3>
+<dl class="cmp"><dt>目前資料</dt><dd>3 班、86 位學生</dd><dt>備份檔</dt><dd>匯出時間未記錄（舊版備份）· 2 班、58 位學生</dd></dl>
+<p class="issue">已先下載目前資料：comment-helper-還原前備份-20261211-1530.json。請到下載資料夾確認有這個檔案再按「還原」；沒看到請按取消。</p>
+<div class="toolbar"><button class="btn" type="button">取消</button><button class="btn dng" type="button">還原</button></div></div>
+</div>
+</section>
+
+<section class="board" id="5">
+<h2>5　設定與備份 → 備份與還原</h2>
+<p>新增一行「上次備份」。網頁只能記錄「按下備份並觸發下載」的時間，無法確知檔案真的存下，說明文字照實寫。</p>
+<div class="row2">
+<div class="card"><h3>備份與還原</h3><p class="muted">本機資料不會跨裝置同步，清除瀏覽器資料可能遺失，請定期備份。</p>
+<div class="last"><strong>上次備份</strong><span>2026-12-03 16:42（8 天前）</span><span class="chip warn">之後資料有變動</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" type="button">下載完整 JSON 備份</button><span class="file">選擇備份檔還原…</span></div>
+<p class="muted" style="margin-top:10px">還原前會先自動下載目前資料的備份。這裡記錄的是按下備份的時間，請到下載資料夾確認檔案已存下。</p></div>
+<div class="card"><h3>備份與還原</h3><p class="muted">本機資料不會跨裝置同步，清除瀏覽器資料可能遺失，請定期備份。</p>
+<div class="last"><strong>上次備份</strong><span>2026-12-11 15:30（今天）</span><span class="chip done">之後沒有變動</span></div>
+<div class="last"><strong>上次備份</strong><span>此瀏覽器尚未備份過</span></div>
+<p class="muted">（上圖兩行是另外兩種狀態，實際只顯示一行。）</p></div>
+</div>
+</section>
+</div>
+</body>
+</html>
