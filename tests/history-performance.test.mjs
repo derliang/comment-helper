@@ -25,10 +25,20 @@ test('issue #36: validate() with cached features gives the same verdicts as the 
 });
 test('issue #36: a 46-student pass against 1000 history comments is no longer slow',()=>{
  const history=Array.from({length:1000},make),students=Array.from({length:46},make);
- const t=performance.now();let issues=0;
- for(let pass=0;pass<2;pass++)for(const s of students)issues+=validate(s,[...history,...students.filter(x=>x!==s)]).length;
- const ms=performance.now()-t;
+ const others=s=>[...history,...students.filter(x=>x!==s)];
+ // Relative, not absolute: a fixed millisecond budget fails whenever the machine is busy (several test files run in parallel).
+ // Compare the cached validate() (two passes) with the plain reference algorithm (one pass) measured in the same process;
+ // normally the cached version is 3–4x faster even with two passes. Best of 2 rounds so one noisy round cannot fail it.
+ let best=Infinity,refMs=0,issues=0;
+ for(let round=0;round<2;round++){
+  let t=performance.now();
+  for(const s of students)reference(s,others(s));
+  const r=performance.now()-t;
+  t=performance.now();
+  for(let pass=0;pass<2;pass++)for(const s of students)issues+=validate(s,others(s)).length;
+  const c=performance.now()-t;
+  if(c/r<best){best=c/r;refMs=r;}
+ }
  assert.ok(issues>=0);
- // Before the cache one pass took ≈ 0.4–0.6 s (two passes ≈ 1.2 s); with it two passes take well under 0.15 s.
- assert.ok(ms<600,'two 46×1000 validation passes took '+Math.round(ms)+' ms');
+ assert.ok(best<1,'cached validation (2 passes) should be faster than the plain algorithm (1 pass); ratio '+best.toFixed(2)+' (reference pass '+Math.round(refMs)+' ms)');
 });

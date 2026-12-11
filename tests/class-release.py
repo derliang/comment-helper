@@ -4,6 +4,8 @@ from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from openpyxl import Workbook, load_workbook
 import tempfile, threading, zipfile, json, xml.etree.ElementTree as ET
+def dl_anyway(pg):
+    if pg.locator('#confirmDialog[open]').count():pg.locator('#confirmAlt').click()
 def OBS(pg):
     pg.evaluate("(()=>{if(!document.querySelector('.comment-pane')){const b=document.querySelector('[data-obs-toggle]');if(b)b.click();}})()");return pg.locator('[data-note]')
 def MORE(pg,sel):
@@ -33,10 +35,10 @@ try:
         data=page.evaluate('JSON.parse(localStorage.getItem("comment-helper-v1"))');students=data['projects'][0]['students'];assert len(students)==46
         assert all(not r.get('confirmed') and 42<=len(r['comment'])<=50 for r in students);assert len({r['comment'] for r in students})==46
         before=len(dialogs)
-        with page.expect_download() as dl:page.locator('#menuDl summary').click();page.locator('#excel').click()
+        with page.expect_download() as dl:page.locator('#menuDl summary').click();page.locator('#excel').click();dl_anyway(page)
         result=tmp/'formal.xlsx';dl.value.save_as(result)
         rows=list(load_workbook(result).active.values);rows=rows[3:];assert len(rows)==47;assert rows[0][-3:]==('評語','字數','狀態');ci=rows[0].index('評語');assert [x[ci] for x in rows[1:]]==[r['comment'] for r in students]
-        with page.expect_download() as dl:page.locator('#menuDl summary').click();page.locator('#word').click()
+        with page.expect_download() as dl:page.locator('#menuDl summary').click();page.locator('#word').click();dl_anyway(page)
         resultdoc=tmp/'formal.docx';dl.value.save_as(resultdoc)
         with zipfile.ZipFile(resultdoc) as z:
             root=ET.fromstring(z.read('word/document.xml'));ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'};assert len(root.findall('.//w:tr',ns))==47
