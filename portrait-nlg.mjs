@@ -100,7 +100,7 @@ function realize(m){
  const variants=m.head||m.observedGoal?1:VARIANTS;
  for(let vi=0;vi<variants;vi++){
   const a=m.first?pickAt(praise[m.first.dim][m.first.v-3],vi):'',b=m.second?pickAt(praise[m.second.dim][m.second.v-3],vi+1):'';
-  const heads=m.head?[m.head]:a?(b?[joinPraise(a,b)]:[a]):['日常生活中的基本習慣仍有逐步養成的空間'];
+  const heads=m.head?[m.head]:a?(b?[joinPraise(a,b)]:[a]):['各方面的基本習慣仍有逐步養成的空間'];
   const g=goalText(m,vi),o=outcomeText(m,vi);
   if(!g)return [];
   for(const h of heads){
