@@ -25,7 +25,7 @@
 | 包 | 範圍 | 主要檔案 | 狀態 | 前置條件 |
 | --- | --- | --- | --- | --- |
 | 包一 匯出匯入 | #73 收尾：Excel 列高依評語字數（G3）；匯入小項 G5～G8、G12 繁中錯誤訊息 | `export-docs.mjs`、`importers.mjs`、`advanced.mjs`（validBackup） | 已派 | 無 |
-| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | 已派 | 每步一個 PR，併入後才做下一步 |
+| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①施工完、PR 待審（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②～④待放行 | 每步一個 PR，併入後才做下一步 |
 | 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已派 | 先出設計稿經使用者確認 |
 | 包四 備份安全網 | IO-BACKUP 第一批 §3.1～3.3 | `app.mjs`、`advanced.mjs`、`index.html`、`style.css`、設計文件 | 已派（待命） | 包三併入 main 後開工（同檔） |
 

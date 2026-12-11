@@ -11,6 +11,9 @@ export function fiveScores(scores){
 export const fiveComplete=s=>{try{return fiveScores(s).every(v=>v!==null);}catch{return false;}};
 export const fiveAverage=s=>fiveComplete(s)?fiveScores(s).reduce((a,b)=>a+b,0)/FIVE_DIMENSIONS.length:null;
 export function asFiveSlots(scores){return [null,...fiveScores(scores)];}
+// Normalize any 5- or 6-length rating array (complete or not) so slot 0 is always the retired null.
+// Partial five-element arrays would otherwise shift every dimension by one.
+export function slotScores(scores){if(!Array.isArray(scores)||![5,6].includes(scores.length))return scores;try{return asFiveSlots(scores);}catch{return scores;}}
 // Preserve retired ratings without allowing them into current arithmetic or generation.
 export function migrateFiveRecord(r){
  const retired=r.scores.length===6?r.scores[0]:null;
