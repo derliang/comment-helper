@@ -94,8 +94,9 @@ with sync_playwright() as p:
     assert vis[0] >= 0 and vis[1] <= vis[2] - 56, vis
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), 'horizontal overflow'
     # ⋯ 選單打開觀察
-    page.locator('.dh-more > summary').click(); page.locator('.dh-more [data-obs-toggle]').click()
+    page.locator('.dh-more > summary').click(); page.locator('.dh-more [data-more-obs]').click()
     expect(page.locator('.comment-pane')).to_be_visible()
+    page.locator('.dh-more > summary').click(); page.locator('.dh-more [data-more-edit]').click(); expect(page.locator('#studentDialog')).to_be_visible()
     page.close()
     browser.close()
 server.shutdown()
