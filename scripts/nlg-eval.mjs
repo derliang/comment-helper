@@ -19,6 +19,8 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d;};
 const SEED=Number(arg('seed','20261211')),OUT=resolve(root,arg('out','docs/nlg-baseline')),LABEL=arg('label','baseline');
 const LAYERS=new Set(arg('layers','A,B,C,D,E').split(','));
+// --dump <檔>：逐筆輸出（層、分數、觀察、評語、模式、耗時），供前後逐字比對、列出文字改變的組合。
+const DUMP=arg('dump',''),dump=[];let curLayer='';
 
 // ---------- 合成資料 ----------
 function rng(seed){let a=seed>>>0;return ()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
@@ -85,6 +87,7 @@ function stockPhrases(texts){
 function run(scores,note='',history=[]){
  const t0=performance.now();let r;try{r=portraitGenerate(scores,note,history,{});}catch(e){r={comment:'',issues:['例外：'+e.message]};}
  const t=performance.now()-t0,c=r.comment||'';
+ if(DUMP)dump.push({layer:curLayer,scores:key(scores),note,comment:c,mode:r.portraitEngine?.mode||'none',ms:Math.round(t)});
  return {scores:key(scores),note,comment:c,ms:t,mode:r.portraitEngine?.mode||'none',reason:r.portraitEngine?.mode==='legacy-fallback'?(r.portraitEngine.reason||'未記錄'):'',
   issues:r.issues||[],sources:[...(r.chosenStrengths||[]),...(r.chosenGoals||[])].map(e=>e.source||'未標'),goalDims:(r.chosenGoals||[]).map(g=>g.dimension),audit:r.quality?.audit?.passed,review:Boolean(r.portraitEngine?.reviewRequired),
   missing:(r.coverage?.missingStrengths?.length||0)+(r.coverage?.missingGoals?.length||0)};
@@ -133,14 +136,14 @@ const layers={},samples={};
 const started=performance.now();
 // 冷啟動：第一次呼叫另計（模組快取尚未建立）。
 const cold=run([3,3,3,3,3]);
-if(LAYERS.has('A')){const rows=[1,2,3,4,5].map(v=>run(Array(5).fill(v)));layers.A=analyse(rows,{name:'A 同分極端'});samples.A=rows;}
-if(LAYERS.has('B')){const rows=[];for(const b of BANDS){const pool=ALL.filter(s=>b.test(fiveAverage(s))),chosen=new Set();
+if(LAYERS.has('A')){curLayer='A';const rows=[1,2,3,4,5].map(v=>run(Array(5).fill(v)));layers.A=analyse(rows,{name:'A 同分極端'});samples.A=rows;}
+if(LAYERS.has('B')){curLayer='B';const rows=[];for(const b of BANDS){const pool=ALL.filter(s=>b.test(fiveAverage(s))),chosen=new Set();
  const spread=pool.filter(s=>Math.max(...s)-Math.min(...s)>=3);for(let i=0;i<2&&spread.length;i++)chosen.add(key(pick(spread)));
  let guard=0;while(chosen.size<Math.min(8,pool.length)&&guard++<500)chosen.add(key(pick(pool)));for(const k of [...chosen].sort())rows.push(run([...k].map(Number)));}
  layers.B=analyse(rows,{name:'B 平均星等分層'});samples.B=rows;}
-if(LAYERS.has('C')){const rows=ALL.map(s=>run(s));layers.C=analyse(rows,{name:'C 全 3125 組合（實際生成）'});
+if(LAYERS.has('C')){curLayer='C';const rows=ALL.map(s=>run(s));layers.C=analyse(rows,{name:'C 全 3125 組合（實際生成）'});
  layers.C.byBand=BANDS.map(b=>{const rs=rows.filter(r=>b.test(fiveAverage([...r.scores].map(Number))));return {band:b.id,count:rs.length,unavailable:rs.filter(r=>!r.comment).length,fallback:rs.filter(r=>r.mode==='legacy-fallback').length,star:analyse(rs,{name:b.id}).starConsistency.rate};});}
-if(LAYERS.has('D')){const rows=[];const scorePool=samples.B?samples.B.map(r=>[...r.scores].map(Number)):ALL;
+if(LAYERS.has('D')){curLayer='D';const rows=[];const scorePool=samples.B?samples.B.map(r=>[...r.scores].map(Number)):ALL;
  for(let i=0;i<60;i++){const k=Math.floor(rand()*4),picked=new Set();while(picked.size<k)picked.add(pick(OBS_FLAT).t);const note=[...picked].join('；');rows.push({...run(pick(scorePool),note),cats:[...picked].map(t=>OBS_FLAT.find(o=>o.t===t).cat)});}
  layers.D=analyse(rows,{name:'D 觀察組合'});
  layers.D.byCategory=Object.keys(OBS).map(cat=>{const rs=rows.filter(r=>r.cats.includes(cat));return {cat,count:rs.length,fallback:rs.filter(r=>r.mode==='legacy-fallback').length,unavailable:rs.filter(r=>!r.comment).length,missingCoverage:rs.filter(r=>r.comment&&r.missing).length,medianMs:ms(quant(rs.map(r=>r.ms),.5))};});
@@ -153,9 +156,9 @@ if(LAYERS.has('E')){
  const weights=[[1,4],[2,10],[3,26],[4,38],[5,22]],wsum=100,draw=()=>{let x=rand()*wsum;for(const [v,w] of weights){if((x-=w)<0)return v;}return 5;};
  const mixed=Array.from({length:46},()=>Array.from({length:5},draw));
  const prior=[...(samples.A||[]),...(samples.B||[]),...(samples.D||[])].map(r=>r.comment).filter(Boolean);
- layers.E1=classRun('E1 同分整班（46 人全 33333）',Array.from({length:46},()=>[3,3,3,3,3]));
- layers.E2=classRun('E2 混合班（46 人，分布 1:4／2:10／3:26／4:38／5:22）',mixed);
- layers.E3=classRun(`E3 有歷史評語的混合班（歷史 ${prior.length} 則）`,mixed,prior);}
+curLayer='E1';layers.E1=classRun('E1 同分整班（46 人全 33333）',Array.from({length:46},()=>[3,3,3,3,3]));
+curLayer='E2';layers.E2=classRun('E2 混合班（46 人，分布 1:4／2:10／3:26／4:38／5:22）',mixed);
+curLayer='E3';layers.E3=classRun(`E3 有歷史評語的混合班（歷史 ${prior.length} 則）`,mixed,prior);}
 
 // ---------- 輸出 ----------
 let sha='unknown';try{sha=execSync('git rev-parse --short HEAD',{cwd:root}).toString().trim();}catch{}
@@ -166,6 +169,7 @@ mkdirSync(OUT,{recursive:true});
 writeFileSync(join(OUT,LABEL+'.json'),JSON.stringify(report,null,1)+'\n');
 
 const L=Object.values(layers),row=(cells)=>'| '+cells.join(' | ')+' |';
+if(DUMP)writeFileSync(resolve(DUMP),dump.map(x=>JSON.stringify(x)).join('\n')+'\n');
 const md=[`# NLG 評測報告：${LABEL}`,'',
  `> 產生：\`node scripts/nlg-eval.mjs --label ${LABEL} --seed ${SEED}\`。commit ${sha}；app ${VERSION}；portrait ${PORTRAIT_VERSION}；舊引擎 ${NLG_VERSION}；Node ${process.version}；內容雜湊 \`${report.meta.contentHash}\`（同種子重跑應相同，耗時除外）。`,
  '> 只用合成資料（編號、合成分數、自造觀察句）。自動指標只抓結構性差距，**不能當語感驗收**；門檻依 NLG3-PLAN〈2.5〉等基準出來再訂。','',
