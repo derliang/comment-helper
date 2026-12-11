@@ -29,7 +29,7 @@
 | 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②施工完成、PR 待審（分支 `claude/engine-perf-ac-f40275`，評語逐字不變，報告 `docs/nlg-baseline/after-step2.*`；瀏覽器實測 444444＋常遲到 約 2.1 s，未達 ≤1.5 s，調度員 12-11 裁示照現況收下）；③④待放行；②b 選擇迴圈剪枝（`deepGenerate` 計分上界剪枝，目標瀏覽器 ≤1.5 s）排在③④之後，做不做由使用者決定 | 每步一個 PR，併入後才做下一步 |
 | 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已併入 main（PR #96）；設計稿 12-11 定案（`mockups/ux-batch1.html`）；已實作，分支 `claude/ux-batch1-a45f2b` 待調度員審核併入 | — |
 | 包四 備份安全網 | IO-BACKUP 第一批 §3.1～3.3 | `app.mjs`、`advanced.mjs`、`index.html`、`style.css`、設計文件 | 已派（待命） | 包三併入 main 後開工（同檔） |
-| 包五 資料版本化與交接最小化 | #84 schemaVersion／穩定向度代號、#83 交接最小資料 | `five-rating.mjs`、`handoff.mjs`、`advanced.mjs`、`roundtrip.mjs`、`app.mjs` | 階段 A 設計稿完成（`docs/design/SCHEMA-HANDOFF-PLAN.md`，分支 `claude/schema-handoff-83-84-1ef5b3`），待使用者裁示 Q1～Q4 | 裁示後，且包一、三、四併入 main 才做階段 B |
+| 包五 資料版本化與交接最小化 | #84 schemaVersion／穩定向度代號、#83 交接最小資料 | `five-rating.mjs`、`handoff.mjs`、`advanced.mjs`、`roundtrip.mjs`、`app.mjs` | 階段 A 設計稿完成（`docs/design/SCHEMA-HANDOFF-PLAN.md`，分支 `claude/schema-handoff-83-84-1ef5b3`）；Q1～Q4 使用者 2026-12-12 已裁示並寫入設計稿第 3 節，PR #97。階段 B 未開始 | 包一步驟 2、包四併入 main 後，由調度員放行階段 B |
 
 未派、等使用者：T1、T2、T3、R2 驗收；批 2 個性開頭句（等詞清單）；批 4 P3 語意庫（等去識別化語料與 `評語對照.xlsx`）；人評盲測時間；UX 第 2、3 批；IO 的 G9、G11。
 
