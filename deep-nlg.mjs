@@ -831,7 +831,13 @@ function jointDevelopmentCoverage(goals,comment){
 }
 // Work counters (cheap, deterministic) so tests can pin the cost of candidate search without depending on wall-clock speed.
 export const nlgStats={records:0,statics:0};
-function termPool(p,profile){
+// Summed lengths of reused surface/warning arrays (strings or {text}).
+const sumCache=new WeakMap(),sumLen=a=>{let v=sumCache.get(a);if(v===undefined){v=0;for(const x of a)v+=lenOf(typeof x==='string'?x:x.text);sumCache.set(a,v);}return v;};
+const lenCache=new Map(),lenOf=x=>{let v=lenCache.get(x);if(v===undefined){v=length(x);if(lenCache.size>=20000)lenCache.clear();lenCache.set(x,v);}return v;};
+// topOnly (PERF-PLAN A): keep only the best evidence tier seen so far. Exact: the result equals the first tier group of the
+// full pool, including duplicate suppression (texts from dropped or lower tiers stay in `seen`, matching out.has() order).
+function termPool(p,profile,topOnly=false){
+ let best=null;const seen=new Set();
  const out=new Map(),leads=termLeads(profile),first=(p.observed.length?p.observed:p.strengths).slice(0,12),second=p.strengths.slice(0,20);
  const groups=p.goals.map(g=>[g]);
  for(let i=0;i<Math.min(p.goals.length,6);i++)for(let j=i+1;j<Math.min(p.goals.length,6);j++){
@@ -875,6 +881,12 @@ function termPool(p,profile){
  const record=(head,gg,surfaces,lead,tail,sep,bridge=false,warnings=[],contrast='',variant=false,goalJoiner='，並',syntax='',joint=null)=>{
   nlgStats.records++;
   if(!headOk(head))return;
+  // Reject on length arithmetically before concatenating (most candidates fail 42–50; PERF-PLAN A). Same result as length(text).
+  const L=lenOf,goalN=joint?L(joint.direction):sumLen(surfaces)+L(goalJoiner)*(surfaces.length-1);
+  const warnN=joint?L(joint.warning):warnings.length?sumLen(warnings)+warnings.length-1:0;
+  const expN=L(lead)+goalN+(tail?1+L(tail):0)+1,headN=head.n!==undefined&&head.nFor===head.text?head.n:(head.nFor=head.text,head.n=L(head.text));
+  const preN=syntax==='轉折收束'?headN+3+warnN+expN:syntax==='提醒另句'||syntax==='承接雙段'?headN+2+warnN+expN:syntax==='讓步轉折'?headN+4+warnN+expN:headN+L(sep)+(warnN?L(contrast)+warnN+1:0)+expN;
+  if(preN<42||preN>50)return;
   const goal=joint?joint.direction:surfaces.join(goalJoiner),warning=joint?joint.warning:warnings.map(w=>w.text).join('，'),expectation=lead+goal+(tail?'，'+tail:'')+'。';
   // Keep exact evidence phrases; only rearrange grammatical, compatible slots.
   let text=head.text+sep+(warning?contrast+warning+'，':'')+expectation;
@@ -882,12 +894,18 @@ function termPool(p,profile){
   if(syntax==='提醒另句')text=head.text+'；'+warning+'。'+expectation;
   if(syntax==='承接雙段')text=head.text+'。'+warning+'；'+expectation;
   if(syntax==='讓步轉折')text='雖'+head.text+'，惟'+warning+'；'+expectation;
-  const n=length(text);
+  const n=preN; // equals length(text) by construction (verified on 540 plans while developing)
   if(n<42||n>50)return; // cheapest reject first (about three quarters of all candidates)
   // Punctuality must name the actual habit, not disappear into generic time management.
   if(gg.some((g,i)=>{const domain=g.id==='punctual'?/守時/:g.id==='focus'?/學習專注/:null;return domain&&!domain.test((warnings.find(w=>w.id===g.id)?.text||'')+surfaces[i]);}))return;
   if(syntax&&(!warning||head.ss.some(e=>e.source==='中性')))return;
   if(p.focus==='延續優勢'&&tail&&/持續|繼續|延續/.test(goal)&&/持續|繼續|延續/.test(tail)&&/發揮|展現/.test(goal)&&/發揮|展現/.test(tail))return;
+  if(topOnly){
+   if(out.has(text)||seen.has(text))return;
+   const t=termTier({ss:head.ss,gg,surfaces,bridge,warnings},p),cmp=best?termTierOrder(best,t):1;
+   if(cmp<0){seen.add(text);return;}
+   if(cmp>0){for(const k of out.keys())seen.add(k);out.clear();best=t;}
+  }
   if(n<42||n>50||out.has(text)||eventWording.test(text)||harshWording.test(text)||/能[^，；。]{0,18}更能/.test(text)||repeatedStockEnding(text)||validate(text,[]).length)return;
   out.set(text,{text,ss:head.ss,gg,surfaces,form:warnings.length?'明確提醒與發展':bridge?'優勢延伸篇章':sep==='。'?'雙句學期期許':'分號學期期許',n,headText:head.text,headLen:length(head.text),tail,fused:!!head.fused,integratedPraise:!!head.integratedPraise,bridge,warnings,variant,joint,syntax:syntax||(warnings.length?(termConditionPattern.test(lead)?'提醒後條件':'提醒後期許'):(sep==='。'?'並列雙句':'分號連貫'))});
  };
@@ -907,7 +925,20 @@ function termPool(p,profile){
   }
   if(lead==='若能'&&tail)for(const l of termConditionalLeads)record(head,gg,surfaces,l,tail,sep,bridge,warnings,'',true);
  };
+ // topOnly: an upper bound of termTier() for every candidate a (head, goal group) pair can produce. Each component is an
+ // over-estimate (all surfaces the group can realize, every warning slot filled), so a pair whose bound ranks below the best
+ // tier found so far cannot contribute to the top tier and is skipped.
+ const tracked=[...p.observed,...p.goals.filter(x=>x.source==='觀察')];
+ const groupReach=new Map();
+ const reachOf=gg=>{let r=groupReach.get(gg);if(r)return r;const pool=new Set();
+  for(const g of gg){for(const v of g.variants||[])pool.add(v);for(const v of g.warningDirections||[])pool.add(v);for(const b of bridgesFor(g))for(const v of b.variants)pool.add(v);}
+  for(const j of jointDevelopmentFor(gg))pool.add(j.direction);
+  r=tracked.map(e=>e.kind==='goal'&&[...(e.variants||[]),...bridgesFor(e).flatMap(b=>b.variants)].some(v=>pool.has(v)));groupReach.set(gg,r);return r;};
+ const boundFor=(head,gg)=>{const reach=reachOf(gg),selected=[...head.ss,...gg];let goalCoverage=0,coverage=0,priority=0;
+  tracked.forEach((e,i)=>{if(reach[i]||selected.some(x=>x.kind===e.kind&&x.id===e.id&&x.phrase===e.phrase)){coverage++;if(e.kind==='goal')goalCoverage++;priority+=Math.max(0,evidenceWeight(e));}});
+  return {warningCoverage:gg.length,goalCoverage,coverage,priority};};
  for(const head of heads)for(const gg of groups){
+  if(topOnly&&best&&termTierOrder(best,boundFor(head,gg))<0)continue;
   if(head.multiOnly&&gg.length<2)continue;
   // One shared concern, one coherent developmental direction, two evidence links.
   for(const joint of jointDevelopmentFor(gg))for(const lead of jointLeads)for(const sep of ['；','。']){
@@ -948,16 +979,17 @@ function termPool(p,profile){
  return [...out.values()];
 }
 const termCache=new Map();
-function termCandidates(p,profile){
+function termCandidates(p,profile,full=false){
  const small={focus:p.focus,low:p.low,blockedGradeDimensions:p.blockedGradeDimensions||[],strengths:p.strengths.map(slot),observed:p.observed.map(slot),goals:p.goals.map(e=>({...slot(e),label:e.label,variants:e.variants,warningVariants:e.warningVariants,warningDirections:e.warningDirections,tone:e.tone})),observedGoals:p.observedGoals.map(slot)};
  const key=JSON.stringify([small,termLeads(profile)]);
- if(termCache.has(key)){const a=termCache.get(key);termCache.delete(key);termCache.set(key,a);return a.groups;}
+ if(termCache.has(key)){const a=termCache.get(key);if(!a.partial||!full){termCache.delete(key);termCache.set(key,a);return a;}}
  // Tiers (evidence coverage) are cheap; the expensive static scoring is deferred until a tier is actually consulted.
- const pool=termPool(small,profile),entries=pool.map(c=>({c,small,tier:termTier(c,small),st:null}));
+ // Build only the top tier first; the full pool is built only when history rejects every top-tier candidate.
+ const pool=termPool(small,profile,!full),entries=pool.map(c=>({c,small,tier:termTier(c,small),st:null}));
  entries.sort((x,y)=>termTierOrder(x.tier,y.tier));
  const groups=[];for(const e of entries){const g=groups.at(-1);if(g&&termTierOrder(g[0].tier,e.tier)===0)g.push(e);else groups.push([e]);}
- const a={groups,length:pool.length};
- if(a.length<=48000&&key.length<=16000){termCache.set(key,a);let total=[...termCache.values()].reduce((n,v)=>n+v.length,0);while(termCache.size>8||total>55000){const k=termCache.keys().next().value;total-=termCache.get(k).length;termCache.delete(k);}}return groups;
+ const a={groups,length:pool.length,partial:!full&&pool.length>0};
+ if(a.length<=48000&&key.length<=16000){termCache.set(key,a);let total=[...termCache.values()].reduce((n,v)=>n+v.length,0);while(termCache.size>8||total>55000){const k=termCache.keys().next().value;total-=termCache.get(k).length;termCache.delete(k);}}return a;
 }
 // History-only semantic fingerprints. Neither history nor fingerprint tags
 // add any student evidence. Distinct paraphrases of the same topic count once.
@@ -1082,9 +1114,15 @@ function termTier(c,p){
  return {warningCoverage:c.warnings?.length||0,goalCoverage:covered.filter(e=>e.kind==='goal').length,coverage:covered.length,priority:covered.reduce((n,e)=>n+evidenceWeight(e),0)};
 }
 const termTierOrder=(a,b)=>b.warningCoverage-a.warningCoverage||b.goalCoverage-a.goalCoverage||b.coverage-a.coverage||b.priority-a.priority;
+const termDupWords=['生活','穩定','成熟','責任','表現','習慣','自我要求','更加','持續','團體','待人','逐步','相處','人際','互動','能維持','人我','整潔','規範','言行','守時','承擔','主動','學習'];
+// Non-overlapping occurrences, identical to text.split(w).length-1.
+const occurrences=(text,w)=>{let n=0,i=text.indexOf(w);while(i>=0){n++;i=text.indexOf(w,i+w.length);}return n;};
+// Pure functions of their arguments; memoized because termStatic scores tens of thousands of candidates sharing parts (PERF-PLAN A).
+const memo=(fn,max=5000)=>{const m=new Map();return (k,...a)=>{let v=m.get(k);if(v===undefined){v=fn(...a);if(m.size>=max)m.clear();m.set(k,v);}return v;};};
+const wordingMemo=memo(semesterWordingQuality),praiseMemo=memo(semesterPraiseQuality);
 function termStatic(c,p,tier){
  nlgStats.statics++;
- const parts=splitText(c.text),shape=(c.text.match(/[，；。！？]/g)||[]).join(''),dup=['生活','穩定','成熟','責任','表現','習慣','自我要求','更加','持續','團體','待人','逐步','相處','人際','互動','能維持','人我','整潔','規範','言行','守時','承擔','主動','學習'].reduce((n,w)=>n+Math.max(0,c.text.split(w).length-2),0);
+ const parts=splitText(c.text),shape=(c.text.match(/[，；。！？]/g)||[]).join(''),dup=termDupWords.reduce((n,w)=>n+Math.max(0,occurrences(c.text,w)-1),0);
  const grade=c.ss.filter(e=>e.source==='等第').reduce((n,e)=>n+e.grade-2,0),balance=c.ss.every(x=>x.source==='中性')?0:-Math.abs(c.headLen-22)*.3,mismatch=p.focus==='延續優勢'&&c.ss.some(e=>c.gg.some(g=>g.dim===e.dim))?1:0;
  let coherence=0;
  if(c.ss.some(e=>e.source==='觀察'))for(const b of c.ss.filter(e=>e.source==='等第')){
@@ -1102,8 +1140,8 @@ function termStatic(c,p,tier){
  const natural=c.surfaces.reduce((n,v,i)=>n+((naturalGoals.get(c.gg[i].label)||[]).includes(v)||c.gg[i].source==='等第'&&naturalGrade[c.gg[i].dim]?.includes(v)?2.6:0),0);
  const overlap=c.ss.filter(e=>e.source==='等第'&&[0,5].includes(e.dim)&&c.gg.some(g=>g.source==='等第'&&[0,5].includes(g.dim)&&p.focus!=='延續優勢')).length*2;
  const repeatedTail=c.tail?['時間安排','持續','發揮','團體','用心','守時','整潔','相處','責任'].reduce((n,w)=>n+(c.tail.includes(w)&&c.surfaces.some(v=>v.includes(w))?2:0),0):0;
- const relation=discourseRelation(c,p.focus),crossClause=consequenceOverlap(c.surfaces,c.tail),composition=semesterBalance(c,p),structure=semesterStructure(c.text),wording=semesterWordingQuality(c.headText,c.joint?[c.joint.warning]:c.gg.map(g=>c.warnings?.find(w=>w.id===g.id)?.text||''),c.joint?[c.joint.direction]:c.surfaces,c.tail);
- const praiseQuality=semesterPraiseQuality(c.headText);
+ const relation=discourseRelation(c,p.focus),crossClause=consequenceOverlap(c.surfaces,c.tail),composition=semesterBalance(c,p),structure=semesterStructure(c.text),wordingArgs=[c.headText,c.joint?[c.joint.warning]:c.gg.map(g=>c.warnings?.find(w=>w.id===g.id)?.text||''),c.joint?[c.joint.direction]:c.surfaces,c.tail],wording=wordingMemo(JSON.stringify(wordingArgs),...wordingArgs);
+ const praiseQuality=praiseMemo(c.headText,c.headText);
  const toneFit=(c.warnings||[]).reduce((n,w)=>{const g=c.gg.find(g=>g.id===w.id);return n+(g?.tone===warningToneOf(w.text)?3.2:0);},0);
  const portraitBonus=(c.fused?2.2:0)+natural+(c.bridge?8:0)+(relation==='延續所長'?2.5:0)+toneFit;
  const semantic=semesterSemanticSignature(c.text),styleFeatures=semesterStyleFeatures(c.text,structure,semantic);
@@ -1155,7 +1193,9 @@ export function deepGenerate(scores,note='',history=[],profile={}){
  const div=semesterHistoryDiversity(history),hf=history.map(similarityFeatures),localStyle=semesterStyleModel(profile);
  // Rank tier by tier (highest evidence coverage first); a lower tier is only scored when every candidate above it is rejected.
  let selection={best:null,adaptation:{applied:false,reason:'無合規候選'}};
- for(const group of termCandidates(p,profile)){
+ let pool=termCandidates(p,profile);
+ for(let i=0;i<pool.groups.length||pool.partial&&(pool=termCandidates(p,profile,true),i<pool.groups.length);i++){
+  const group=pool.groups[i];
   const ranked=group.map(e=>{const c=e.st??=termStatic(e.c,e.small,e.tier);return {c,score:termScore(c,profile,div,localStyle)};}).sort((a,b)=>b.score-a.score);
   selection=selectSemesterCandidate(ranked,hf,localStyle);if(selection.best)break;
  }

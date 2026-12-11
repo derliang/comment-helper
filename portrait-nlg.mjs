@@ -1,6 +1,6 @@
 // Experimental NLG 3.0: plan the educational message before realizing it.
 // The existing semester parser remains authoritative for observation evidence.
-import {dims,complete,length,validate,similarity,styleFit,gradeGuidance} from './engine.mjs';
+import {dims,complete,length,validate,similarity,styleFit,gradeGuidance,historyFeatures,historyRisk} from './engine.mjs';
 import {asFiveSlots} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate} from './deep-nlg.mjs';
 export const PORTRAIT_VERSION='3.1.0';
@@ -119,11 +119,12 @@ function realize(m){
  return uniq(result);
 }
 // Independently audit realized evidence; a grammatical candidate is not automatically evidence-complete.
-export function auditPortrait(scores,note,comment,message,history=[],profile={},base=null){
+export function auditPortrait(scores,note,comment,message,history=[],profile={},base=null,opts={}){
  scores=asFiveSlots(scores);
  base=base||semesterPlan(scores,note,profile);
  const coverage=semesterCoverage(note,scores,comment,profile.semanticRules||[],base);
- const issues=validate(comment,history), evidenceIssues=[];
+ // opts.validated: the caller already ran the equivalent of validate(comment,history) and it passed.
+ const issues=opts.validated?[]:validate(comment,history), evidenceIssues=[];
  const positives=message?.headEvidences||(message?.headEvidence?[message.headEvidence]:[]);
  for(const e of positives){
   if(e.source==='等第'&&(e.dim<1||scores[e.dim]<3||base.blockedGradeDimensions.includes(e.dim)))evidenceIssues.push('肯定與等第或觀察不符');
@@ -141,14 +142,15 @@ export function auditPortrait(scores,note,comment,message,history=[],profile={},
  return {passed:!issues.length&&!evidenceIssues.length,semanticPassed:!evidenceIssues.length&&!reviewRequired,reviewRequired,issues:[...new Set([...issues,...evidenceIssues])],coverage};
 }
 // Penalize reused discourse patterns independently of lexical similarity.
-export function portraitDiversity(comment,history=[]){
- const signature=text=>{
-  const clauses=String(text).split(/[，；。！？]/).filter(Boolean);
-  const opening=clauses[0]||'';
-  const connective=String(text).match(/期許日後|期許未來|期許能|期許將|若能|盼能|期許從/)?.[0]||'其他';
-  return {opening,connective,ending:clauses.at(-1)||'',structure:clauses.length};
- };
- const current=signature(comment),previous=history.map(signature);
+const signature=text=>{
+ const clauses=String(text).split(/[，；。！？]/).filter(Boolean);
+ const opening=clauses[0]||'';
+ const connective=String(text).match(/期許日後|期許未來|期許能|期許將|若能|盼能|期許從/)?.[0]||'其他';
+ return {opening,connective,ending:clauses.at(-1)||'',structure:clauses.length};
+};
+const signatureCache=new Map(),cachedSignature=t=>{let v=signatureCache.get(t);if(v===undefined){v=signature(t);if(signatureCache.size>=20000)signatureCache.clear();signatureCache.set(t,v);}return v;};
+export function portraitDiversity(comment,history=[],previousSignatures=null){
+ const current=signature(comment),previous=previousSignatures||history.map(signature);
  const openings=previous.filter(x=>x.opening===current.opening).length;
  const endings=previous.filter(x=>x.ending===current.ending).length;
  const forms=previous.filter(x=>x.connective===current.connective&&x.structure===current.structure).length;
@@ -157,19 +159,37 @@ export function portraitDiversity(comment,history=[]){
 export function portraitGenerate(scores,note='',history=[],profile={}){
  scores=asFiveSlots(scores);
  const plan=portraitPlan(scores,note,profile);
- const candidates=[];
- for(const m of plan.messages)for(const comment of realize(m)){
-  if(validate(comment,history).length)continue;
-  const audit=auditPortrait(scores,note,comment,m,history,profile,plan.base);
-  if(!audit.passed)continue;
-  const preferred=styleFit(comment,profile);
+ // History-derived features are computed once per call, not once per candidate (PERF-PLAN C). Same decisions and scores:
+ // validate(comment,history) fails exactly when validate(comment,[]) fails or historyRisk reports a duplicate or max>.78.
+ const hf=historyFeatures(history),hsig=history.map(cachedSignature);
+ // Branch and bound: history risk and diversity only subtract from the score, so `ub` (score without them) is an upper bound.
+ // Candidates are evaluated from the highest bound down and the scan stops once no remaining bound can reach the best score.
+ // The winner equals the former full sort (score desc, then zh-Hant order, then generation order).
+ const pool=[];let idx=0;
+ for(const m of plan.messages){
   const themeReuse=history.filter(h=>h.includes(goalText(m))).length;
-  const diversity=portraitDiversity(comment,history);
-  const risk=history.reduce((n,h)=>Math.max(n,similarity(comment,h)),0);
-  candidates.push({comment,m,audit,score:m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-diversity.penalty-Math.abs(length(comment)-48)*.3});
+  for(const comment of realize(m)){const preferred=styleFit(comment,profile);
+   pool.push({m,comment,idx:idx++,themeReuse,preferred,ub:m.priority+Math.min(3,preferred*2)-Math.min(5,themeReuse)*1.2-Math.abs(length(comment)-48)*.3});}
  }
- candidates.sort((a,b)=>b.score-a.score||a.comment.localeCompare(b.comment,'zh-Hant'));
- const best=candidates[0];
+ pool.sort((a,b)=>b.ub-a.ub||a.idx-b.idx);
+ let best=null;
+ for(const c of pool){
+  if(best&&c.ub<best.score-1e-9)break;
+  const {m,comment,themeReuse,preferred}=c;
+  if(validate(comment,[]).length)continue;
+  const diversity=portraitDiversity(comment,history,hsig);
+  // Highest risk at which this candidate could still tie the best; above it (or above .78) the candidate is discarded.
+  const reach=best?(c.ub-diversity.penalty-best.score+1e-9)/8:Infinity;
+  if(reach<0)continue;
+  const hr=historyRisk(comment,hf,Math.min(.78,reach));
+  if(hr.duplicate||hr.max>.78||hr.stopped)continue;
+  const audit=auditPortrait(scores,note,comment,m,history,profile,plan.base,{validated:true});
+  if(!audit.passed)continue;
+  const risk=hr.max;
+  const score=m.priority+Math.min(3,preferred*2)-risk*8-Math.min(5,themeReuse)*1.2-diversity.penalty-Math.abs(length(comment)-48)*.3;
+  const order=best?(score-best.score||best.comment.localeCompare(comment,'zh-Hant')||best.idx-c.idx):1;
+  if(order>0)best={comment,m,audit,score,idx:c.idx};
+ }
  if(!best){
   const legacy=deepGenerate(scores,note,history,profile);
   const coverage=legacy.coverage,issues=[...legacy.issues];
