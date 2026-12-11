@@ -4,6 +4,8 @@ from playwright.sync_api import sync_playwright, expect
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from openpyxl import Workbook, load_workbook
 import threading, tempfile, zipfile, json, xml.etree.ElementTree as ET
+def dl_anyway(pg):
+    if pg.locator('#confirmDialog[open]').count():pg.locator('#confirmAlt').click()
 def OBS(pg):
     pg.evaluate("(()=>{if(!document.querySelector('.comment-pane')){const b=document.querySelector('[data-obs-toggle]');if(b)b.click();}})()");return pg.locator('[data-note]')
 def MORE(pg,sel):
@@ -23,10 +25,10 @@ try:
         page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(fixture);page.locator('#previewImport').click();expect(page.locator('#importPreview')).to_contain_text('辨識 2 人');page.locator('#applyImport').click();expect(page.locator('.row')).to_have_count(2)
         page.set_viewport_size({'width':1440,'height':900});page.locator('.row').nth(0).click();assert page.locator('.score-pane').bounding_box()['x'] < page.locator('.preview').bounding_box()['x'] and page.locator('.score-pane').bounding_box()['y'] < page.locator('.abar').bounding_box()['y'];expect(page.locator('#progressText')).to_contain_text('0 / 2');expect(page.locator('[data-score="1:4"]')).to_have_attribute('aria-pressed','true');expect(page.locator('[data-score="1:4"]')).to_have_attribute('title','始終維持個人座位整潔，能按時且確實完成打掃工作。');page.locator('[data-score="1:3"]').click();page.locator('[data-undo]').click();expect(page.locator('[data-score="1:4"]')).to_have_attribute('aria-pressed','true');expect(OBS(page)).to_have_value('補充觀察：服務熱心');page.locator('[data-all="5"]').click();page.locator('[data-score="5:3"]').click();OBS(page).fill('經常遲到');page.wait_for_function("document.querySelector('[data-comment]').value.includes('守時')");original=page.locator('[data-comment]').input_value();assert 42<=len(original)<=50;page.locator('[data-alternatives]').click();expect(page.locator('.choice-panel')).to_contain_text('其他寫法');page.locator('[data-dismiss-choice]').click();MORE(page,'[data-matches]').click();expect(page.locator('.choice-panel')).to_contain_text('歷史比對明細');page.locator('[data-dismiss-choice]').click();page.locator('#menuTools summary').click();page.locator('#auditBtn').click();expect(page.locator('#auditSummary')).to_contain_text('1 / 2');page.locator('#closeAudit').click()
         expect(page.locator('[data-comment]')).to_have_js_property('readOnly',False);expect(page.locator('[data-score="5:3"]')).to_be_enabled();expect(page.locator('#commentProgressText')).to_contain_text('1 / 2')
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#word').click()
+        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#word').click();dl_anyway(page)
         word=tmp/'formal.docx';d.value.save_as(word)
         with zipfile.ZipFile(word) as z:xml=ET.fromstring(z.read('word/document.xml'));assert '測試甲' in ''.join(xml.itertext());assert original in ''.join(xml.itertext())
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#excel').click()
+        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#excel').click();dl_anyway(page)
         xlsx=tmp/'formal.xlsx';d.value.save_as(xlsx);rows=list(load_workbook(xlsx).active.values);assert '匯出時間' in rows[1][0] and '全班 2 位' in rows[1][0];rows=rows[3:];assert rows[0][-3:]==('評語','字數','狀態');ci=rows[0].index('評語');assert rows[1][1]=='測試甲' and rows[1][ci]==original and rows[1][-1]=='已評';assert rows[2][-1]=='尚未評' and not rows[2][ci];assert len(rows)==3
         with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#fullExcel').click()
         full=tmp/'full.xlsx';d.value.save_as(full);wbf=load_workbook(full);assert wbf.sheetnames==['評分總表','向度準則'];rows=list(wbf.active.values)[3:];assert len(rows)==3 and '平均' in rows[0] and '學號' in rows[0]

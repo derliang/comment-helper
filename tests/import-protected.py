@@ -24,7 +24,9 @@ try:
         assert page.evaluate(STORED+'.confirmed') is False
         edited=COMMENT.replace('主動','熱心')
         page.locator('[data-comment]').fill(edited);page.locator('[data-comment]').blur()
-        page.locator('[data-score="1:2"]').click();expect(page.locator('[data-note]')).to_be_editable()
+        page.locator('[data-score="1:2"]').click()
+        if not page.locator('.comment-pane').count():page.locator('.dh .sp [data-obs-toggle]').click()
+        expect(page.locator('[data-note]')).to_be_editable()
         page.locator('[data-note]').fill('常熱心幫忙');page.wait_for_timeout(1200)
         page.reload();page.locator('.row').first.click()
         expect(page.locator('[data-comment]')).to_have_value(edited);expect(page.locator('[data-note]')).to_have_value('常熱心幫忙')
