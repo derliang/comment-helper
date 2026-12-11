@@ -61,7 +61,12 @@ export function xlsxFiles(sheets){
  sheets.forEach((s,i)=>{f[`xl/worksheets/sheet${i+1}.xml`]=sheetXml(s);});
  return f;
 }
-const heightFor=(text,chars)=>Math.max(20,Math.ceil(cjkLen(text)/chars)*19+4);
+// 列高依評語字數與欄寬計算（#73 G3）：Excel 欄寬單位約等於一個英數字寬，中文與全形字約佔 2 個單位。
+// 可用寬度扣掉儲存格內距並留一成餘裕（英文單字換行、字型差異）；寧可列高多一點，也不讓列印與轉 PDF 切掉第二行。
+export const textUnits=s=>[...String(s??'')].reduce((n,ch)=>n+(ch.codePointAt(0)>0x2e7f?2:1),0);
+export function cellLines(text,width){const t=String(text??'');if(!t)return 0;const cap=Math.max(1,Math.floor((width-1)*0.9));return t.split(/\r?\n/).reduce((n,p)=>n+Math.max(1,Math.ceil(textUnits(p)/cap)),0);}
+export const LINE_PT=16;
+export const heightFor=(text,width)=>Math.max(20,cellLines(text,width)*LINE_PT+4);
 // 期末評語：給老師一位一位貼進成績系統。評語單獨一格；沒有評語的學生也保留一列，座號才對得上。
 export function finalSheet(sum,rows){
  const withId=sum.hasId,heads=['座號','姓名',...(withId?['學號']:[]),'評語','字數','狀態'],last=heads.length-1,wc=36+0;
@@ -71,7 +76,7 @@ export function finalSheet(sum,rows){
   {ht:24,cells:[{v:`匯出時間 ${sum.stamp}　·　全班 ${sum.total} 位　·　已有評語 ${sum.ready} 位　·　尚未完成 ${sum.pending} 位`,s:STYLE.meta},...blank(last)]},
   {ht:20,cells:[{v:'評語欄一格一位，點選儲存格即可複製。',s:STYLE.note},...Array.from({length:last},()=>({v:'',s:STYLE.note}))]},
   {ht:24,cells:heads.map(h=>({v:h,s:STYLE.head}))}];
- for(const r of rows){const text=r.ok?r.comment:'';out.push({ht:heightFor(text,Math.floor(W*0.95)),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},...(withId?[{v:r.studentId||'',s:STYLE.gray}]:[]),{v:text,s:STYLE.comment},{v:r.ok?cjkLen(text):'',s:r.ok?STYLE.center:STYLE.gray},{v:statusOf(r),s:r.ok?STYLE.center:STYLE.warn}]});}
+ for(const r of rows){const text=r.ok?r.comment:'';out.push({ht:heightFor(text,W),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},...(withId?[{v:r.studentId||'',s:STYLE.gray}]:[]),{v:text,s:STYLE.comment},{v:r.ok?cjkLen(text):'',s:r.ok?STYLE.center:STYLE.gray},{v:statusOf(r),s:r.ok?STYLE.center:STYLE.warn}]});}
  return {name:'期末評語',cols:cw,rows:out,merges:['A1:'+col(last)+'1','A2:'+col(last)+'2','A3:'+col(last)+'3'],freezeRow:4,printTitleRow:4,landscape:false};
 }
 // 教師內部紀錄：含分數、觀察與評語，不給學生與家長。
@@ -82,12 +87,12 @@ export function internalSheet(sum,rows,average){
  const avgs=rows.map(r=>average(fiveScores(r.scores))).filter(v=>v!==null),classAvg=avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length*10)/10:'—';
  const fill=(t,n)=>[{v:t,s:n},...Array.from({length:last},()=>({v:'',s:n}))];
  const out=[{ht:32,cells:fill(sum.name+'　教師內部紀錄',STYLE.title)},{ht:22,cells:fill('教師內部紀錄，請勿提供學生或家長。',STYLE.bar)},{ht:24,cells:fill(`匯出時間 ${sum.stamp}　·　全班 ${sum.total} 位　·　已有評語 ${sum.ready} 位　·　班級平均 ${classAvg}`,STYLE.meta)},{ht:36,cells:heads.map(h=>({v:h,s:STYLE.head}))}];
- for(const r of rows){const avg=average(fiveScores(r.scores));out.push({ht:Math.max(heightFor(r.comment,57),heightFor(r.note,32)),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},{v:r.studentId||'',s:STYLE.gray},...fiveScores(r.scores).map(v=>({v:v??'',s:v?STYLE['s'+v]:STYLE.gray})),{v:avg===null?'':avg,s:STYLE.avg},{v:r.note||'',s:STYLE.text},{v:r.statusText||statusOf(r),s:r.ok?STYLE.center:STYLE.warn},{v:r.comment||'',s:STYLE.comment}]});}
+ for(const r of rows){const avg=average(fiveScores(r.scores));out.push({ht:Math.max(heightFor(r.comment,cw[cw.length-1]),heightFor(r.note,cw[heads.indexOf('補充觀察')])),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},{v:r.studentId||'',s:STYLE.gray},...fiveScores(r.scores).map(v=>({v:v??'',s:v?STYLE['s'+v]:STYLE.gray})),{v:avg===null?'':avg,s:STYLE.avg},{v:r.note||'',s:STYLE.text},{v:r.statusText||statusOf(r),s:r.ok?STYLE.center:STYLE.warn},{v:r.comment||'',s:STYLE.comment}]});}
  return {name:'評分總表',cols:cw,rows:out,merges:['A1:'+col(last)+'1','A2:'+col(last)+'2','A3:'+col(last)+'3'],freezeRow:4,printTitleRow:4,landscape:true};
 }
 export function rubricSheet(dims,levels,RUBRIC){
  const out=[{ht:32,cells:[{v:'向度準則',s:STYLE.title},{v:'',s:STYLE.title},{v:'',s:STYLE.title}]},{ht:24,cells:['向度','等第','說明'].map(h=>({v:h,s:STYLE.head}))}];
- dims.forEach((d,i)=>{for(const v of [5,4,3,2,1])out.push({ht:heightFor(RUBRIC[i][5-v],60),cells:[{v:d,s:STYLE.text},{v:v+' '+levels[v-1],s:STYLE['s'+v]},{v:RUBRIC[i][5-v],s:STYLE.text}]});});
+ dims.forEach((d,i)=>{for(const v of [5,4,3,2,1])out.push({ht:heightFor(RUBRIC[i][5-v],76),cells:[{v:d,s:STYLE.text},{v:v+' '+levels[v-1],s:STYLE['s'+v]},{v:RUBRIC[i][5-v],s:STYLE.text}]});});
  return {name:'向度準則',cols:[16,14,76],rows:out,merges:['A1:C1'],freezeRow:2,printTitleRow:2,landscape:false};
 }
 // ---------- Word ----------
