@@ -90,3 +90,40 @@ export function directionOverlap(a,b){
 }
 
 export function newId(){const c=globalThis.crypto;if(typeof c?.randomUUID==='function')return c.randomUUID();if(typeof c?.getRandomValues!=='function')throw Error('此瀏覽器不支援安全識別碼，請使用新版瀏覽器');const b=c.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');}
+// 還原備份前的檢查，回傳繁中原因（空字串＝可以還原），讓老師知道哪裡錯（#73 G8）。
+// 同班重複座號只在「還原」擋，不放進 validBackup：validBackup 也用在開站讀取本機資料，舊資料若已有重複座號不能因此被當成損毀。
+export function backupProblem(x){
+ const str=v=>typeof v==='string',arr=Array.isArray,seatOf=v=>identity(v).replace(/^0+(?=\d)/,'');
+ if(!x||typeof x!=='object'||arr(x))return '檔案內容不是評語小幫手的備份';
+ if(typeof x.version==='number'&&x.version>1)return '此備份來自較新的版本（格式 '+x.version+'），請更新網頁（重新整理）後再還原';
+ if(x.version!==1)return '檔案缺少備份版本資訊，不是評語小幫手的備份（名單、匯出的 Excel 或交接檔不能拿來還原）';
+ if(x.ratingSchema!==undefined&&![1,2].includes(x.ratingSchema))return '評分格式版本「'+x.ratingSchema+'」無法辨識，可能來自較新的版本';
+ if(!arr(x.projects)||!x.projects.length)return '備份裡沒有任何班級';
+ if(!arr(x.history))return '備份缺少歷史評語區（history），檔案可能不完整';
+ for(const [pi,p] of x.projects.entries()){
+  if(!p||!str(p.id)||!str(p.name)||!arr(p.students))return '第 '+(pi+1)+' 個班級的資料不完整';
+  const cls='班級「'+p.name+'」',seen=new Map();
+  for(const [ri,r] of [...p.students,...(arr(p.trash)?p.trash:[])].entries()){
+   const who=cls+(r&&str(r.seat)&&str(r.name)?'座號 '+r.seat+' '+r.name:'第 '+(ri+1)+' 位學生');
+   if(!r||!str(r.id)||!str(r.name)||!str(r.seat)||!str(r.comment)||!str(r.note))return who+' 的資料欄位不完整';
+   if(!arr(r.scores)||![5,6].includes(r.scores.length))return who+' 的評分欄數不正確';
+   const bad=r.scores.find(v=>!(v===null||(Number.isInteger(v)&&v>=1&&v<=5)));if(bad!==undefined)return who+' 的分數「'+bad+'」不在 1～5';
+  }
+  for(const r of p.students){const k=seatOf(r.seat);if(!seen.has(k))seen.set(k,[]);seen.get(k).push(r.name);}
+  const dups=[...seen].filter(([,v])=>v.length>1);
+  if(dups.length)return cls+'有重複座號：'+dups.map(([k,v])=>k+'（'+v.join('、')+'）').join('；')+'，請先修正備份檔或改用其他備份';
+ }
+ if(!validBackup(x))return '備份內部資料不一致（例如識別碼重複或格式錯誤），檔案可能被修改或不完整';
+ return '';
+}
+// 給老師看的錯誤訊息一律繁中（#73 G12）：瀏覽器丟出的英文原文（剪貼簿權限、儲存空間、網路）改成可行動的中文。
+export function friendlyError(e){
+ const msg=String(e?.message??e??''),name=String(e?.name??'');
+ if(/[\u3400-\u9fff]/.test(msg))return msg;
+ if(/clipboard|writeText|readText/i.test(msg)||(name==='NotAllowedError'&&/copy|clip/i.test(msg)))return '瀏覽器不允許存取剪貼簿，請改用匯出 Word／Excel，或手動選取後複製';
+ if(name==='NotAllowedError'||/permission|not allowed|denied/i.test(msg))return '瀏覽器拒絕了這個操作（權限不足），請檢查瀏覽器設定後再試';
+ if(name==='QuotaExceededError'||/quota/i.test(msg))return '瀏覽器儲存空間已滿，請先下載備份並清理舊資料';
+ if(/network|failed to fetch|load failed/i.test(msg))return '網路連線失敗，請確認網路後再試';
+ if(name==='AbortError'||/abort/i.test(msg))return '操作已取消';
+ return '操作失敗，請重新整理頁面後再試'+(msg?'（技術訊息已記錄在瀏覽器主控台）':'');
+}
