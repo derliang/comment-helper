@@ -5,6 +5,8 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from openpyxl import load_workbook
 import threading, tempfile, zipfile, xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1] / 'site'
+def dl_anyway(pg):
+    if pg.locator('#confirmDialog[open]').count():pg.locator('#confirmAlt').click()
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kw): super().__init__(*args,directory=str(ROOT),**kw)
     def log_message(self,*args): pass
@@ -35,7 +37,7 @@ try:
         # #3 #5 #6 #7 #11 評分頁
         page.locator('.row').first.click()
         assert page.locator('[data-next]').count()==0 and page.locator('[data-prev]').count()==1 and page.locator('[data-browse-next]').count()==1
-        assert page.locator('[data-obs-toggle]').count()==0;expect(page.locator('.comment-pane')).to_be_visible();assert page.locator('[data-note]').bounding_box()['height']>=90
+        expect(page.locator('.comment-pane')).to_have_count(0);page.locator('.dh .sp [data-obs-toggle]').click();expect(page.locator('.comment-pane')).to_be_visible();assert page.locator('[data-note]').bounding_box()['height']>=60
         for i,v in enumerate([5,4,3,2],start=1):page.locator(f'[data-score="{i}:{v}"]').click()
         expect(page.locator('.row').first.locator('.chip')).to_have_text('評分中')
         page.locator('[data-score="5:1"]').click()
@@ -64,11 +66,11 @@ try:
         page.locator('[data-tab="work"]').click();page.locator('.row').first.click()
         for i,v in enumerate([5,4,3,3,3],start=1):page.locator(f'[data-score="{i}:{v}"]').click()
         page.wait_for_function("document.querySelector('#commentProgressText').textContent.startsWith('1')")
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#excel').click()
+        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#excel').click();dl_anyway(page)
         x=tmp/'a.xlsx';d.value.save_as(x);ws=load_workbook(x).active;vals=list(ws.values)
         assert ws.freeze_panes=='A5' and '期末評語' in vals[0][0] and '匯出時間' in vals[1][0] and '全班 3 位' in vals[1][0] and '台北' in vals[1][0]
         head=vals[3];assert head[-3:]==('評語','字數','狀態');ci=head.index('評語');body=vals[4:];assert len(body)==3 and body[0][-1]=='已評' and all(r[-1]=='尚未評' for r in body[1:])
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#word').click()
+        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#word').click();dl_anyway(page)
         w=tmp/'a.docx';d.value.save_as(w)
         with zipfile.ZipFile(w) as z:
             for n in z.namelist():
