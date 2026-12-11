@@ -27,7 +27,7 @@
 | 包一 匯出匯入 | #73 收尾：Excel 列高依評語字數（G3）；匯入小項 G5～G8、G12 繁中錯誤訊息 | `export-docs.mjs`、`importers.mjs`、`advanced.mjs`（validBackup） | 步驟 1 已併入 main（PR #95）（分支 `claude/fix-export-import-73-ad2039`）：G3 列高依字數與欄寬計算（本機 Excel 轉 PDF 46 人不切字）；G5 重開對話框清檔；G6 姓名含 `?` 警告；G7 一次列出全部重複座號與列號；G8 還原說明錯在哪、擋同班重複座號、可選 `.txt`；G12 toast 英文錯誤改繁中。測試 `tests/io-gaps.test.mjs`、`tests/io-gaps.py`、`tests/export-docs.test.mjs`。未驗：Mac Excel／Numbers 列高、實機 iOS 剪貼簿 | 無 |
 | 包一 步驟 2 AI 回傳 Excel | 使用者原話（2026-12-11）：「我希望在AI交接命令指名，AI給回的結果是Excel檔案，格式比照我們匯出的完整版格式相同，要有每個學生的五向度成績跟潤飾後的評語」。調度員決定（使用者離開）：交接命令要求回傳 .xlsx，欄位同內部完整 Excel＋資料代碼欄；匯入沿用代碼／座號／字數／覆核驗證；AI 成績與本機不同標「待核對」不預勾不覆寫；保留 TSV 備援 | `handoff.mjs`、`roundtrip.mjs`、`app.mjs`（回傳審查） | 已實作、PR 待審（分支 `claude/ai-return-excel`）：交接指令 2.1.0 要求回傳 .xlsx，工作表 1「正式評語」欄序＝資料代碼＋完整 Excel（評分總表）全部欄位；匯入接受「正式評語」或任何含「資料代碼」欄的工作表（例如直接沿用「評分總表」），欄名列可在標題列下方；五向度與本機不同標「成績與本機不符，待核對」，不預勾、不覆寫。施工者決定：覆核紀錄維持獨立第二工作表「覆核紀錄」，不併入同列——`parseReturnAudit` 與其座號、字數交叉驗證可原封沿用，改動最小，且正式評語表能和完整 Excel 版面一致。測試 `tests/return-excel.test.mjs`、`tests/return-excel.py`。未驗：真實 AI（ChatGPT 等）實際產出的檔案 | 無 |
 | 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②～④待放行 | 每步一個 PR，併入後才做下一步 |
-| 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已派 | 先出設計稿經使用者確認 |
+| 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已併入 main（PR #96）；設計稿 12-11 定案（`mockups/ux-batch1.html`）；已實作，分支 `claude/ux-batch1-a45f2b` 待調度員審核併入 | — |
 | 包四 備份安全網 | IO-BACKUP 第一批 §3.1～3.3 | `app.mjs`、`advanced.mjs`、`index.html`、`style.css`、設計文件 | 已派（待命） | 包三併入 main 後開工（同檔） |
 
 未派、等使用者：T1、T2、T3、R2 驗收；批 2 個性開頭句（等詞清單）；批 4 P3 語意庫（等去識別化語料與 `評語對照.xlsx`）；人評盲測時間；UX 第 2、3 批；IO 的 G9、G11；#83、#84。
@@ -78,14 +78,14 @@
 | --- | --- | --- | --- |
 | T1 | 真實班級與多 AI 格式驗收（真實評語語感、實機 iOS 回饋） | DEVELOPMENT.md 第 19 項 | 待使用者 |
 | T2 | 完整 UI 與正式發布驗收（含 2026-11-28 新版的歷史與風格頁、設定與備份頁子頁籤、手機單列情境列與底部選單） | DEVELOPMENT.md 第 20 項 | 待使用者 |
-| T3 | UI 回饋 6 項確認（單頁免捲動與取消鎖定、移除準則說明、欄位順序、快速設定靈敏度、複製按鈕、更多工具樹狀） | docs/design/UI-ISSUES.md | 已修正，待使用者確認 |
+| T3 | UI 回饋 6 項確認（單頁免捲動與取消鎖定、移除準則說明、欄位順序、快速設定靈敏度、複製按鈕、更多工具樹狀） | docs/design/UI-ISSUES.md | 已修正，待使用者確認；2026-12-11 介面第 1 批補上 T3-1（1280×650 筆電與手機也不必捲動找評語）與 T3-5（複製鍵固定可見），驗收時一併看 |
 | L3 | 工作台主按鈕顯示「下一位姓名」 | docs/design/UI-ISSUES.md 待議項 A | 使用者決定等 T3 驗收後再議 |
 | C1 | 評語結構「肯定優點＋期待改進」與星等比重（>3 星優點多、2.75～3.25 各半、<3 星改進多、分句為單位） | docs/design/COMMENT-STRUCTURE.md | 討論中，未定案、未實作；改進計畫 P1～P4 見記錄〈10〉 |
 | B1 | 備份與還原安全性（還原前自動下載現況備份、標題列「已 N 天未備份」且可點進備份頁、衝突提示補備份位置、多分頁衝突加「重新載入」按鈕、接受即確認、匯出前列未接受名單；備份維持明文） | docs/design/BACKUP-RESTORE.md | 討論中，未定案、未實作；N 天數與提醒位置未定 |
 | I1 | 改進計畫入口索引（W1／C1／B1 三份討論記錄的結論、未決與開工前提） | docs/design/IMPROVEMENT-PLAN.md | 索引文件；全部未實作，先驗收 T3 |
 | H1 | 交接文件（本次討論總結、已定與未決、與最新 main 的衝突、建議實作順序；換帳號接手用） | docs/HANDOFF.md | 全部未實作；接手前先讀 |
 | W1 | 評分流程改版（1A 並排）已被第 2 輪取代並實作：拿掉「接受並下一位」與「完成評分」，改為六向度打完即標已評；一屏、桌機鍵 44px、觀察預設收起、取消 0.9 秒延遲 | docs/design/WORKFLOW-REDESIGN.md〈10〉 | 已實作（2026-11-28 第 2 輪），待使用者驗收 |
-| R2 | 第 2 輪 12 項改版（含學號匯入、新增班級入口、評分頁版面、批次操作、匯出檔）實機驗收 | docs/design/DESIGN.md〈10〉第 8 輪 | 已 push main，待使用者驗收 |
+| R2 | 第 2 輪 12 項改版（含學號匯入、新增班級入口、評分頁版面、批次操作、匯出檔）實機驗收 | docs/design/DESIGN.md〈10〉第 8 輪 | 已 push main，待使用者驗收；12-11 第 1 批把「個別觀察」改回預設收起（取代 11-29 固定顯示），手機一屏改為評完自動捲到評語 |
 
 ## 可考慮的後續優化（未承諾，需使用者決定）
 - 多分頁衝突（#37）目前偵測到後本視窗停止儲存，只能重新整理；可加「重新載入最新資料」按鈕。

@@ -1,7 +1,7 @@
 {
   "_doc": "瀏覽器測試（tests/*.py）的唯一分類清單，本機與 CI 共用。新增 .py 測試必須列在這裡，否則 tests/browser-suites.test.mjs 會紅燈。",
   "groups": {
-    "fast":    {"desc": "資料安全與功能契約回歸，各約數秒到一分鐘，改動 app.mjs 後建議跑", "tests": ["multi-tab", "storage-quota", "import-encoding", "import-protected", "ui-round2", "ui-round3", "accessibility", "batch-yield", "issue-72", "io-gaps"]},
+    "fast":    {"desc": "資料安全與功能契約回歸，各約數秒到一分鐘，改動 app.mjs 後建議跑", "tests": ["multi-tab", "storage-quota", "import-encoding", "import-protected", "ui-round2", "ui-round3", "accessibility", "batch-yield", "issue-72", "ux-batch1", "io-gaps"]},
     "release": {"desc": "發布前閘門（原 CI 的 Browser release gate）；mobile-webkit 需要 WebKit", "tests": ["browser-smoke", "five-rating-browser", "return-selection", "return-excel", "regenerate-variety", "class-release", "mobile-webkit"]},
     "slow":    {"desc": "整班 46 位合成學生 E2E，最耗時", "tests": ["classroom-e2e"]},
     "manual":  {"desc": "效能量測工具，不是硬閘門，只手動執行（run-browser.py manual）", "tests": ["generation-speed"]}
