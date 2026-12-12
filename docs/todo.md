@@ -23,7 +23,7 @@
 | --- | --- | --- | --- | --- |
 | 甲 | 包四 備份安全網＋G11 | `backup-net` | 已併入 main（PR #104）（分支 `claude/backup-safety-net-impl`；未升版、未部署）。測試 `tests/backup.test.mjs`、`tests/backup-safety.py`。未驗：實體手機、真實瀏覽器擋下載的行為 | 無 |
 | 乙 | 引擎步驟 4 批 3 措辭池（#71） | `engine-pools` | 已併入 main（PR #103，NLG 3.3.0）；新措辭由驗收員代為抽審（`nlg-baseline/samples-step4.md`） | 無 |
-| 丙 | 包五 階段 B（#83、#84） | `schema-handoff` | 施工中 | 甲已併入 |
+| 丙 | 包五 階段 B（#83、#84） | `schema-handoff` | 已併入 main（PR #107）；批 4 語意庫亦併入（PR #106，NLG 3.4.0） | — |
 | 丁 | 介面第 2 批 F3、F5、F7、F10 | `ux-batch2` | 待命 | 丙併入 main（同改 `app.mjs`） |
 
 使用者追加裁示（2026-12-12）：「實機驗收派出驗收員以及測試員代替我測試與驗收，個性開頭句的詞清單、語意庫的語料我無法提供，請由你派工編製」。
