@@ -541,3 +541,10 @@ dialog::backdrop{background:var(--scrim)}
   body.conflicted main:has(#work:not([hidden])){height:calc(100vh - 56px - var(--barh,0px))}
   body.conflicted .split{height:calc(100vh - 117px - var(--barh,0px))}
 }
+
+/* AI 交接揭露預覽（#83） */
+.handoff-options small{display:block;color:var(--ink2);font-size:12px}
+#handoffObsRows{max-height:280px;overflow:auto}
+#handoffObsRows .class-comment-row{padding:8px}
+#handoffObsRows .class-comment-row.hit{background:var(--warn-bg)}
+#handoffObsRows .class-comment-row .btn{margin-top:6px}
