@@ -1,0 +1,42 @@
+{
+ "version": "2026-12-12-draft",
+ "status": "草案，等使用者確認；確認前不得寫進程式",
+ "solo": "個性{詞}",
+ "personality": [
+  {"word":"活潑","source":"語料","out":"活潑","low":"ok"},
+  {"word":"文靜","source":"語料","out":"文靜","low":"ok"},
+  {"word":"隨和","source":"語料","out":"隨和","low":"ok"},
+  {"word":"內向","source":"語料","out":"沉穩內斂","low":"ok"},
+  {"word":"和善","source":"語料","out":"和善","low":"check","checkWith":["禮節"]},
+  {"word":"樂觀正向","source":"語料","out":"樂觀正向","low":"ok"},
+  {"word":"開朗","source":"新增","out":"開朗","low":"ok"},
+  {"word":"溫和","source":"新增","out":"溫和","low":"check","checkWith":["禮節"]},
+  {"word":"熱情","source":"新增","out":"熱情","low":"ok"},
+  {"word":"大方","source":"新增","out":"大方","low":"ok"},
+  {"word":"幽默","source":"新增","out":"幽默","low":"ok"},
+  {"word":"直率","source":"新增","out":"直率","low":"check","checkWith":["禮節"]},
+  {"word":"謙和","source":"新增","out":"謙和","low":"check","checkWith":["禮節"]},
+  {"word":"敦厚","source":"新增","out":"敦厚","low":"check","checkWith":["待人誠信"]},
+  {"word":"穩重","source":"新增","out":"穩重","low":"no","checkWith":["自律自重"]},
+  {"word":"認真","source":"新增","out":"認真","low":"no","checkWith":["整潔習慣","班級服務","自律自重"]}
+ ],
+ "traits": [
+  {"word":"愛交流","group":"人際","out":"愛交流","join":"direct","low":"ok"},
+  {"word":"好交友","group":"人際","out":"好交友","join":"direct","low":"ok"},
+  {"word":"親切","group":"人際","out":"親切","join":"又","low":"check","checkWith":["禮節"]},
+  {"word":"友善","group":"人際","out":"友善","join":"又","low":"check","checkWith":["禮節"]},
+  {"word":"有主見","group":"想法","out":"有主見","join":"direct","low":"ok"},
+  {"word":"有想法","group":"想法","out":"有想法","join":"direct","low":"ok"},
+  {"word":"想法獨特","group":"想法","out":"有巧思","join":"direct","low":"ok"},
+  {"word":"有潛力","group":"潛力","out":"有潛力","join":"direct","low":"ok"},
+  {"word":"表現穩定","group":"潛力","out":"表現穩定","join":"且","low":"no"},
+  {"word":"樂觀正向","group":"潛力","out":"樂觀正向","join":"又","low":"ok"},
+  {"word":"踏實","group":"第四群","out":"踏實","join":"又","low":"no","checkWith":["自律自重"]},
+  {"word":"細心","group":"第四群","out":"細心","join":"又","low":"no","checkWith":["整潔習慣"]},
+  {"word":"有責任感","group":"第四群","out":"有責任感","join":"direct","low":"no","checkWith":["班級服務","自律自重"]},
+  {"word":"熱心","group":"第四群","out":"熱心","join":"又","low":"check","checkWith":["班級服務"]},
+  {"word":"有耐心","group":"第四群","out":"有耐心","join":"direct","low":"check","checkWith":["禮節"]}
+ ],
+ "introverted": {"noTrait":"個性沉穩內斂","withStable":"內向但表現穩定"},
+ "blockedPairs": [["樂觀正向","樂觀正向"],["熱情","熱心"],["和善","友善"]]
+}
