@@ -106,20 +106,20 @@ const observations=[
 function allowedPositive(clause,re){
  const m=re?.exec(clause);if(!m)return false;
  const before=clause.slice(0,m.index),near=before.slice(-10);
- if(/(?:沒|沒有|未|不|缺乏|無法|難以|很少|不太|尚未|不具備|不擅長|無意|不願意).{0,4}$/.test(near))return false;
+ if(/(?:沒|沒有|未|不|不肯|缺乏|無法|難以|很少|不太|尚未|不具備|不擅長|無意|不願意).{0,4}$/.test(near))return false;
  if(/(?:希望|期待|期許|建議|應該|需要|若能|如果能|可再|有待).{0,8}$/.test(near))return false;
  return true;
 }
 function allowedNegative(clause,re){
  const m=re?.exec(clause);if(!m)return false;
- return !/(?:沒有|未曾|從未|不曾|不再|沒有再|很少|並未)(?:再|經常|常常|常|容易|出現|有)?$/.test(clause.slice(0,m.index));
+ return !/(?:沒有|未曾|從未|不曾|不再|沒有再|很少|並未|不會)(?:再|經常|常常|常|容易|出現|有)?(?:對[^對]{1,3})?$/.test(clause.slice(0,m.index));
 }
 // Expanded rules use local match spans rather than suppressing a whole sentence.
 // Explicit improvement is evidence of a change, not proof of perfection.
 function expandedEvidence(clause,r){
  const hits=re=>re?[...clause.matchAll(new RegExp(re.source,'g'))]:[];
  const proposed=prefix=>/(?:希望|期待|期許|建議|應該|需要|若能|如果能|有待|請).{0,8}$/.test(prefix);
- const negated=prefix=>/(?:沒有|未曾|從未|不曾|並未|並不|尚未|不|未|很少|不常|無法|不願|拒絕)(?:再|經常|常常|常|容易|出現|有|能|主動)?$/.test(prefix);
+ const negated=prefix=>/(?:沒有|未曾|從未|不曾|並未|並不|尚未|不會|不|未|很少|不常|無法|不願|不肯|拒絕)(?:再|經常|常常|常|容易|出現|有|能|主動)?(?:對[^對]{1,3})?$/.test(prefix);
  let negative=false,positive=false,progress=false,recognized=false;
  for(const m of hits(r.negative)){
   const before=clause.slice(0,m.index),after=clause.slice(m.index+m[0].length);
@@ -137,14 +137,138 @@ function expandedEvidence(clause,r){
  return {negative,positive,progress,recognized};
 }
 // Time wording (#71): a shortcoming that the teacher says is over must not be written as a current one.
-const PAST_TIME=/過去|以前|曾經|原本|一開始|上學期|上個學期|上一學期|去年|先前|從前/;
+const PAST_TIME=/過去|以前|曾經|原本|一開始|上學期|上個學期|上一學期|去年|先前|從前|起初|原先|開學時|開學初/;
 const CURRENT_TIME=/目前|現在|仍然|依然|本學期|這學期|近期|最近|近來/;
 const CHANGED='(?:情形|情況|表現|習慣|問題)?(?:已經|已)?(?:有所|明顯|大幅|逐漸)?(?:改善|改進)(?:很多|許多|不少)?';
+const FEWER='(?:次數)(?:已經|已)?(?:有所|明顯|大幅|逐漸)?減少';
 // A whole clause that only reports the improvement, e.g. 「這學期已改善」.
 const IMPROVED_CLAUSE=new RegExp('^(?:(?:這學期|本學期|現在|目前|近期|最近|近來|後來)(?:的)?)?'+CHANGED+'了?$');
 // The improvement written right after the shortcoming, e.g. 「遲到情形已改善」.
-const IMPROVED_AFTER=new RegExp('^(?:的)?'+CHANGED);
+const IMPROVED_AFTER=new RegExp('^(?:的)?(?:'+CHANGED+'|'+FEWER+')');
 const improvedPhrase=r=>r.expanded?r.progress:r.id==='punctual'?'守時情形已有改善':null;
+// 批 4 補充比對（COMMENT-STRUCTURE〈13〉路線 B：主題詞＋情境／方向詞）。只處理上面所有規則都沒辨識到的子句，
+// 因此不改變原本辨識得到的結果。寫進評語的仍是既有規則的說法，不新增事實。寧可漏判：子句裡有比對範圍外的
+// 否定、期許字樣，或是單次事件，一律不採用。格式：[規則 id, 'good'｜'goal'｜'progress', 比對式]。
+const SUPPLEMENT=[
+ // 整潔習慣
+ ['deskOrganization','good',/(?:桌面|抽屜|櫃子|座位(?:四周|周圍)?|講義).{0,8}(?:擦乾淨|擦過|乾淨|整齊|分科放好|整理(?!的))|整理.{0,6}(?:桌面|抽屜|櫃子|座位)|桌面收拾好|桌面(?:上)?(?:不曾|從未|沒有)堆放雜物/],
+ ['deskOrganization','goal',/(?:桌面|抽屜|走道|座位(?:四周|周圍|底下)?).{0,8}(?:塞滿|堆滿|堆著|堆在|堆放|凌亂|雜亂|紙團)|(?:外套|書本|課本).{0,6}堆在|抽屜從來沒有整理過|(?:座位|抽屜|桌面).{0,3}亂/],
+ ['deskOrganization','progress',/(?:桌面整潔|座位.{0,4}整理|抽屜.{0,4}整理).{0,6}(?:有所進步|已有改善|明顯改善|逐漸改善)/],
+ ['waste','good',/主動分類|撿起.{0,6}(?:紙屑|垃圾)|垃圾分類.{0,4}確實|清理.{0,8}垃圾|不把垃圾塞/],
+ ['waste','goal',/(?:忘記|忘了|沒有?|未)(?:倒垃圾|把垃圾帶走)|垃圾(?:丟|留)在|(?:早餐袋|紙團|垃圾).{0,6}(?:留在座位|亂丟)|回收物.{0,8}混在/],
+ ['mealCleanup','goal',/(?:忘記|沒有?|很少).{0,4}(?:清理餐盒|收拾餐具|收拾桌面)|沒把餐具收好|(?:午餐後|餐後).{0,6}(?:很少|不).{0,4}收拾/],
+ ['cleanTools','good',/(?:掃具|清潔用具).{0,6}(?:掛回|放回|收好|歸位)/],
+ ['cleanTools','goal',/(?:掃具|清潔用具).{0,8}(?:丟在|散落|沒有?收)/],
+ ['cleanTools','progress',/(?:掃具|清潔用具).{0,6}(?:收放|歸位).{0,6}(?:改善|進步)/],
+ ['cleanFinish','good',/(?:責任區|負責.{0,6}(?:區域|走廊|窗戶)).{0,10}(?:乾淨|透亮|看不到紙屑)|(?:窗戶|櫃子底下).{0,8}(?:擦得透亮|清出來)/],
+ ['cleanFinish','goal',/(?:責任區|洗手台).{0,10}(?:扣分|水漬|泡沫|髒)|掃地只掃|角落留著灰塵|打掃.{0,4}敷衍/],
+ ['cleanFinish','progress',/打掃.{0,4}(?:仔細|認真)(?:許多|很多|不少)/],
+ ['cleanFinish','good',/打掃(?:時間|工作).{0,10}(?:做到鐘響|按時完成|確實完成)|(?:從未|不曾)忘記.{0,4}打掃工作|打掃時間沒有缺席/],
+ ['clean','goal',/(?:沒|沒有)(?:做打掃工作|按時打掃)|打掃時間.{0,8}(?:聊天|跑去|打球)|打掃時.{0,4}(?:提早溜回|不見人影)|(?:才動手|需要.{0,6}提醒).{0,4}打掃/],
+ // 禮節
+ ['greeting','good',/(?:向|跟).{0,6}(?:問好|打招呼)|敲門.{0,4}(?:喊報告|問好)/],
+ ['greeting','goal',/(?:沒|沒有|很少)(?:向?師長|跟師長)?(?:打招呼|問好)|不打招呼|忘記向師長問好/],
+ ['courtesy','good',/(?:道謝|說請和謝謝|說謝謝|很客氣|鞠躬|扶著門)|敲門並喊報告|應對.{0,6}得體/],
+ ['courtesy','goal',/(?:很少|不|沒有?)道謝|(?:沒有?敲門|從不敲門)|翻白眼/],
+ ['speechTone','good',/(?:不曾|從未)(?:對[^對]{1,3})?口出惡言/],
+ ['speechTone','goal',/口氣.{0,4}(?:很衝|不好)|說話直接.{0,8}傷|嘲諷|容易口出惡言/],
+ ['interrupt','good',/等別人說完|(?:發言|說話)時.{0,4}(?:安靜聽完|專心聽)|從不打斷/],
+ ['interrupt','goal',/別人說話時.{0,6}不太專心聽|打斷老師/],
+ ['respectBoundary','good',/尊重.{0,4}隱私|(?:不會|從不|從未)(?:未經同意)?(?:翻動|取笑|翻看)|借用.{0,8}(?:先詢問)/],
+ ['respectBoundary','goal',/未經同意(?:拿走|翻看|翻動)|嘲笑同學/],
+ ['emotion','good',/平和地?(?:表達|說出)|(?:沒有|不曾)大聲回嘴/],
+ ['emotion','goal',/大聲指責|頂嘴|起了口角/],
+ ['apology','good',/(?:立刻|願意向同學|主動)道歉/],
+ ['apology','goal',/(?:不願|不肯).{0,6}道歉/],
+ // 班級服務
+ ['taskFollowthrough','good',/(?:收發|交辦|交代).{0,8}(?:從未出錯|沒有遺漏|確實完成|如期完成)|(?:從來沒有遺漏)|(?:如期完成交辦|按時收齊)/],
+ ['taskFollowthrough','goal',/(?:忘記|沒把?)(?:收齊|交回|回報交辦)|回條收齊|(?:交辦事項|分配到的工作|負責的工作).{0,8}(?:沒做完|未完成|多次未完成)|(?:要|需要)同學提醒才記得|反覆催促/],
+ ['taskFollowthrough','good',/值日工作.{0,8}(?:確實|認真)|(?:關好|確認)門窗/],
+ ['taskFollowthrough','goal',/值日.{0,10}(?:藉口離開|只擦一半|沒做|不主動擦)/],
+ ['service','good',/(?:股長|幹部).{0,6}(?:盡責|認真)|(?:幫老師搬|留下來布置教室|舉手幫忙|協助搬桌椅)|幫忙整理.{0,6}(?:書櫃|講台|教室)|整理講台|擔任.{0,6}股長盡責/],
+ ['service','goal',/(?:股長|幹部)(?:職務)?.{0,8}(?:鬆懈|缺席|代勞)|由副股長代勞|公共事務漠不關心|不太參與班級活動|班級活動總是在旁觀看|不願意擔任任何幹部|很少.{0,6}幫忙班上事務/],
+ ['help','good',/(?:教導|協助)同學.{0,4}(?:複習|功課)|功課跟不上會主動教導|代抄筆記/],
+ ['division','good',/(?:分組|分派).{0,10}(?:願意分擔|從不推辭)|分派任務時從不推辭/],
+ ['division','goal',/分配的部分.{0,4}由別人完成|推託.{0,6}工作|挑輕鬆的做|拒絕接其他/],
+ ['classEvents','good',/(?:協助布置|籌備班會|趕製班級布條|清點人數|借來伴奏器材|引導來賓)/],
+ ['handover','good',/(?:聯絡事項|工作進度|交接).{0,6}(?:清楚|完整)|(?:清楚回報|主動回報)/],
+ ['handover','goal',/(?:沒有?|未).{0,4}(?:確實)?交接/],
+ ['carePeers','good',/關心請假同學/],
+ // 待人誠信
+ ['borrowing','good',/(?:書|物品).{0,8}(?:期限前歸還|按時歸還|沒有逾期未還)|借用的物品沒有逾期未還|按時還清/],
+ ['borrowing','goal',/借了(?:東西|錢)?.{0,6}(?:遲遲不還|未按時歸還)|(?:借用物品|圖書).{0,8}(?:沒有歸還|拖延歸還)|借錢未按時歸還/],
+ ['promise','good',/答應.{0,8}(?:都會做到|做到)|約定的時間總是守住|記得別人拜託的小事/],
+ ['promise','goal',/(?:答應|約定|約好|承諾).{0,10}(?:沒有下文|爽約|沒有遵守|很少如期交出|又重複)|沒有遵守約定/],
+ ['reportFacts','good',/據實以告|如實回報|如實說明事情/],
+ ['reportFacts','goal',/(?:不肯|不願)據實說明|說詞常有出入|說話前後矛盾/],
+ ['accountability','good',/(?:坦白向老師說明|自行向總務處報告|誠實向老師承認|願意承擔，?不推給別人|更正自己先前說錯|主動認錯)/],
+ ['accountability','goal',/(?:責任推給|不願承認|避重就輕)/],
+ ['honesty','good',/(?:從未|不曾)(?:對[^對]{1,3})?說謊|說到的事情和實際做法一致/],
+ ['honesty','goal',/誇大事情|推說不知情|謊稱/],
+ ['assessmentIntegrity','good',/(?:考試|評量).{0,4}獨立作答|(?:從不|未曾|從未)(?:在考試中)?(?:抄襲|作弊)/],
+ ['assessmentIntegrity','goal',/偷看.{0,6}答案|模仿家長簽名|代替他人簽到|抄同學/],
+ // 自律自重
+ ['punctual','good',/從未遲到|打鐘前進教室|提早到校/],
+ ['punctual','goal',/踩著鐘聲|晚進教室/],
+ ['work','good',/作業.{0,6}(?:按時繳交|沒有缺交)|準時繳交|聯絡簿.{0,4}(?:自行|按時)完成/],
+ ['work','goal',/作業(?:遲交|常常沒寫|沒寫)|缺交作業的次數變多|忘了交回條/],
+ ['materials','goal',/忘帶聯絡簿/],
+ ['focus','good',/專心聽講|上課專注度提高/],
+ ['focus','goal',/上課時?.{0,6}(?:趴著睡覺|打瞌睡|看漫畫|沒在聽)|上課.{0,4}看窗外/],
+ ['phone','good',/手機.{0,4}(?:依規定交|交到手機袋)|上課從不滑手機/],
+ ['phone','goal',/(?:偷滑手機|滑手機)|未依規定繳交手機/],
+ ['uniform','good',/服儀(?:符合|都符合)|穿著整齊/],
+ ['uniform','goal',/穿便服|服儀不合/],
+ ['classNoise','goal',/上課.{0,6}(?:聊天|和鄰座聊天)/],
+ ['attendance','goal',/曠課|翹掉.{0,6}課|無故缺席/],
+ ['requestPermission','good',/離開教室前.{0,4}報備/],
+ ['requestPermission','goal',/未報備就離開/],
+ ['rules','good',/午休時?安靜|遵守團體規範|能約束自己/],
+ ['rules','goal',/午休.{0,8}喧鬧/],
+ ['dailyPreparation','good',/備好課本和文具|事先整理.{0,8}課本/],
+ ['selfCheck','good',/自行檢查作業/],
+ ['reminders','good',/不需要提醒就能完成/],
+ ['reminders','goal',/拖到最後一刻/],
+ ['study','goal',/(?:考前|段考前)?很少複習|不按時訂正/],
+ ['interrupt','progress',/傾聽.{0,12}(?:進步|改善)/],
+ ['emotion','progress',/情緒控制.{0,8}(?:好很多|進步|改善)/],
+ ['phone','progress',/手機使用.{0,6}(?:進步|改善)/],
+ ['promise','progress',/守信.{0,6}(?:進步|改善)/],
+ ['division','progress',/分工合作.{0,6}(?:進步|改善)/]
+];
+// 「不同意見」不是否定。
+const hedged=t=>HEDGE.test(t.replace(/不同/g,''));
+// 「現在不再…」「這學期沒有再…」：後面接的是舊缺點，只能寫成改善。
+const STOPPED=/^(?:現在|目前|這學期|本學期)?(?:已經?)?(?:不再|沒有再)(.+)$/;
+const HEDGE=/不|沒|未|無|難|拒|少|忘|希望|期待|期許|建議|應該|需要|若能|請|有待/;
+const EVENT=/當天|校慶|運動會|教師節|畢旅|比賽|段考|模擬考|小考|颱風|上次|上週|有一次|那天|某次|那次|今天|昨天|打破|發現/;
+// 頻率與程度詞只影響語氣，比對前拿掉。
+const FILLER=/常常|經常|時常|偶爾|有時候?|總是|多半|幾乎|天天|每次|(?<![日平非正時照])常(?![規年])|很(?!少)|都|也/g;
+// 比對式裡的任意字元（.{m,n}）不得吞掉否定詞；要比對否定說法，必須在比對式中逐字寫出。
+const SUPPLEMENT_RULES=SUPPLEMENT.map(([id,kind,re])=>[id,kind,new RegExp(re.source.replace(/\.\{/g,'[^不沒未無難拒少忘]{'))]);
+// 子句裡說的是哪些缺點（內建比對加補充比對），供「已改善」「不再」使用。
+function shortcomings(clause){
+ const hit=observations.filter(r=>r.expanded?expandedEvidence(clause,r).negative:r.goal&&allowedNegative(clause,r.negative));
+ return [...new Set([...hit,...supplement(clause).filter(x=>x.kind==='goal').map(x=>x.r)])];
+}
+function supplement(clause){
+ if(EVENT.test(clause))return [];
+ const stopped=STOPPED.exec(clause);
+ if(stopped)return shortcomings(stopped[1]).filter(improvedPhrase).map(r=>({r,kind:'progress',phrase:improvedPhrase(r)}));
+ const forms=[clause,clause.replace(FILLER,'')],out=[];
+ for(const [id,kind,re] of SUPPLEMENT_RULES){
+  const r=observations.find(o=>o.id===id);
+  if(!r?.[kind]||out.some(x=>x.r===r))continue;
+  for(const t of forms){
+   const m=re.exec(t);
+   // 比對範圍以外若還有否定或期許字樣，寧可不判（例：「很少向師長打招呼」不得當成有打招呼）。
+   if(!m||hedged(t.slice(0,m.index)+t.slice(m.index+m[0].length)))continue;
+   out.push({r,kind,phrase:r[kind]});break;
+  }
+ }
+ // 同一子句同時像肯定又像期許時不採用。
+ return out.some(x=>x.kind==='goal')&&out.some(x=>x.kind!=='goal')?[]:out;
+}
 export function analyzeObservation(note='',scores=[],custom=[]){
  if(Array.isArray(scores)&&[5,6].includes(scores.length))scores=asFiveSlots(scores);
  custom=custom.filter(validSemanticRule).map(r=>r.dim===0?{...r,dim:null,grades:[],...(r.grades?.length?{enabled:false}:{})}:r);
@@ -154,7 +278,7 @@ export function analyzeObservation(note='',scores=[],custom=[]){
  for(let at=0;at<clauses.length;at++){
   const clause=clauses[at],next=clauses[at+1]||'';
   if(IMPROVED_CLAUSE.test(next)){
-   const past=observations.filter(r=>r.expanded?expandedEvidence(clause,r).negative:r.goal&&allowedNegative(clause,r.negative));
+   const past=shortcomings(clause);
    if(past.length){
     for(const r of past)if(improvedPhrase(r))improved(r);
     // Without an improvement wording for the matched rule, both clauses stay visible for review.
@@ -163,11 +287,14 @@ export function analyzeObservation(note='',scores=[],custom=[]){
    }
   }
   // Old events alone do not establish a current behavior; keep them visible for manual review.
-  if(PAST_TIME.test(clause)&&!CURRENT_TIME.test(clause)){unknown.push(clause);continue;}
-  let found=false;for(const r of observations){
+  // 「比上學期進步」說的是現在。
+  if(PAST_TIME.test(clause.replace(/比(?:上學期|上個學期|上一學期|去年|以前|先前|從前)/g,''))&&!CURRENT_TIME.test(clause)){unknown.push(clause);continue;}
+  const emitted=()=>positives.length+goals.length+[...expandedSignals.values()].filter(x=>x.negative||x.positive||x.progress).length,before=emitted();
+  let touched=0,found=false;for(const r of observations){
   if(r.expanded){
    const e=expandedEvidence(clause,r);
    if(e.recognized)found=true;
+   if(e.negative||e.positive||e.progress)touched++;
    if(e.negative||e.positive||e.progress){
     const prev=expandedSignals.get(r.id)||{rule:r,negative:false,positive:false,progress:false};
     expandedSignals.set(r.id,{rule:r,negative:prev.negative||e.negative,positive:prev.positive||e.positive,progress:prev.progress||e.progress});
@@ -192,7 +319,13 @@ export function analyzeObservation(note='',scores=[],custom=[]){
    if(/(?:沒有|不曾|不再|未曾|希望|期待|期許|建議|若能|不|未).{0,6}$/.test(before))continue;
    (r.kind==='positive'?positives:goals).push(r.phrase);if(dim!==null)(r.kind==='positive'?positiveDims:goalDims).add(dim);found=true;break;
   }
-  }if(!found)unknown.push(clause);}
+  }
+  if(!touched&&emitted()===before)for(const {r,kind,phrase} of supplement(clause)){
+   const dim=r.dim;found=true;
+   if(kind==='goal'){goals.push(phrase);if(dim!==null){goalDims.add(dim);if(scores[dim]===5)conflicts.push('補充觀察與'+dims[dim]+'滿分並存，請核對。');}}
+   else{positives.push(phrase);if(dim!==null){positiveDims.add(dim);if(scores[dim]<=2&&scores[dim]>=1)conflicts.push('補充觀察與'+dims[dim]+'低分並存，請核對。');}}
+  }
+  if(!found)unknown.push(clause);}
  for(const {rule:r,negative,positive,progress} of expandedSignals.values()){
   if(negative&&r.goal){
    goals.push(r.goal);
