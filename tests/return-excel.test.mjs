@@ -12,7 +12,7 @@ function fixture(){
  for(let i=0;i<3;i++){let n=i*67+19;const scores=[null,...Array.from({length:5},()=>{const v=n%5+1;n=Math.floor(n/5);return v;})];
   const r={id:'s'+i,seat:String(i+1).padStart(2,'0'),name:'合成'+i,studentId:'90000'+i,scores,comment:'',note:''};students.push(r);history.push(portraitGenerate(scores,'',history).comment);}
  const project={id:'p',name:'合成班',students};
- const batches=[{id:'B',projectId:'p',task:'polish',at:'2026-12-11T00:00:00Z',mapping:students.map((r,i)=>({code:'B-S'+i,id:r.id,seat:r.seat,name:r.name,snapshot:snapshot(r)}))}];
+ const batches=[{id:'B',projectId:'p',ratingSchema:2,task:'polish',at:'2026-12-11T00:00:00Z',mapping:students.map((r,i)=>({code:'B-S'+i,id:r.id,seat:r.seat,name:r.name,snapshot:snapshot(r)}))}];
  // AI 回傳：拿我們的完整 Excel 版面，前面加「資料代碼」欄，評語欄放潤飾後評語。
  const rowsForSheet=students.map((r,i)=>({...r,comment:history[i],ok:true,complete:true,statusText:'通過'}));
  const sheet=internalSheet(exportSummary('合成班',rowsForSheet,'2026-12-11 10:00（台北）'),rowsForSheet,avg);

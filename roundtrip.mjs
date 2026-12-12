@@ -1,5 +1,5 @@
 import {complete,validate,normalize,similarity,levels} from './engine.mjs';
-import {FIVE_DIMENSIONS,fiveScores} from './five-rating.mjs';
+import {FIVE_DIMENSIONS,fiveScores,RATING_SCHEMA} from './five-rating.mjs';
 export const snapshot=r=>JSON.stringify([r.scores,r.note,r.comment,r.studentId||'']);
 // RFC 4180-style quoted CSV/TSV, preserving leading zeros and literal text.
 export function parseReturnText(text){
@@ -19,14 +19,22 @@ const seatEquivalent=(a,b)=>a===b||(/^\d+$/.test(a)&&/^\d+$/.test(b)&&a.replace(
 // AI 回傳的五向度成績（比照完整 Excel 的欄名）只用來和本機比對，不會寫回本機成績。null＝未提供；'?'＝無法辨識。
 const returnScore=v=>{const s=String(v??'').trim();if(!s)return null;if(/^[1-5](\.0+)?$/.test(s))return Number(s[0]);const i=levels.indexOf(s);return i>=0?i+1:'?';};
 const cellText=x=>String(x??'').replace(/^\uFEFF/,'').trim();
+const LEGACY_COLUMNS=['日常生活表現','日常表現'];
+export const OLD_BATCH_MESSAGE='此交接檔由舊版產生，評分格式已改為五向度，請重新產生交接檔';
+// AI 依指令在「總覽」附上 ratingSchema；有附且版本不同就整份拒絕，沒附則由本機批次紀錄把關。
+export function checkReturnSchema(rows){
+ for(const row of rows||[]){const i=row.findIndex(v=>cellText(v)==='ratingSchema');if(i<0)continue;const v=cellText(row[i+1]);if(v&&Number(v)!==RATING_SCHEMA)throw Error('回傳檔的評分資料版本（ratingSchema '+v+'）與目前版本不符，請重新產生交接檔');}
+}
 export function parseReturnRows(rows){
  if(!Array.isArray(rows)||!rows.length)throw Error('沒有可讀取的資料');
  // 欄名列不一定在第 1 列：比照完整 Excel 格式時，上方可能有標題與匯出時間列。
  const hi=Math.max(0,rows.findIndex(r=>Array.isArray(r)&&r.map(cellText).includes('資料代碼')));
  const header=rows[hi].map(cellText),ci=header.indexOf('資料代碼'),si=header.indexOf('座號'),ti=header.indexOf('評語');
  if(ci<0||si<0||ti<0)throw Error('必須包含資料代碼、座號、評語欄（缺少：'+[['資料代碼',ci],['座號',si],['評語',ti]].filter(([,i])=>i<0).map(([n])=>n).join('、')+'）');
- const di=FIVE_DIMENSIONS.map(d=>header.indexOf(d));
- return rows.slice(hi+1).filter(r=>r.some(x=>String(x??'').trim())).map(r=>{const o={code:String(r[ci]??'').trim(),seat:String(r[si]??'').trim(),comment:String(r[ti]??'')};if(di.some(i=>i>=0))o.scores=di.map(i=>i<0?null:returnScore(r[i]));return o;});
+ const di=FIVE_DIMENSIONS.map(d=>header.indexOf(d)),legacy=LEGACY_COLUMNS.find(c=>header.includes(c));
+ // 只缺部分向度欄才提醒；五欄全缺是「只貼評語」的格式，沒有成績可比。
+ const absent=di.some(i=>i>=0)?FIVE_DIMENSIONS.filter((d,i)=>di[i]<0):[];
+ return rows.slice(hi+1).filter(r=>r.some(x=>String(x??'').trim())).map(r=>{const o={code:String(r[ci]??'').trim(),seat:String(r[si]??'').trim(),comment:String(r[ti]??'')};if(di.some(i=>i>=0))o.scores=di.map(i=>i<0?null:returnScore(r[i]));if(legacy)o.legacyColumn=legacy;if(absent.length)o.absentColumns=absent;return o;});
 }
 // AI 回傳成績與本機不同時只提醒、不預勾、不覆寫（調度員決定 2026-12-11）。
 export function scoreMismatch(returned,local){if(!Array.isArray(returned))return '';let mine;try{mine=fiveScores(local);}catch{return '';}const diff=FIVE_DIMENSIONS.map((d,i)=>returned[i]===null||returned[i]===mine[i]?'':d+' AI '+(returned[i]==='?'?'無法辨識':returned[i])+'／本機 '+(mine[i]??'未評')).filter(Boolean);return diff.length?'成績與本機不符，待核對（'+diff.join('、')+'）；採用評語不會改動本機成績':'';}
@@ -50,9 +58,14 @@ export function previewReturn(rows,batches,project,history=[],audit=new Map()){
   if(batch&&batch.projectId!==project.id)errors.push('非目前班級');
   if(!r)errors.push('學生不存在');
   if(m&&!seatEquivalent(x.seat,m.seat))errors.push('座號不一致');
-  if(r&&m&&(r.seat!==m.seat||r.name!==m.name||snapshot(r)!==m.snapshot))errors.push('交接後學生資料已變更');
+  // 舊版批次的 snapshot 一定對不上，不能誤報成「資料已變更」（#84 S4）。
+  const oldBatch=Boolean(batch)&&batch.ratingSchema!==RATING_SCHEMA;
+  if(oldBatch)errors.push(OLD_BATCH_MESSAGE);
+  else if(r&&m&&(r.seat!==m.seat||r.name!==m.name||snapshot(r)!==m.snapshot))errors.push('交接後學生資料已變更');
   if(r&&!complete(r.scores))errors.push('評分未完成');
   const mismatch=r?scoreMismatch(x.scores,r.scores):'';if(mismatch)advisories.push(mismatch);
+  if(x.legacyColumn)advisories.push('回傳檔含舊版「'+x.legacyColumn+'」欄，已忽略；待核對');
+  if(x.absentColumns)advisories.push('回傳檔缺少向度欄（'+x.absentColumns.join('、')+'），無法核對這些成績；待核對');
   if(batch?.task==='review')errors.push('覆評任務不覆寫原評語');
   if(!x.comment)errors.push('無可採用評語');
   if(x.comment&&proposalCounts.get(normalize(x.comment))>1)errors.push('回傳評語完全重複');else if(x.comment&&rows.some(y=>y!==x&&y.comment&&similarity(x.comment,y.comment)>.78))errors.push('回傳評語彼此高度相似');
