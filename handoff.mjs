@@ -1,8 +1,8 @@
 import {fiveComplete as complete,fiveScores,RATING_SCHEMA,DIMENSION_IDS} from './five-rating.mjs';
 import {dims,levels} from './engine.mjs';
 import {VERSION,redact,relatedHistory,selectStyleExamples} from './advanced.mjs';
-export const HANDOFF_VERSION='2.0.0';
-export const HANDOFF_COMMAND='請依附件「AI 評語交接檔」的現行規則，逐一生成學生評語，完成獨立覆評與全班去重檢查，修正不合格項目後輸出指定格式的 Excel（或 TSV）及覆核紀錄。不得編造資料、補填缺分或更動學生識別碼。';
+export const HANDOFF_VERSION='2.1.0';
+export const HANDOFF_COMMAND='請依附件「AI 評語交接檔」的現行規則，逐一生成學生評語，完成獨立覆評與全班去重檢查，修正不合格項目後，回傳一個 Excel（.xlsx）檔：格式比照本程式匯出的「完整 Excel（評分總表）」，每位學生一列，含五向度成績與潤飾後評語，另附覆核紀錄工作表；無法建立檔案時才改用 TSV。不得編造資料、補填缺分或更動學生識別碼。';
 const safeRubric=[
  ['成熟穩定、可肯定自我要求','生活常規良好','基本常規尚可','常規需要更穩定','循序建立基本生活常規'],
  ['主動維護整潔','能維持整潔並完成工作','基本整潔表現尚可','增加整理的主動性與確實度','循序建立整理與整潔習慣'],
@@ -32,8 +32,8 @@ export const HANDOFF_RULES=[
  '第一輪逐生生成，第二輪以另一位覆核導師的標準獨立重新讀取原始資料與草稿，不沿用第一輪判斷，逐項核對：A 識別碼／座號正確、B 五向度程度一致及低分成長方向、C 觀察證據與否定／轉折／近期進步、D 無虛構與標籤、E 具體可執行、F 字數與標點、G 教師語氣、H 同生歷史與同班文字及語意去重。將評語正文正規化（移除標點及空白）作完全重複檢查，另檢查高度相近的句型、主題及肯定／期待方向；對全班彼此比較，也對提供的歷史和固定評語比較。不要把實際持續的同一特質強制改成另一件事。',
  '覆評以 0=不通過、1=需教師核對、2=符合 分別記錄 A–H；H 在歷史未提供時須明示範圍，不能假稱已比對。發現問題先重寫再重新逐項覆評，至多三輪；仍未通過硬性檢查的學生保留識別碼但評語欄留空，覆核表列出原因。資料不足或矛盾等需教師判斷的項目標為待核對，不能宣稱全班全部合格。A（身分）、B（評分一致）、C（證據）、D（無虛構與標籤）、F（字數格式）或完全重複任一硬性問題未通過，正式評語欄須留空；任何項目為 0 不得標為通過；任一為 1 則至少標為待教師核對。所有已執行項目均符合且無待核對才可標為通過。H 歷史未提供時不得將未執行的歷史檢查評為符合，須標記待教師核對，但仍完成同班比較。不得修改原始評分。',
  '## 6. 交付格式（務必遵守）',
- '優先直接建立 .xlsx 檔，工作表 1「正式評語」固定欄序：資料代碼、座號、姓名、評語。按 targets 原順序逐生一列，座號與代碼為文字以保留前導零；姓名依資料，未提供留空。評語欄只放正式評語，不放分析、字數、分數、警語或格式標記。工作表 2「覆核紀錄」欄序：資料代碼、座號、實際字數、A 身分、B 評分、C 觀察、D 安全、E 建議、F 格式、G 風格、H 去重、覆評次數、歷史範圍、結果、待核對原因。結果只能為通過／待教師核對／未通過。工作表 3「總覽」列出 targets、excluded、通過、待核對、未通過數量，總數需對得上；另列跨學生重複檢查結果與未提供的資料限制。',
- '若不能建立 Excel，回傳兩個獨立 UTF-8 TSV 程式碼區塊（正式評語、覆核紀錄），固定相同欄序，使用真正 Tab 分隔、一生一行、不在欄位中換行。另附簡短總覽，不以 Markdown 表格取代 TSV。最終只交付檔案或 TSV 與簡潔總覽，不顯示冗長內部推理。'
+ '必須回傳 .xlsx 檔（Excel），格式比照本程式匯出的「完整 Excel（評分總表）」。工作表 1「正式評語」第 1 列為欄名，固定欄序：資料代碼、座號、姓名、學號、整潔習慣、禮節、班級服務、待人誠信、自律自重、平均、補充觀察、評語狀態、評語。按 targets 原順序逐生一列，資料代碼、座號、學號為文字以保留前導零；姓名依資料，未提供留空；學號未提供留空。五向度欄照 targets 的 scores 原值填 1–5 的整數，不得修改、補分或重算；平均照 overall；補充觀察照 observation；評語狀態填覆核結果（通過／待教師核對／未通過）。評語欄只放潤飾後的正式評語，不放分析、字數、分數、警語或格式標記。工作表 2「覆核紀錄」欄序：資料代碼、座號、實際字數、A 身分、B 評分、C 觀察、D 安全、E 建議、F 格式、G 風格、H 去重、覆評次數、歷史範圍、結果、待核對原因。結果只能為通過／待教師核對／未通過。工作表 3「總覽」列出 targets、excluded、通過、待核對、未通過數量，總數需對得上；另列跨學生重複檢查結果與未提供的資料限制。',
+ '只有在無法建立檔案時，才改回傳兩個獨立 UTF-8 TSV 程式碼區塊（正式評語、覆核紀錄），固定相同欄序，使用真正 Tab 分隔、一生一行、不在欄位中換行。另附簡短總覽，不以 Markdown 表格取代 TSV。最終只交付檔案或 TSV 與簡潔總覽，不顯示冗長內部推理。'
 ].join('\n\n');
 export function createHandoff(project,history=[],projects=[],profile={},options={}){
  const {scope='all',names=false,includeHistory=false,task='generate',selected=[],batchId=''}=options;
@@ -62,7 +62,7 @@ export function taskInstruction(task){
  const descriptions={generate:'依原始等第及觀察重新生成，不以既有評語為必要輸入。',polish:'依現有評語與原始資料潤飾。保留有證據的原意，去掉無證據的事蹟；若現有評語空白，從零生成。',review:'只覆評原評語，不改寫。工作表一逐列原樣回傳現有文字，空白仍留白；工作表二記錄問題及建議，不能將未通過項目標為通過。',rewrite:'以現有評語及原始資料重新撰寫，優先改善不一致、重複、空泛及不自然措辭；沒有原評語時從零生成。'};
  return (descriptions[task]||descriptions.generate)+' 保留資料代碼完整字串（含批次前綴），座號為文字，不修改學生名單。先肯定有證據的優點，再用建議、期許、希望委婉點出成長方向；無可證實優點時用尊重的中性開頭，不虛構。避免公式化、過度華麗與重複的 AI 式語氣。品質覆評任務的原文回傳屬檢查資料，不代表合格正式評語。';
 }
-export function handoffCommand(task){return task==='generate'?HANDOFF_COMMAND:'請依附件執行「'+(TASK_NAMES[task]||TASK_NAMES.generate)+'」，保留完整資料代碼與原始評分，依現行五向度規則完成獨立覆評與全班去重，輸出指定 Excel 或 TSV 與覆核紀錄。'+(task==='review'?'只覆評，不改寫原評語。':'不虛構事實，先肯定後期許，避免公式化語氣。');}
+export function handoffCommand(task){return task==='generate'?HANDOFF_COMMAND:'請依附件執行「'+(TASK_NAMES[task]||TASK_NAMES.generate)+'」，保留完整資料代碼與原始評分，依現行五向度規則完成獨立覆評與全班去重，回傳 Excel（.xlsx）檔：格式比照完整 Excel（評分總表），含每位學生五向度成績與評語，另附覆核紀錄工作表；無法建立檔案時才改用 TSV。'+(task==='review'?'只覆評，不改寫原評語。':'不虛構事實，先肯定後期許，避免公式化語氣。');}
 
 // db.handoffBatches used to grow forever (each batch carries a per-student snapshot) and slowly filled localStorage (issue #45).
 // Keep only the most recent batches; a return file for an older batch is reported as "unknown batch" by previewReturn.
