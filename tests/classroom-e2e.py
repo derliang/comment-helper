@@ -99,7 +99,7 @@ def run(browser, url, tmp, mobile):
         backup=download(None,'backup','backup.json')
         data=json.loads(backup.read_text(encoding='utf-8'))
         assert len(data['projects'][0]['students'])==46
-        page.locator('#restore').set_input_files(backup)
+        page.locator('#restore').set_input_files(backup);page.locator('#confirmYes').click()
         page.locator('[data-go="work"]' if mobile else '[data-tab="work"]').click()
         if mobile and page.locator('[data-back]').is_visible(): page.locator('[data-back]').click()
         expect(page.locator('.row')).to_have_count(46)

@@ -512,3 +512,32 @@ dialog::backdrop{background:var(--scrim)}
   .detail>article>.two>.comment-pane h3{margin-bottom:4px}
   .detail>article>.two>.comment-pane textarea.ta{height:calc(2 * 1.6 * 14px + 20px)}
 }
+
+/* 備份安全網（DESIGN.md〈4〉.backup-due、.conflict-bar、還原確認框） */
+.top .backup-due{display:inline-flex;align-items:center;flex:none;min-height:44px;padding:0;border:0;background:none;cursor:pointer}
+.backup-due>span{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid transparent;border-radius:99px;font-size:12px;font-weight:650;line-height:1.6;white-space:nowrap;background:var(--warn-bg);color:var(--warn-fg)}
+.backup-due:hover>span,.backup-due:focus-visible>span{border-color:var(--warn-fg)}
+.backup-due:focus-visible{outline:none}.backup-due:focus-visible>span{outline:2px solid var(--accent);outline-offset:2px}
+.backup-due.overdue>span{background:var(--danger-bg);color:var(--danger);border-color:var(--danger-line)}
+.backup-due .short{display:none}
+.saved.paused{color:var(--warn-fg)}
+.conflict-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 20px;background:var(--warn-bg);color:var(--warn-fg);border-bottom:1px solid #ecd3a3;font-size:13px;line-height:1.6}
+.conflict-bar .msg{flex:1 1 420px;min-width:0;font-weight:600}
+.conflict-bar .msg small{display:block;font-size:13px;font-weight:400}
+.conflict-bar .acts{display:flex;flex-wrap:wrap;gap:8px}
+.conflict-bar .hint{flex-basis:100%;font-size:12px;overflow-wrap:anywhere}
+.last-backup{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:10px 0;font-size:13px}
+.confirm-body{margin:12px 0}
+.confirm-body .issue{margin:10px 0 0;padding:8px 12px;border-radius:var(--r1);background:var(--warn-bg);color:var(--warn-fg);font-weight:600;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.restore-cmp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;padding:10px 12px;background:var(--sunken);border-radius:var(--r2);font-size:13px}
+.restore-cmp dt{color:var(--ink2);font-weight:600}.restore-cmp dd{margin:0}
+@media(max-width:639px){
+  .top.has-due .saved .long,.backup-due .full{display:none}
+  .backup-due .short{display:inline}
+  .conflict-bar{padding:10px 14px}
+  .conflict-bar .acts{width:100%}.conflict-bar .acts .btn{flex:1}
+}
+@media(min-width:1000px){
+  body.conflicted main:has(#work:not([hidden])){height:calc(100vh - 56px - var(--barh,0px))}
+  body.conflicted .split{height:calc(100vh - 117px - var(--barh,0px))}
+}

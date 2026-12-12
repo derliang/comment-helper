@@ -127,3 +127,32 @@ export function friendlyError(e){
  if(name==='AbortError'||/abort/i.test(msg))return '操作已取消';
  return '操作失敗，請重新整理頁面後再試'+(msg?'（技術訊息已記錄在瀏覽器主控台）':'');
 }
+
+// 備份安全網（docs/design/BACKUP-RESTORE.md〈8〉）。備份提醒的紀錄放在獨立的 localStorage 鍵，不放進 db：
+// 還原會整份取代 db，放進去會被舊備份的時間蓋回去。
+export const BACKUP_META_KEY='comment-helper-meta';
+export const BACKUP_DUE_DAYS=7,BACKUP_OVERDUE_DAYS=30;
+// 只比「資料內容」：目前選到哪位、哪一班、介面開關等不算變動；false／空字串／null／空陣列視同沒有這一欄，
+// 讓開站時補上的預設欄位不會被當成老師改過資料。
+const UI_KEYS=new Set(['active','open','pending','endpoint','shareHistory','instant','exportedAt','appVersion']);
+export function dataFingerprint(db){
+ const text=JSON.stringify(db,function(k,v){if(Array.isArray(this))return v;return UI_KEYS.has(k)||v===false||v===''||v===null||Array.isArray(v)&&!v.length?undefined:v;})||'';
+ let h=2166136261;for(let i=0;i<text.length;i++)h=Math.imul(h^text.charCodeAt(i),16777619);
+ return (h>>>0).toString(16)+'-'+text.length;
+}
+export const studentCount=db=>(db.projects||[]).reduce((n,p)=>n+(p.students?.length||0),0);
+export const daysSince=(iso,now=Date.now())=>Math.max(0,Math.floor((now-Date.parse(iso))/864e5));
+// 回傳 null（不提醒）或 {never,days,overdue}。
+export function backupDue(meta,db,now=Date.now()){
+ if(meta.lastBackupAt){const days=daysSince(meta.lastBackupAt,now);
+  if(!(days>=BACKUP_DUE_DAYS)||dataFingerprint(db)===meta.lastBackupHash)return null;
+  return {never:false,days,overdue:days>=BACKUP_OVERDUE_DAYS};}
+ if(!meta.firstDataAt||!studentCount(db))return null;
+ const days=daysSince(meta.firstDataAt,now);
+ return days>=1?{never:true,days,overdue:days>=BACKUP_OVERDUE_DAYS}:null;
+}
+export const backupPayload=(db,now=new Date())=>({...db,exportedAt:now.toISOString(),appVersion:VERSION});
+export function stripBackupFields(x){const {exportedAt,appVersion,...data}=x;return data;}
+export const backupSummary=x=>({classes:(x.projects||[]).length,students:studentCount(x),exportedAt:Number.isNaN(Date.parse(x.exportedAt))?null:x.exportedAt});
+export const taipeiDateTime=(value=Date.now())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value));
+export const backupStamp=(value=Date.now())=>taipeiDateTime(value).replace(/[-:]/g,'').replace(' ','-');

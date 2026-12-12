@@ -18,7 +18,7 @@ try:
         page.goto(base)
         old={'version':1,'history':[],'instant':True,'projects':[{'id':'p','name':'合成測試班','open':'a','students':[{'id':'a','seat':'01','name':'合成甲','studentId':'TEST001','scores':[5,4,3,4,5,4],'note':'常主動幫忙','comment':COMMENT,'rated':True,'confirmed':True,'legacy':{}}]}]}
         backup=tmp/'old.json';backup.write_text(json.dumps(old,ensure_ascii=False),encoding='utf-8')
-        page.locator('[data-tab="settings"]').click();page.locator('[data-sec="backup"]').click();page.locator('#restore').set_input_files(backup)
+        page.locator('[data-tab="settings"]').click();page.locator('[data-sec="backup"]').click();page.locator('#restore').set_input_files(backup);page.locator('#confirmYes').click()
         page.locator('[data-tab="work"]').click();page.locator('.row').first.click()
         expect(page.locator('#panel')).not_to_contain_text('保護')
         assert page.evaluate(STORED+'.confirmed') is False
