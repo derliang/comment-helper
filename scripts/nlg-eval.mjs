@@ -69,6 +69,7 @@ function clauses(text){
  return {praise,expect,order:order.join('').replace(/(.)\1+/g,'$1')};
 }
 const signature=t=>{const c=clauses(t);return [String(t).split(/[，；。！？]/).filter(Boolean).length,String(t).match(/期許日後|期許未來|期許能|期許將|期許從|若能|盼能|期待能|希望能|建議/)?.[0]||'其他',(String(t).match(/[，；。！？]/g)||[]).join(''),c.order].join('|');};
+const segments=t=>String(t).split(/[，；。！？]/).filter(Boolean).length;
 const entropy=counts=>{const n=[...counts.values()].reduce((a,b)=>a+b,0);return n?-[...counts.values()].reduce((s,v)=>s+v/n*Math.log2(v/n),0):0;};
 const countBy=(arr,f)=>{const m=new Map();for(const x of arr){const k=f(x);m.set(k,(m.get(k)||0)+1);}return m;};
 const top=(m,k=5)=>[...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0]),'zh-Hant')).slice(0,k).map(([v,n])=>({v,n}));
@@ -125,6 +126,7 @@ function analyse(rows,{name,classMode=false}){
   fabricatedNoNote:{count:fabricated.length,examples:fabricated.slice(0,3).map(r=>r.scores+'：'+r.sources.join('、')),rawPhraseHits:rawHits.length,rawExamples:rawHits.slice(0,2).map(x=>x.r.scores+'：'+x.p.join('、'))},
   fallback:{count:fallback.length,rate:pct(fallback.length,n),reasons:top(countBy(fallback,r=>r.reason),8)},
   observation:{withNote:rows.filter(r=>r.note).length,missingCoverage:rows.filter(r=>r.note&&r.comment&&r.missing).length,reviewRequired:rows.filter(r=>r.note&&r.review).length},
+  clauseLimit:{max:Math.max(0,...ok.map(r=>segments(r.comment))),over4:ok.filter(r=>segments(r.comment)>4).length},
   auditFailed:ok.filter(r=>r.audit===false).length};
  if(classMode&&ok.length>1){let p6=0,p78=0,pairs=0;for(let i=0;i<ok.length;i++)for(let j=i+1;j<ok.length;j++){const v=similarity(ok[i].comment,ok[j].comment);pairs++;if(v>.6)p6++;if(v>.78)p78++;}out.similarity={pairs,over060:pct(p6,pairs),over078:pct(p78,pairs)};}
  out.timing={totalMs:Math.round(rows.reduce((a,r)=>a+r.ms,0)),medianMs:ms(quant(rows.map(r=>r.ms),.5)),p95Ms:ms(quant(rows.map(r=>r.ms),.95)),maxMs:ms(Math.max(0,...rows.map(r=>r.ms)))};
@@ -173,8 +175,8 @@ if(DUMP)writeFileSync(resolve(DUMP),dump.map(x=>JSON.stringify(x)).join('\n')+'\
 const md=[`# NLG 評測報告：${LABEL}`,'',
  `> 產生：\`node scripts/nlg-eval.mjs --label ${LABEL} --seed ${SEED}\`。commit ${sha}；app ${VERSION}；portrait ${PORTRAIT_VERSION}；舊引擎 ${NLG_VERSION}；Node ${process.version}；內容雜湊 \`${report.meta.contentHash}\`（同種子重跑應相同，耗時除外）。`,
  '> 只用合成資料（編號、合成分數、自造觀察句）。自動指標只抓結構性差距，**不能當語感驗收**；門檻依 NLG3-PLAN〈2.5〉等基準出來再訂。','',
- '## 總表','',row(['層','筆數','產出','無法產出','合規率 %','退役向度用語','禁用字命中','完全重複 %','fallback %','稽核未過','中位 ms','P95 ms','最大 ms']),row(Array(13).fill('---')),
- ...L.map(x=>row([x.name,x.count,x.generated,x.unavailable,x.compliance.rate,x.retiredAxis.count,x.forbidden.count,x.exactDuplicates.rate,x.fallback.rate,x.auditFailed,x.timing.medianMs,x.timing.p95Ms,x.timing.maxMs])),'',
+ '## 總表','',row(['層','筆數','產出','無法產出','合規率 %','退役向度用語','禁用字命中','完全重複 %','fallback %','稽核未過','超過 4 分句','中位 ms','P95 ms','最大 ms']),row(Array(14).fill('---')),
+ ...L.map(x=>row([x.name,x.count,x.generated,x.unavailable,x.compliance.rate,x.retiredAxis.count,x.forbidden.count,x.exactDuplicates.rate,x.fallback.rate,x.auditFailed,x.clauseLimit.over4,x.timing.medianMs,x.timing.p95Ms,x.timing.maxMs])),'',
  '## 星等一致性（無觀察者，對照 COMMENT-STRUCTURE〈8〉）','',row(['層','檢查數','符合 %','平均 <2.75 無優點分句／檢查數']),row(Array(4).fill('---')),
  ...L.map(x=>row([x.name,x.starConsistency.checked,x.starConsistency.rate,x.starConsistency.lowStarWithoutPraise+'／'+x.starConsistency.lowStarChecked])),'',
  ...(layers.C?['### C 層依平均星等','',row(['區間','組合數','無法產出','fallback','星等符合 %']),row(Array(5).fill('---')),...layers.C.byBand.map(b=>row([b.band,b.count,b.unavailable,b.fallback,b.star])),'']:[]),

@@ -698,7 +698,7 @@ const warningRules=[
  ['work study',/不交|未交|拖延|不複習|未完成|不完成/,['學習責任的落實仍可更確實','學習習慣仍須加強'],['培養規律負責的學習態度','確實完成應盡的學習責任']]
 ];
 const expandedWarningTone=[["守時習慣仍待鞏固","守時表現仍有待改善","守時方面仍須切實改進"],["與同儕相處仍有待調整","與同學相處仍須改善","人際相處的摩擦仍須改善"],["人際互動仍有成長空間","與人互動的分寸仍須調整","人際應對仍須切實改善"],["整潔責任仍待落實","整潔工作仍須做得更確實","整潔責任仍須切實履行"],["生活規範的遵守仍待改善","自律習慣仍可更穩定","遵守團體規範仍須切實改善"],["班級分工仍待確實落實","分內責任仍須加強","班級工作的責任仍須切實承擔"],["言行一致仍有待改善","誠信態度仍須加強","言行誠信仍須切實改善"],["承諾的履行仍待改善","守約表現仍可再提升","履行承諾仍須切實改進"],["學習專注仍有待改善","專注的習慣仍待培養","學習專注仍須切實加強"],["學習責任仍待落實","學習習慣仍有進步空間","學習責任仍須切實履行"]];
-const warningToneOf=text=>/仍須切實|仍須|仍需/.test(text)?'明確警醒':'委婉提醒';
+export const warningToneOf=text=>/仍須切實|仍須|仍需/.test(text)?'明確警醒':'委婉提醒';
 function goalTone(e,scores,focus){
  if(focus==='延續優勢')return '肯定延續';
  if(e.source==='等第')return e.grade<=2?'基礎養成':'精進引導';
@@ -817,7 +817,7 @@ const jointDevelopmentRules=[
  ]}
 ];
 const jointLeads=['期許能','盼能','期盼能','希望能','期待能','期盼日後能','期許今後能'];
-function jointDevelopmentFor(goals){
+export function jointDevelopmentFor(goals){
  if(goals.length!==2||goals.some(g=>g.source!=='觀察'||!g.warningVariants?.length))return [];
  return jointDevelopmentRules.filter(r=>r.ids.every(id=>goals.some(g=>g.id===id))).flatMap(r=>r.variants.map(([warning,direction])=>({ids:r.ids,theme:r.theme,warning,direction}))).filter(r=>!goals.some(g=>g.tone==='明確警醒')||warningToneOf(r.warning)==='明確警醒');
 }

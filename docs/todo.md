@@ -9,7 +9,26 @@
 
 # 待辦清單（單一入口）
 
-## 調度紀錄（2026-12-11，最新；取代下方較早派工表）
+## 調度紀錄（2026-12-12 第二輪，最新）
+
+使用者原話：「pull github，調出所有未完成的工作，派工做完，然後commit anf push github main，發布最新版網頁！」
+
+使用者裁示（2026-12-12，問題卡）：
+- PR #102 星等比重樣本：**通過併入**。
+- 備份安全網三題（BACKUP-RESTORE〈8〉）：**照建議**——手機顯示「✓ 已儲存」＋「未備份」、超過 30 天改紅色、衝突提示用標題列下方整列。
+- 介面：**第 2 批全做**（F3 含「下一位姓名」即 L3、F5、F7、F10）；第 3 批（F4、F9）這次不做。
+- G11 匯出改資料：**保留但先告知**（匯出確認視窗列出「會先為 N 位生成評語」，按確認才做）。
+
+| 包 | 內容 | 對話名稱 | 狀態 | 前置條件 |
+| --- | --- | --- | --- | --- |
+| 甲 | 包四 備份安全網＋G11 | `backup-net` | 施工中 | 無 |
+| 乙 | 引擎步驟 4 批 3 措辭池（#71） | `engine-pools` | 施工中 | 無 |
+| 丙 | 包五 階段 B（#83、#84） | `schema-handoff` | 待命 | 甲併入 main |
+| 丁 | 介面第 2 批 F3、F5、F7、F10 | `ux-batch2` | 待命 | 丙併入 main（同改 `app.mjs`） |
+
+不派（需要使用者本人）：T1、T2、T3、R2 驗收；批 2 個性開頭句（詞清單）；批 4 P3 語意庫（語料）；#74 第 10 項人評盲測。
+
+## 調度紀錄（2026-12-11）
 
 > **換電腦交接（2026-12-12）**：正式站已部署 v1.16.0（推 main 不會自動部署，發布步驟見交接報告第 6 節）；接手先讀 [handoff-20261212.md](handoff-20261212.md)，內有 PR／Issue 狀態、使用者裁示彙整、待問使用者的問題與工具踩坑。
 
@@ -28,7 +47,7 @@
 | --- | --- | --- | --- | --- |
 | 包一 匯出匯入 | #73 收尾：Excel 列高依評語字數（G3）；匯入小項 G5～G8、G12 繁中錯誤訊息 | `export-docs.mjs`、`importers.mjs`、`advanced.mjs`（validBackup） | 步驟 1 已併入 main（PR #95）（分支 `claude/fix-export-import-73-ad2039`）：G3 列高依字數與欄寬計算（本機 Excel 轉 PDF 46 人不切字）；G5 重開對話框清檔；G6 姓名含 `?` 警告；G7 一次列出全部重複座號與列號；G8 還原說明錯在哪、擋同班重複座號、可選 `.txt`；G12 toast 英文錯誤改繁中。測試 `tests/io-gaps.test.mjs`、`tests/io-gaps.py`、`tests/export-docs.test.mjs`。未驗：Mac Excel／Numbers 列高、實機 iOS 剪貼簿 | 無 |
 | 包一 步驟 2 AI 回傳 Excel | 使用者原話（2026-12-11）：「我希望在AI交接命令指名，AI給回的結果是Excel檔案，格式比照我們匯出的完整版格式相同，要有每個學生的五向度成績跟潤飾後的評語」。調度員決定（使用者離開）：交接命令要求回傳 .xlsx，欄位同內部完整 Excel＋資料代碼欄；匯入沿用代碼／座號／字數／覆核驗證；AI 成績與本機不同標「待核對」不預勾不覆寫；保留 TSV 備援 | `handoff.mjs`、`roundtrip.mjs`、`app.mjs`（回傳審查） | 已實作、PR 待審（分支 `claude/ai-return-excel`）：交接指令 2.1.0 要求回傳 .xlsx，工作表 1「正式評語」欄序＝資料代碼＋完整 Excel（評分總表）全部欄位；匯入接受「正式評語」或任何含「資料代碼」欄的工作表（例如直接沿用「評分總表」），欄名列可在標題列下方；五向度與本機不同標「成績與本機不符，待核對」，不預勾、不覆寫。施工者決定：覆核紀錄維持獨立第二工作表「覆核紀錄」，不併入同列——`parseReturnAudit` 與其座號、字數交叉驗證可原封沿用，改動最小，且正式評語表能和完整 Excel 版面一致。測試 `tests/return-excel.test.mjs`、`tests/return-excel.py`。未驗：真實 AI（ChatGPT 等）實際產出的檔案 | 無 |
-| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②施工完成、PR 待審（分支 `claude/engine-perf-ac-f40275`，評語逐字不變，報告 `docs/nlg-baseline/after-step2.*`；瀏覽器實測 444444＋常遲到 約 2.1 s，未達 ≤1.5 s，調度員 12-11 裁示照現況收下）；③已完成、PR #102 待使用者抽審文字後併入（`docs/nlg-baseline/samples-step3.md`）；④未開始（交接見分支內 `docs/nlg-baseline/HANDOFF-ENGINE.md`）；②b 選擇迴圈剪枝（`deepGenerate` 計分上界剪枝，目標瀏覽器 ≤1.5 s）排在③④之後，做不做由使用者決定 | 每步一個 PR，併入後才做下一步 |
+| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②已併入 main（PR #98）（分支 `claude/engine-perf-ac-f40275`，評語逐字不變，報告 `docs/nlg-baseline/after-step2.*`；瀏覽器實測 444444＋常遲到 約 2.1 s，未達 ≤1.5 s，調度員 12-11 裁示照現況收下）；③已併入 main（PR #102，使用者 2026-12-12 抽審通過）（分支 `claude/engine-star-weighting`，報告 `docs/nlg-baseline/after-step3.*`、樣本 `samples-step3.md`，規則見 `COMMENT-STRUCTURE.md`〈16〉，接手看 `docs/nlg-baseline/HANDOFF-ENGINE.md`）；④施工中（2026-12-12 派工）；②b 選擇迴圈剪枝（`deepGenerate` 計分上界剪枝，目標瀏覽器 ≤1.5 s）排在③④之後，做不做由使用者決定；③之後評測已不再退回舊引擎，原本的慢速情況消失，調度員 2026-12-12 決定不做 | 每步一個 PR，併入後才做下一步 |
 | 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已併入 main（PR #96）；設計稿 12-11 定案（`mockups/ux-batch1.html`）；已實作，分支 `claude/ux-batch1-a45f2b` 待調度員審核併入 | — |
 | 包四 備份安全網 | IO-BACKUP 第一批 §3.1～3.3 | `app.mjs`、`advanced.mjs`、`index.html`、`style.css`、設計文件 | 設計稿完成，未實作 | 分支 `claude/backup-safety-net-1d4130`；三項待使用者確認（BACKUP-RESTORE〈8〉），確認後才實作 |
 | 包五 資料版本化與交接最小化 | #84 schemaVersion／穩定向度代號、#83 交接最小資料 | `five-rating.mjs`、`handoff.mjs`、`advanced.mjs`、`roundtrip.mjs`、`app.mjs` | 階段 A 設計稿完成（`docs/design/SCHEMA-HANDOFF-PLAN.md`，分支 `claude/schema-handoff-83-84-1ef5b3`）；Q1～Q4 使用者 2026-12-12 已裁示並寫入設計稿第 3 節，PR #97。階段 B 未開始 | 包一步驟 2、包四併入 main 後，由調度員放行階段 B |
@@ -36,6 +55,8 @@
 未派、等使用者：T1、T2、T3、R2 驗收；批 2 個性開頭句（等詞清單）；批 4 P3 語意庫（等去識別化語料與 `評語對照.xlsx`）；人評盲測時間；UX 第 2、3 批；IO 的 G9、G11。
 
 先記、不排（調度員 2026-12-11 裁示）：`engine.mjs` 的 `draft()` 等舊產生函式清理（live 路徑只走 `portrait-nlg.mjs`／`deep-nlg.mjs`，舊函式仍被測試引用，清理前先盤點呼叫點）。
+
+發現、待排（2026-12-12 引擎線）：觀察「上學期常遲到，這學期已改善」仍被當成現在常遲到，會寫出提醒句；屬語意庫規則（`engine.mjs` 觀察規則），建議併入批 4。
 
 > 最後更新：2026-12-05（台北，調度員派工）。這份只列「還沒完成」的事並指向來源，細節留在原文件，不重寫。完成就刪行或打勾，並在 PR 說明寫明。
 
