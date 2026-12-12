@@ -3,7 +3,7 @@
 import {dims,complete,length,validate,styleFit,historyFeatures,historyRisk} from './engine.mjs';
 import {asFiveSlots,fiveAverage} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate,jointDevelopmentFor,warningToneOf} from './deep-nlg.mjs';
-export const PORTRAIT_VERSION='3.3.0';
+export const PORTRAIT_VERSION='3.4.0';
 const themes=[null,'整潔','禮節','服務','誠信','自律'];
 // Every cell lists wording variants; index 0 is the original (kept first so existing exports stay recognisable).
 // Variants only restate the grade or the generic direction — no new facts. Added for issues #70/#71 (class-wide variety).
