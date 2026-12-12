@@ -43,11 +43,12 @@ try:
         expect(page.locator('#toast')).to_contain_text('不是有效的 JSON')
         # G8: a .txt holding a valid backup restores.
         txt=tmp/'comment-helper-corrupt.txt';txt.write_text(json.dumps({'version':1,'projects':[{'id':'p2','name':'文字檔還原班','students':[student('1','測試丙','c')]}],'history':[]},ensure_ascii=False),encoding='utf-8')
-        page.locator('#restore').set_input_files(txt);expect(page.locator('#toast')).to_contain_text('已還原備份')
+        page.locator('#restore').set_input_files(txt);page.locator('#confirmYes').click();expect(page.locator('#toast')).to_contain_text('已還原備份')
         assert '文字檔還原班' in page.evaluate('localStorage.getItem("comment-helper-v1")')
         # G12: clipboard refusal shows Traditional Chinese, never the browser's English text.
         page.evaluate("()=>{navigator.clipboard.writeText=()=>Promise.reject(new DOMException(\"Failed to execute 'writeText' on 'Clipboard': Write permission denied.\",'NotAllowedError'))}")
         page.evaluate("document.getElementById('copyAll').click()")
+        expect(page.locator('#confirmTitle')).to_have_text('會先為 1 位生成評語');page.locator('#confirmYes').click()
         expect(page.locator('#toast')).to_contain_text('剪貼簿');assert 'writeText' not in page.locator('#toast').inner_text()
         assert not errors,errors
         browser.close()
