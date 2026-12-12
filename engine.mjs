@@ -136,14 +136,34 @@ function expandedEvidence(clause,r){
  }
  return {negative,positive,progress,recognized};
 }
+// Time wording (#71): a shortcoming that the teacher says is over must not be written as a current one.
+const PAST_TIME=/過去|以前|曾經|原本|一開始|上學期|上個學期|上一學期|去年|先前|從前/;
+const CURRENT_TIME=/目前|現在|仍然|依然|本學期|這學期|近期|最近|近來/;
+const CHANGED='(?:情形|情況|表現|習慣|問題)?(?:已經|已)?(?:有所|明顯|大幅|逐漸)?(?:改善|改進)(?:很多|許多|不少)?';
+// A whole clause that only reports the improvement, e.g. 「這學期已改善」.
+const IMPROVED_CLAUSE=new RegExp('^(?:(?:這學期|本學期|現在|目前|近期|最近|近來|後來)(?:的)?)?'+CHANGED+'了?$');
+// The improvement written right after the shortcoming, e.g. 「遲到情形已改善」.
+const IMPROVED_AFTER=new RegExp('^(?:的)?'+CHANGED);
+const improvedPhrase=r=>r.expanded?r.progress:r.id==='punctual'?'守時情形已有改善':null;
 export function analyzeObservation(note='',scores=[],custom=[]){
  if(Array.isArray(scores)&&[5,6].includes(scores.length))scores=asFiveSlots(scores);
  custom=custom.filter(validSemanticRule).map(r=>r.dim===0?{...r,dim:null,grades:[],...(r.grades?.length?{enabled:false}:{})}:r);
  const clauses=String(note).normalize('NFKC').split(/[，,。；;、\n！!]+|但是|但|然而|不過|而且|並且|(?=現在|目前|近期|最近)/).map(x=>x.trim()).filter(Boolean);
  const positives=[],goals=[],unknown=[],conflicts=[],goalDims=new Set(),positiveDims=new Set(),expandedSignals=new Map();
- for(const clause of clauses){
+ const improved=r=>{positives.push(improvedPhrase(r));if(r.dim!==null)positiveDims.add(r.dim);};
+ for(let at=0;at<clauses.length;at++){
+  const clause=clauses[at],next=clauses[at+1]||'';
+  if(IMPROVED_CLAUSE.test(next)){
+   const past=observations.filter(r=>r.expanded?expandedEvidence(clause,r).negative:r.goal&&allowedNegative(clause,r.negative));
+   if(past.length){
+    for(const r of past)if(improvedPhrase(r))improved(r);
+    // Without an improvement wording for the matched rule, both clauses stay visible for review.
+    if(!past.every(improvedPhrase))unknown.push(clause,next);
+    at++;continue;
+   }
+  }
   // Old events alone do not establish a current behavior; keep them visible for manual review.
-  if(/過去|以前|曾經|原本|一開始/.test(clause)&&!/(?:目前|現在|仍然|依然|本學期|近期|最近|近來)/.test(clause)){unknown.push(clause);continue;}
+  if(PAST_TIME.test(clause)&&!CURRENT_TIME.test(clause)){unknown.push(clause);continue;}
   let found=false;for(const r of observations){
   if(r.expanded){
    const e=expandedEvidence(clause,r);
@@ -154,7 +174,12 @@ export function analyzeObservation(note='',scores=[],custom=[]){
    }
    continue;
   }
-  const neg=allowedNegative(clause,r.negative)&&!r.neutral?.test(clause)&&!(r.id==='punctual'&&r.positive?.test(clause));
+  let neg=allowedNegative(clause,r.negative)&&!r.neutral?.test(clause)&&!(r.id==='punctual'&&r.positive?.test(clause));
+  const match=neg&&r.negative.exec(clause);
+  if(match&&IMPROVED_AFTER.test(clause.slice(match.index+match[0].length))){
+   neg=false;
+   if(improvedPhrase(r)){improved(r);found=true;}
+  }
   const pos=allowedPositive(clause,r.positive)&&!neg&&!/(?:不|未|沒有|缺乏|無法|難以|需要|希望能).{0,3}(?:主動|熱心|專注|有禮|誠實|遵守|勇於)/.test(clause);
   if(neg&&r.goal){goals.push(r.goal);if(r.dim!==null)goalDims.add(r.dim);found=true;if(r.dim!==null&&scores[r.dim]===5)conflicts.push('補充觀察與'+dims[r.dim]+'滿分並存，請核對。');}
   else if(pos&&r.good){positives.push(r.good);if(r.dim!==null)positiveDims.add(r.dim);found=true;if(r.dim!==null&&scores[r.dim]<=2&&scores[r.dim]>=1)conflicts.push('補充觀察與'+dims[r.dim]+'低分並存，請核對。');}
