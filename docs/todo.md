@@ -11,6 +11,8 @@
 
 ## 調度紀錄（2026-12-11，最新；取代下方較早派工表）
 
+> **換電腦交接（2026-12-12）**：接手先讀 [handoff-20261212.md](handoff-20261212.md)，內有 PR／Issue 狀態、使用者裁示彙整、待問使用者的問題與工具踩坑。
+
 使用者原話：「評語小幫手開工，檢視所有未完成的issue以及todo.md的事項，完成這個程式」。
 
 盤點（2026-12-11 台北，main 357f87d）：未結 Issue #71、#73、#74（只剩第 10 項＝NLG 盲測）、#83、#84（使用者 12-09 裁示暫不做，不派）。草稿 PR #89～#92 為四份提案，計畫書本 PR 收進 `docs/design/`（NLG3-PLAN.md、UX-AUDIT-20261209.md、IO-BACKUP-PLAN-20261209.md、PERF-PLAN-20261209.md），草稿 PR 關閉；它們夾帶的過時 `docs/handoff-20261129.md` 不收。舊對話「施工C 星等比重」由本次引擎線取代。
@@ -26,7 +28,7 @@
 | --- | --- | --- | --- | --- |
 | 包一 匯出匯入 | #73 收尾：Excel 列高依評語字數（G3）；匯入小項 G5～G8、G12 繁中錯誤訊息 | `export-docs.mjs`、`importers.mjs`、`advanced.mjs`（validBackup） | 步驟 1 已併入 main（PR #95）（分支 `claude/fix-export-import-73-ad2039`）：G3 列高依字數與欄寬計算（本機 Excel 轉 PDF 46 人不切字）；G5 重開對話框清檔；G6 姓名含 `?` 警告；G7 一次列出全部重複座號與列號；G8 還原說明錯在哪、擋同班重複座號、可選 `.txt`；G12 toast 英文錯誤改繁中。測試 `tests/io-gaps.test.mjs`、`tests/io-gaps.py`、`tests/export-docs.test.mjs`。未驗：Mac Excel／Numbers 列高、實機 iOS 剪貼簿 | 無 |
 | 包一 步驟 2 AI 回傳 Excel | 使用者原話（2026-12-11）：「我希望在AI交接命令指名，AI給回的結果是Excel檔案，格式比照我們匯出的完整版格式相同，要有每個學生的五向度成績跟潤飾後的評語」。調度員決定（使用者離開）：交接命令要求回傳 .xlsx，欄位同內部完整 Excel＋資料代碼欄；匯入沿用代碼／座號／字數／覆核驗證；AI 成績與本機不同標「待核對」不預勾不覆寫；保留 TSV 備援 | `handoff.mjs`、`roundtrip.mjs`、`app.mjs`（回傳審查） | 已實作、PR 待審（分支 `claude/ai-return-excel`）：交接指令 2.1.0 要求回傳 .xlsx，工作表 1「正式評語」欄序＝資料代碼＋完整 Excel（評分總表）全部欄位；匯入接受「正式評語」或任何含「資料代碼」欄的工作表（例如直接沿用「評分總表」），欄名列可在標題列下方；五向度與本機不同標「成績與本機不符，待核對」，不預勾、不覆寫。施工者決定：覆核紀錄維持獨立第二工作表「覆核紀錄」，不併入同列——`parseReturnAudit` 與其座號、字數交叉驗證可原封沿用，改動最小，且正式評語表能和完整 Excel 版面一致。測試 `tests/return-excel.test.mjs`、`tests/return-excel.py`。未驗：真實 AI（ChatGPT 等）實際產出的檔案 | 無 |
-| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②施工完成、PR 待審（分支 `claude/engine-perf-ac-f40275`，評語逐字不變，報告 `docs/nlg-baseline/after-step2.*`；瀏覽器實測 444444＋常遲到 約 2.1 s，未達 ≤1.5 s，調度員 12-11 裁示照現況收下）；③④待放行；②b 選擇迴圈剪枝（`deepGenerate` 計分上界剪枝，目標瀏覽器 ≤1.5 s）排在③④之後，做不做由使用者決定 | 每步一個 PR，併入後才做下一步 |
+| 包二 引擎線 | 依序：①五向度一致性全面稽核＋批 0 評測腳本（3125 組合、46 人班級，#74 第 10 項）②效能 A＋C ③批 1 星等比重 ④批 3 措辭池；#71 | `portrait-nlg.mjs`、`engine.mjs`、`deep-nlg.mjs`、`five-rating.mjs`、`scripts/` | ①已併入 main（PR #94）（分支 `claude/engine-five-axis-eval-f40275`；稽核清單 `docs/nlg-baseline/FIVE-AXIS-AUDIT.md`，基準報告 `docs/nlg-baseline/`）；②施工完成、PR 待審（分支 `claude/engine-perf-ac-f40275`，評語逐字不變，報告 `docs/nlg-baseline/after-step2.*`；瀏覽器實測 444444＋常遲到 約 2.1 s，未達 ≤1.5 s，調度員 12-11 裁示照現況收下）；③已完成、PR #102 待使用者抽審文字後併入（`docs/nlg-baseline/samples-step3.md`）；④未開始（交接見分支內 `docs/nlg-baseline/HANDOFF-ENGINE.md`）；②b 選擇迴圈剪枝（`deepGenerate` 計分上界剪枝，目標瀏覽器 ≤1.5 s）排在③④之後，做不做由使用者決定 | 每步一個 PR，併入後才做下一步 |
 | 包三 介面第 1 批 | F13、F1、F2、F6（＝G10 匯出前名單）、F8、F11、F12 | `app.mjs`、`index.html`、`style.css`、DESIGN.md | 已併入 main（PR #96）；設計稿 12-11 定案（`mockups/ux-batch1.html`）；已實作，分支 `claude/ux-batch1-a45f2b` 待調度員審核併入 | — |
 | 包四 備份安全網 | IO-BACKUP 第一批 §3.1～3.3 | `app.mjs`、`advanced.mjs`、`index.html`、`style.css`、設計文件 | 設計稿完成，未實作 | 分支 `claude/backup-safety-net-1d4130`；三項待使用者確認（BACKUP-RESTORE〈8〉），確認後才實作 |
 | 包五 資料版本化與交接最小化 | #84 schemaVersion／穩定向度代號、#83 交接最小資料 | `five-rating.mjs`、`handoff.mjs`、`advanced.mjs`、`roundtrip.mjs`、`app.mjs` | 階段 A 設計稿完成（`docs/design/SCHEMA-HANDOFF-PLAN.md`，分支 `claude/schema-handoff-83-84-1ef5b3`）；Q1～Q4 使用者 2026-12-12 已裁示並寫入設計稿第 3 節，PR #97。階段 B 未開始 | 包一步驟 2、包四併入 main 後，由調度員放行階段 B |
