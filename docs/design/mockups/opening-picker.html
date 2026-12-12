@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開頭句選單設計稿（待確認）</title>
+<style>
+/* 沿用 DESIGN.md tokens，僅淺色。只新增「開頭句列」.opener（兩個下拉＋預覽），其餘沿用既有元件。全部假資料。 */
+:root{--font:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;--page:#dde4e1;--bg:#f3f6f4;--surface:#ffffff;--sunken:#eaf0ed;--ink:#17302b;--ink2:#4b5f59;--line:#dbe3e0;--line2:#bfcbc7;--accent:#14604d;--accent-d:#0e4a3b;--accent-soft:#e2f0ea;--done-fg:#1f6b42;--done-bg:#e0f2e6;--warn-fg:#7d4f0b;--warn-bg:#fff3dc;--r1:6px;--r2:10px;--r3:14px;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.6 var(--font);padding:16px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:20px}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:0}h3{font-size:14px;margin:0}
+p{margin:4px 0}.muted{color:var(--ink2)}
+.sec{background:var(--bg);border:1px solid var(--line2);border-radius:var(--r3);padding:14px;min-width:0}
+.title{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.title h2{font-size:21px}
+.chip{display:inline-flex;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650;white-space:nowrap}
+.chip.done{background:var(--done-bg);color:var(--done-fg)}.chip.warn{background:var(--warn-bg);color:var(--warn-fg)}.chip.soft{background:var(--accent-soft);color:var(--accent-d)}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;min-width:0}
+.card h3{margin-bottom:8px}
+.rate{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;min-height:48px;border-bottom:1px dashed var(--line);font-weight:650}
+.rate:last-child{border-bottom:0}
+.keys{display:flex;gap:6px}
+.lv{width:44px;height:44px;border-radius:var(--r1);display:grid;place-items:center;font-size:16px;font-weight:700;background:var(--sunken);color:var(--ink2)}
+.lv.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink);color:#fff}
+.lv.on[data-v="5"]{background:#16a34a}.lv.on[data-v="4"]{background:#84cc16;color:var(--ink)}.lv.on[data-v="3"]{background:#eab308;color:var(--ink)}.lv.on[data-v="2"]{background:#f97316}.lv.on[data-v="1"]{background:#dc2626}
+.opener{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.opener>span{font-weight:650}
+.opener select{width:100%;min-height:36px;border:1px solid var(--line2);border-radius:var(--r1);background:var(--surface);color:var(--ink);font:inherit;padding:0 8px}
+.opener select:disabled{opacity:.45}
+.opener small{grid-column:2/4;color:var(--ink2);margin-top:-4px}
+.ta{border:1px solid #c5ddd1;border-radius:var(--r2);background:var(--accent-soft);padding:8px 10px;font-size:15px;line-height:1.9;min-height:calc(4 * 1.9em + 18px)}
+.gauge{font-size:12.5px;color:var(--ink2);margin:6px 0}
+.issue{background:var(--warn-bg);color:var(--warn-fg);border-radius:var(--r2);padding:8px 10px;margin:6px 0;font-size:13px}
+.issue:empty{display:none}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:36px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--r1);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;margin-left:auto}
+select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:999px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:639px){body{padding:8px}.sec{padding:10px}.keys{display:grid;grid-template-columns:repeat(5,1fr)}.lv{width:auto}.rate{grid-template-columns:64px 1fr}
+ .opener{grid-template-columns:1fr 1fr}.opener>span{grid-column:1/3}.opener small{grid-column:1/3;margin-top:0}.opener select,.btn{min-height:44px}.btn.pri{margin-left:0}}
+</style></head><body>
+<div class="wrap">
+<header>
+ <h1>開頭句選單設計稿 <span class="chip warn">待確認，尚未實作</span></h1>
+ <p class="muted">位置：「學生評語」卡最上方一列。沒選個性詞時，評語與現在完全一樣。下拉可實際操作；評語內文只是示意，實作時由引擎組句。資料全部虛構。</p>
+</header>
+<main id="secs" class="wrap" style="padding:0"></main>
+</div>
+<script>
+// 詞表與 docs/design/nlg3-wordlist.json 一致（改詞表時兩邊一起改）。[顯示詞, 輸出, 低分提示向度]
+const P={'語料':[['活潑','活潑'],['文靜','文靜'],['隨和','隨和'],['內向','沉穩內斂'],['和善','和善',['禮節']],['樂觀正向','樂觀正向']],
+ '新增':[['開朗','開朗'],['溫和','溫和',['禮節']],['熱情','熱情'],['大方','大方'],['幽默','幽默'],['直率','直率',['禮節']],['謙和','謙和',['禮節']],['敦厚','敦厚',['待人誠信']],['穩重','穩重',['自律自重']],['認真','認真',['整潔習慣','班級服務','自律自重']]]};
+// [顯示詞, 輸出, 接法, 低分提示向度]
+const T={'人際':[['愛交流','愛交流',''],['好交友','好交友',''],['親切','親切','又',['禮節']],['友善','友善','又',['禮節']]],
+ '想法':[['有主見','有主見',''],['有想法','有想法',''],['想法獨特','有巧思','']],
+ '潛力':[['有潛力','有潛力',''],['表現穩定','表現穩定','且',['*']],['樂觀正向','樂觀正向','又']],
+ '再補（第四群）':[['踏實','踏實','又',['自律自重']],['細心','細心','又',['整潔習慣']],['有責任感','有責任感','',['班級服務','自律自重']],['熱心','熱心','又',['班級服務']],['有耐心','有耐心','',['禮節']]]};
+const BLOCK=[['樂觀正向','樂觀正向'],['熱情','熱心'],['和善','友善']];
+const DIMS=['整潔習慣','禮節','班級服務','待人誠信','自律自重'];
+const find=(g,w)=>Object.values(g).flat().find(x=>x[0]===w);
+const BODY={good:['熱心投入班級事務，待人有禮且應對得宜，期許能養成主動整理的習慣。','熱心投入班級事務，待人有禮且應對得宜，期許能養成隨手整理座位的習慣。','能熱心投入班級事務，待人有禮且應對得宜，期許能養成隨手整理座位與周遭的好習慣。'],
+ low:['願意嘗試參與班級事務；期許能培養自我管理習慣，也希望能主動完成整潔工作。','願意嘗試參與班級事務；期許能培養規律的自我管理習慣，也希望能主動完成整潔工作。','願意嘗試參與班級事務；期許能培養規律的作息與自我管理，也希望能更主動完成分內的整潔工作。']};
+const NONE={good:'平日主動維護環境整潔，待人有禮且應對得宜，熱心投入班級事務，期許能持續保持自律與自我要求。',low:'願意嘗試參與班級事務；期許能培養自我管理習慣，也希望能主動完成分內的整潔工作。'};
+function open(p,t){if(!p)return '';const a=find(P,p),b=t&&find(T,t);if(!b)return '個性'+a[1];if(p==='內向'&&t==='表現穩定')return '內向但表現穩定';return a[1]+b[2]+b[1];}
+function text(p,t,kind){if(!p)return NONE[kind];const o=open(p,t)+'，',all=BODY[kind].map(b=>o+b);return all.find(s=>s.length>=42&&s.length<=50)||all[0];}
+function warn(p,t,scores){const avg=scores.reduce((a,b)=>a+b)/5;const hit=[];
+ for(const w of [p&&find(P,p),t&&find(T,t)]){if(!w)continue;const dims=(w.length>3||w[2]?.map?w[w.length-1]:null);if(!Array.isArray(dims))continue;
+  if(dims[0]==='*'){if(avg<2.75)hit.push('「'+w[0]+'」與偏低的整體評分並讀可能矛盾');continue;}
+  const low=dims.filter(d=>scores[DIMS.indexOf(d)]<=2);if(low.length)hit.push('「'+w[0]+'」與'+low.join('、')+' '+Math.min(...low.map(d=>scores[DIMS.indexOf(d)]))+' 分並讀可能矛盾');}
+ return hit.length?hit.join('；')+'，請核對。':'';}
+const opts=(g,sel,skip)=>Object.entries(g).map(([k,l])=>'<optgroup label="'+k+'">'+l.filter(x=>!skip?.(x[0])).map(x=>'<option'+(x[0]===sel?' selected':'')+'>'+x[0]+'</option>').join('')+'</optgroup>').join('');
+const STATES=[
+ {id:'s1',h:'① 預設：不加開頭句',note:'兩個下拉都是空的；特質詞在選了個性詞後才能選。',no:1,name:'範例甲',s:[5,4,4,4,4],p:'',t:''},
+ {id:'s2',h:'② 選了「活潑＋愛交流」',note:'開頭句算 1 個優點分句，整則仍最多 4 分句、42～50 字。',no:2,name:'範例乙',s:[3,4,5,4,4],p:'活潑',t:'愛交流'},
+ {id:'s3',h:'③ 內向的正向寫法',note:'「內向＋表現穩定」保留「內向但表現穩定」；其他組合寫「沉穩內斂」。',no:3,name:'範例丙',s:[4,4,3,4,4],p:'內向',t:'表現穩定'},
+ {id:'s4',h:'④ 低星等的提醒（可照樣使用）',note:'仍保留一句行為或態度肯定；詞和低分向度衝突時只提醒，不阻擋。',no:4,name:'範例丁',s:[2,3,3,3,2],p:'穩重',t:'有責任感'}];
+const secs=document.getElementById('secs');
+for(const st of STATES){
+ const el=document.createElement('section');el.className='sec';el.id=st.id;
+ const star=(st.s.reduce((a,b)=>a+b)/5).toFixed(1);
+ el.innerHTML='<h2>'+st.h+'</h2><p class="muted">'+st.note+'</p><div class="title"><h2>'+st.no+'　'+st.name+'</h2><span class="chip done">已評</span><span class="chip soft">★ '+star+'</span></div><div class="cards"><div class="card"><h3>評分</h3>'+DIMS.map((d,i)=>'<div class="rate">'+d+'<div class="keys">'+[5,4,3,2,1].map(v=>'<span class="lv'+(st.s[i]===v?' on':'')+'" data-v="'+v+'">'+v+'</span>').join('')+'</div></div>').join('')+'</div>'+
+ '<div class="card"><h3>學生評語</h3><div class="opener"><span>開頭句</span><select class="p" aria-label="個性詞"></select><select class="t" aria-label="特質詞（可不選）"></select><small></small></div><div class="ta" aria-live="polite"></div><div class="gauge"></div><div class="issue" role="alert"></div><div class="actions"><button class="btn">重新生成</button><button class="btn">其他寫法</button><button class="btn">更多 ▾</button><button class="btn pri">複製評語</button></div></div></div>';
+ secs.append(el);
+ const ps=el.querySelector('.p'),ts=el.querySelector('.t'),kind=Number(star)<2.75?'low':'good';
+ const draw=(p,t)=>{
+  ps.innerHTML='<option value="">個性詞：不加</option>'+opts(P,p);
+  ts.innerHTML='<option value="">特質詞：不選</option>'+opts(T,t,w=>BLOCK.some(([a,b])=>a===p&&b===w));ts.disabled=!p;
+  const c=text(p,t,kind);el.querySelector('.ta').textContent=c;
+  el.querySelector('.gauge').textContent='字數 '+c.length+'　'+(c.length>=42&&c.length<=50?'合格':'需 42～50');
+  el.querySelector('small').textContent=p?'開頭句：'+open(p,t):'不選就維持原本的評語。';
+  el.querySelector('.issue').textContent=warn(p,t,st.s);
+ };
+ ps.onchange=()=>draw(ps.value,ps.value?ts.value:'');ts.onchange=()=>draw(ps.value,ts.value);
+ draw(st.p,st.t);
+}
+</script></body></html>
