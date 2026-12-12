@@ -20,7 +20,7 @@ function save(){if(storageBlocked){$('saved').textContent='本機資料異常，
  if(full&&db.handoffBatches?.length>10){db.handoffBatches=db.handoffBatches.slice(-10);try{const out=JSON.stringify(db);localStorage.setItem(key,out);lastRaw=out;$('saved').textContent='✓ 已儲存；瀏覽器儲存空間不足，已自動清掉較舊的交接檔記錄';return true;}catch{}}
  $('saved').textContent=full?'瀏覽器儲存空間已滿，這次的變更沒有存下；請先「下載完整 JSON 備份」，再到「歷史與風格」刪除不需要的歷史評語':'儲存失敗，請立即備份';return false;}}
 // Another tab/window wrote the same key: never overwrite it with this tab's stale memory (issue #37).
-function warnConflict(){const first=!$('saved').dataset.conflict;$('saved').dataset.conflict='1';$('saved').textContent='⚠ 已暫停儲存';$('saved').classList.add('paused');if(first){conflictBase=fingerprintOfRaw(lastRaw);toast('資料已在其他分頁更新，為避免覆蓋已暫停儲存');}renderConflictBar();renderBackupBadge();}
+function warnConflict(){const first=!$('saved').dataset.conflict;$('saved').dataset.conflict='1';$('saved').textContent='⚠ 已暫停儲存';$('saved').classList.add('paused');if(first){conflictBase=fingerprintOfRaw(lastRaw);toast('資料已在其他分頁更新，為避免覆蓋已暫停儲存');}renderConflictBar();setTimeout(renderConflictBar);/* 呼叫端存檔失敗後可能復原資料，下一輪再算一次能否重新載入 */renderBackupBadge();}
 function showSaved(){$('saved').innerHTML='<span>✓ 已儲存<span class="long">於此瀏覽器</span></span>';}
 // 衝突提示條：本分頁在暫停儲存後還有沒下載過的修改時，不給重新載入。
 let conflictBase=null,downloadedHash=null,downloadedName='';
