@@ -41,4 +41,7 @@ node scripts/nlg-eval.mjs --label <名稱> [--seed 20261211] [--out docs/nlg-bas
 
 - `baseline-c9fe2fd.*`：main `c9fe2fd`（app 1.15.7、portrait 3.1.0）的現況基準。
 - `after-step1.*`：引擎線步驟 1（五向度稽核修正）之後。
+- `after-step2.*`：步驟 2（效能）之後，評語與步驟 1 逐字相同。
+- `after-step3.*`：步驟 3（星等比重，批 1）之後。總表多一欄「超過 4 分句」。
+- `samples-step3.md`：步驟 3 前後對照樣本 24 組（合成資料），供使用者抽審。
 - `FIVE-AXIS-AUDIT.md`：五向度一致性稽核清單。
