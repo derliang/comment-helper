@@ -44,4 +44,6 @@ node scripts/nlg-eval.mjs --label <名稱> [--seed 20261211] [--out docs/nlg-bas
 - `after-step2.*`：步驟 2（效能）之後，評語與步驟 1 逐字相同。
 - `after-step3.*`：步驟 3（星等比重，批 1）之後。總表多一欄「超過 4 分句」。
 - `samples-step3.md`：步驟 3 前後對照樣本 24 組（合成資料），供使用者抽審。
+- `after-step4.*`：步驟 4（措辭池擴充，批 3）之後。
+- `samples-step4.md`：步驟 4 前後對照樣本 23 組（合成資料），供使用者抽審。
 - `FIVE-AXIS-AUDIT.md`：五向度一致性稽核清單。

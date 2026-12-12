@@ -1,0 +1,1656 @@
+{
+ "meta": {
+  "label": "after-step4",
+  "commit": "1736239",
+  "app": "1.16.0",
+  "portrait": "3.3.0",
+  "legacyNlg": "2.8.1",
+  "seed": 20261211,
+  "node": "v24.22.3",
+  "layers": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "coldMs": 10.8,
+  "elapsedMs": 6058,
+  "contentHash": "2675fd36c903bcc4"
+ },
+ "layers": {
+  "A": {
+   "name": "A 同分極端",
+   "count": 5,
+   "generated": 5,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 5,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 0,
+    "rate": 0
+   },
+   "signatures": {
+    "distinct": 3,
+    "entropyBits": 1.52,
+    "maxShare": 40
+   },
+   "openings": {
+    "distinct": 5,
+    "maxShare": 20,
+    "top": [
+     {
+      "v": "日常言行誠懇",
+      "n": 1
+     },
+     {
+      "v": "主動承擔班級",
+      "n": 1
+     },
+     {
+      "v": "保有願意嘗試",
+      "n": 1
+     },
+     {
+      "v": "能參與並配合",
+      "n": 1
+     },
+     {
+      "v": "願意一步步嘗",
+      "n": 1
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 5,
+    "maxShare": 20,
+    "top": [
+     {
+      "v": "物歸原位的習慣。",
+      "n": 1
+     },
+     {
+      "v": "活安排更有條理。",
+      "n": 1
+     },
+     {
+      "v": "活空間更加舒適。",
+      "n": 1
+     },
+     {
+      "v": "與學習井然有序。",
+      "n": 1
+     },
+     {
+      "v": "遭環境更加整齊。",
+      "n": 1
+     }
+    ]
+   },
+   "stock": {
+    "density": 0,
+    "count": 0,
+    "top": []
+   },
+   "starConsistency": {
+    "checked": 5,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 2,
+    "examples": []
+   },
+   "uniformPriority": [
+    {
+     "scores": "11111",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "22222",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "44444",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "55555",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    }
+   ],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 1,
+    "rawExamples": [
+     "22222：主動完成整潔工作"
+    ]
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 0,
+    "missingCoverage": 0,
+    "reviewRequired": 0
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "timing": {
+    "totalMs": 14,
+    "medianMs": 2.7,
+    "p95Ms": 3.6,
+    "maxMs": 3.6
+   }
+  },
+  "B": {
+   "name": "B 平均星等分層",
+   "count": 40,
+   "generated": 40,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 40,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 0,
+    "rate": 0
+   },
+   "signatures": {
+    "distinct": 21,
+    "entropyBits": 4.08,
+    "maxShare": 15
+   },
+   "openings": {
+    "distinct": 32,
+    "maxShare": 7.5,
+    "top": [
+     {
+      "v": "主動承擔班級",
+      "n": 3
+     },
+     {
+      "v": "生活規律且自",
+      "n": 2
+     },
+     {
+      "v": "言行始終誠實",
+      "n": 2
+     },
+     {
+      "v": "待人接物禮貌",
+      "n": 2
+     },
+     {
+      "v": "能嚴守規範並",
+      "n": 2
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 21,
+    "maxShare": 15,
+    "top": [
+     {
+      "v": "中發揮更多助益。",
+      "n": 6
+     },
+     {
+      "v": "的空間清爽宜人。",
+      "n": 4
+     },
+     {
+      "v": "活空間更加舒適。",
+      "n": 4
+     },
+     {
+      "v": "際往來更加踏實。",
+      "n": 3
+     },
+     {
+      "v": "人相處更為自在。",
+      "n": 2
+     }
+    ]
+   },
+   "stock": {
+    "density": 3.39,
+    "count": 5,
+    "top": [
+     {
+      "v": "中發揮更多助",
+      "n": 6
+     },
+     {
+      "v": "在團體中發揮",
+      "n": 6
+     },
+     {
+      "v": "發揮更多助益",
+      "n": 6
+     },
+     {
+      "v": "團體中發揮更",
+      "n": 6
+     },
+     {
+      "v": "體中發揮更多",
+      "n": 6
+     }
+    ]
+   },
+   "starConsistency": {
+    "checked": 40,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 16,
+    "examples": []
+   },
+   "uniformPriority": [],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 5,
+    "rawExamples": [
+     "35555：熱心投入班級事務",
+     "54555：熱心投入班級事務"
+    ]
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 0,
+    "missingCoverage": 0,
+    "reviewRequired": 0
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "timing": {
+    "totalMs": 89,
+    "medianMs": 2.1,
+    "p95Ms": 4,
+    "maxMs": 4.3
+   }
+  },
+  "C": {
+   "name": "C 全 3125 組合（實際生成）",
+   "count": 3125,
+   "generated": 3125,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 3125,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 3,
+    "rate": 0.1
+   },
+   "signatures": {
+    "distinct": 39,
+    "entropyBits": 4.72,
+    "maxShare": 9.6
+   },
+   "openings": {
+    "distinct": 105,
+    "maxShare": 3.87,
+    "top": [
+     {
+      "v": "言行始終誠實",
+      "n": 121
+     },
+     {
+      "v": "熱心投入班級",
+      "n": 121
+     },
+     {
+      "v": "自我要求高且",
+      "n": 112
+     },
+     {
+      "v": "生活上能自律",
+      "n": 101
+     },
+     {
+      "v": "對環境整潔十",
+      "n": 96
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 112,
+    "maxShare": 6.3,
+    "top": [
+     {
+      "v": "體多盡一份心力。",
+      "n": 197
+     },
+     {
+      "v": "信成為個人特質。",
+      "n": 175
+     },
+     {
+      "v": "己贏得更多信賴。",
+      "n": 150
+     },
+     {
+      "v": "際往來更加踏實。",
+      "n": 139
+     },
+     {
+      "v": "中發揮更多助益。",
+      "n": 125
+     }
+    ]
+   },
+   "stock": {
+    "density": 0,
+    "count": 0,
+    "top": []
+   },
+   "starConsistency": {
+    "checked": 3125,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 1007,
+    "examples": []
+   },
+   "uniformPriority": [
+    {
+     "scores": "11111",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "22222",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "44444",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "55555",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    }
+   ],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 879,
+    "rawExamples": [
+     "24111：待人有禮",
+     "15111：待人有禮"
+    ]
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 0,
+    "missingCoverage": 0,
+    "reviewRequired": 0
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "timing": {
+    "totalMs": 4590,
+    "medianMs": 1.4,
+    "p95Ms": 2.3,
+    "maxMs": 8
+   },
+   "byBand": [
+    {
+     "band": "≥4.5",
+     "count": 21,
+     "unavailable": 0,
+     "fallback": 0,
+     "star": 100
+    },
+    {
+     "band": "3.25～4.5",
+     "count": 986,
+     "unavailable": 0,
+     "fallback": 0,
+     "star": 100
+    },
+    {
+     "band": "2.75～3.25",
+     "count": 1111,
+     "unavailable": 0,
+     "fallback": 0,
+     "star": 100
+    },
+    {
+     "band": "1.75～2.75",
+     "count": 951,
+     "unavailable": 0,
+     "fallback": 0,
+     "star": 100
+    },
+    {
+     "band": "<1.75",
+     "count": 56,
+     "unavailable": 0,
+     "fallback": 0,
+     "star": 100
+    }
+   ]
+  },
+  "D": {
+   "name": "D 觀察組合",
+   "count": 60,
+   "generated": 60,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 60,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 1,
+    "rate": 1.67
+   },
+   "signatures": {
+    "distinct": 23,
+    "entropyBits": 4.28,
+    "maxShare": 10
+   },
+   "openings": {
+    "distinct": 42,
+    "maxShare": 8.33,
+    "top": [
+     {
+      "v": "能仔細完成學",
+      "n": 5
+     },
+     {
+      "v": "生活規律且自",
+      "n": 3
+     },
+     {
+      "v": "班級事務能盡",
+      "n": 3
+     },
+     {
+      "v": "對環境整潔十",
+      "n": 3
+     },
+     {
+      "v": "主動承擔班級",
+      "n": 2
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 31,
+    "maxShare": 10,
+    "top": [
+     {
+      "v": "中發揮更多助益。",
+      "n": 6
+     },
+     {
+      "v": "活空間更加舒適。",
+      "n": 6
+     },
+     {
+      "v": "信成為個人特質。",
+      "n": 4
+     },
+     {
+      "v": "體多盡一份心力。",
+      "n": 4
+     },
+     {
+      "v": "己贏得更多信賴。",
+      "n": 3
+     }
+    ]
+   },
+   "stock": {
+    "density": 0,
+    "count": 0,
+    "top": []
+   },
+   "starConsistency": {
+    "checked": 5,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 3,
+    "examples": []
+   },
+   "uniformPriority": [],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 0,
+    "rawExamples": []
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 55,
+    "missingCoverage": 0,
+    "reviewRequired": 52
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "timing": {
+    "totalMs": 127,
+    "medianMs": 1.9,
+    "p95Ms": 4.1,
+    "maxMs": 6.9
+   },
+   "byCategory": [
+    {
+     "cat": "正向行為",
+     "count": 15,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 1.8
+    },
+    {
+     "cat": "負向行為",
+     "count": 12,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 2.2
+    },
+    {
+     "cat": "個性描述",
+     "count": 16,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 1.8
+    },
+    {
+     "cat": "泛用期許",
+     "count": 13,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 2.3
+    },
+    {
+     "cat": "未知",
+     "count": 11,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 2.3
+    },
+    {
+     "cat": "矛盾",
+     "count": 7,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 2.4
+    },
+    {
+     "cat": "單次事件",
+     "count": 12,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 2.3
+    },
+    {
+     "cat": "過去式",
+     "count": 10,
+     "fallback": 0,
+     "unavailable": 0,
+     "missingCoverage": 0,
+     "medianMs": 1.8
+    }
+   ]
+  },
+  "E1": {
+   "name": "E1 同分整班（46 人全 33333）",
+   "count": 46,
+   "generated": 46,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 46,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 0,
+    "rate": 0
+   },
+   "signatures": {
+    "distinct": 25,
+    "entropyBits": 4.42,
+    "maxShare": 8.7
+   },
+   "openings": {
+    "distinct": 22,
+    "maxShare": 10.87,
+    "top": [
+     {
+      "v": "待人接物大致",
+      "n": 5
+     },
+     {
+      "v": "日常言行大致",
+      "n": 4
+     },
+     {
+      "v": "平時應對尚稱",
+      "n": 3
+     },
+     {
+      "v": "待人處事大致",
+      "n": 3
+     },
+     {
+      "v": "大致能配合班",
+      "n": 2
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 21,
+    "maxShare": 8.7,
+    "top": [
+     {
+      "v": "我管理更為穩健。",
+      "n": 4
+     },
+     {
+      "v": "的態度更加扎實。",
+      "n": 4
+     },
+     {
+      "v": "活安排更有條理。",
+      "n": 4
+     },
+     {
+      "v": "與學習井然有序。",
+      "n": 4
+     },
+     {
+      "v": "的步調更加從容。",
+      "n": 3
+     }
+    ]
+   },
+   "stock": {
+    "density": 6.27,
+    "count": 8,
+    "top": [
+     {
+      "v": "日常言行大致",
+      "n": 7
+     },
+     {
+      "v": "自我管理習慣",
+      "n": 7
+     },
+     {
+      "v": "定的自我管理",
+      "n": 7
+     },
+     {
+      "v": "的自我管理習",
+      "n": 7
+     },
+     {
+      "v": "能培養穩定的",
+      "n": 7
+     },
+     {
+      "v": "培養穩定的自",
+      "n": 7
+     },
+     {
+      "v": "養穩定的自我",
+      "n": 7
+     },
+     {
+      "v": "穩定的自我管",
+      "n": 7
+     }
+    ]
+   },
+   "starConsistency": {
+    "checked": 46,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 0,
+    "examples": []
+   },
+   "uniformPriority": [
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    },
+    {
+     "scores": "33333",
+     "goal": "自律自重",
+     "expected": "自律自重",
+     "ok": true
+    }
+   ],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 0,
+    "rawExamples": []
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 0,
+    "missingCoverage": 0,
+    "reviewRequired": 0
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "similarity": {
+    "pairs": 1035,
+    "over060": 0,
+    "over078": 0
+   },
+   "timing": {
+    "totalMs": 190,
+    "medianMs": 3.8,
+    "p95Ms": 7.5,
+    "maxMs": 8.8,
+    "firstThirdMs": 37,
+    "lastThirdMs": 91
+   },
+   "maxHistorySimilarity": null
+  },
+  "E2": {
+   "name": "E2 混合班（46 人，分布 1:4／2:10／3:26／4:38／5:22）",
+   "count": 46,
+   "generated": 46,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 46,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 0,
+    "rate": 0
+   },
+   "signatures": {
+    "distinct": 23,
+    "entropyBits": 4.22,
+    "maxShare": 13.04
+   },
+   "openings": {
+    "distinct": 40,
+    "maxShare": 4.35,
+    "top": [
+     {
+      "v": "生活上能自律",
+      "n": 2
+     },
+     {
+      "v": "言行始終誠實",
+      "n": 2
+     },
+     {
+      "v": "待人有禮且應",
+      "n": 2
+     },
+     {
+      "v": "待人接物禮貌",
+      "n": 2
+     },
+     {
+      "v": "為人正直且處",
+      "n": 2
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 39,
+    "maxShare": 4.35,
+    "top": [
+     {
+      "v": "中發揮更多助益。",
+      "n": 2
+     },
+     {
+      "v": "此相處更加融洽。",
+      "n": 2
+     },
+     {
+      "v": "的空間清爽宜人。",
+      "n": 2
+     },
+     {
+      "v": "的態度更加扎實。",
+      "n": 2
+     },
+     {
+      "v": "活安排更有條理。",
+      "n": 2
+     }
+    ]
+   },
+   "stock": {
+    "density": 0,
+    "count": 0,
+    "top": []
+   },
+   "starConsistency": {
+    "checked": 46,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 1,
+    "examples": []
+   },
+   "uniformPriority": [],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 13,
+    "rawExamples": [
+     "24444：主動完成整潔工作",
+     "44253：更主動參與班級事務"
+    ]
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 0,
+    "missingCoverage": 0,
+    "reviewRequired": 0
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "similarity": {
+    "pairs": 1035,
+    "over060": 0,
+    "over078": 0
+   },
+   "timing": {
+    "totalMs": 151,
+    "medianMs": 2.9,
+    "p95Ms": 5.8,
+    "maxMs": 11.6,
+    "firstThirdMs": 29,
+    "lastThirdMs": 73
+   },
+   "maxHistorySimilarity": null
+  },
+  "E3": {
+   "name": "E3 有歷史評語的混合班（歷史 105 則）",
+   "count": 46,
+   "generated": 46,
+   "unavailable": 0,
+   "unavailableExamples": [],
+   "compliance": {
+    "count": 46,
+    "rate": 100
+   },
+   "forbidden": {
+    "count": 0,
+    "examples": []
+   },
+   "retiredAxis": {
+    "count": 0,
+    "examples": []
+   },
+   "grammar": [
+    {
+     "id": "也＋向度名詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "也生活上／也平日",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "疊字詞",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "連續標點",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "重複句尾套語",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "雙重期許開頭",
+     "count": 0,
+     "examples": []
+    },
+    {
+     "id": "字尾非句號",
+     "count": 0,
+     "examples": []
+    }
+   ],
+   "exactDuplicates": {
+    "count": 0,
+    "rate": 0
+   },
+   "signatures": {
+    "distinct": 26,
+    "entropyBits": 4.46,
+    "maxShare": 10.87
+   },
+   "openings": {
+    "distinct": 33,
+    "maxShare": 6.52,
+    "top": [
+     {
+      "v": "待人真誠且信",
+      "n": 3
+     },
+     {
+      "v": "平日主動維護",
+      "n": 2
+     },
+     {
+      "v": "自我要求高且",
+      "n": 2
+     },
+     {
+      "v": "言談舉止得體",
+      "n": 2
+     },
+     {
+      "v": "服務班級積極",
+      "n": 2
+     }
+    ]
+   },
+   "endings": {
+    "distinct": 38,
+    "maxShare": 6.52,
+    "top": [
+     {
+      "v": "分內的班級工作。",
+      "n": 3
+     },
+     {
+      "v": "自然的生活習慣。",
+      "n": 2
+     },
+     {
+      "v": "我管理更為穩健。",
+      "n": 2
+     },
+     {
+      "v": "的步調更加從容。",
+      "n": 2
+     },
+     {
+      "v": "級增添一份助力。",
+      "n": 2
+     }
+    ]
+   },
+   "stock": {
+    "density": 0,
+    "count": 0,
+    "top": []
+   },
+   "starConsistency": {
+    "checked": 46,
+    "rate": 100,
+    "lowStarWithoutPraise": 0,
+    "lowStarChecked": 1,
+    "examples": []
+   },
+   "uniformPriority": [],
+   "fabricatedNoNote": {
+    "count": 0,
+    "examples": [],
+    "rawPhraseHits": 12,
+    "rawExamples": [
+     "45453：待人有禮",
+     "54253：待人誠懇"
+    ]
+   },
+   "fallback": {
+    "count": 0,
+    "rate": 0,
+    "reasons": []
+   },
+   "observation": {
+    "withNote": 0,
+    "missingCoverage": 0,
+    "reviewRequired": 0
+   },
+   "clauseLimit": {
+    "max": 4,
+    "over4": 0
+   },
+   "auditFailed": 0,
+   "similarity": {
+    "pairs": 1035,
+    "over060": 0,
+    "over078": 0
+   },
+   "timing": {
+    "totalMs": 445,
+    "medianMs": 8.7,
+    "p95Ms": 15.3,
+    "maxMs": 17,
+    "firstThirdMs": 117,
+    "lastThirdMs": 172
+   },
+   "maxHistorySimilarity": 0.519
+  }
+ }
+}
