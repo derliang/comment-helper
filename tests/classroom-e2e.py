@@ -50,6 +50,8 @@ def run(browser, url, tmp, mobile):
         expect(page.locator('.row')).to_have_count(46)
         expect(page.locator('#progressText')).to_contain_text('29 / 46')
         width_ok()
+        # 匯入完會停在第一位；窄螢幕此時在詳情頁，先回名單
+        if page.locator('[data-back]').is_visible(): page.locator('[data-back]').click()
         page.locator('[data-seg="doing"]').click()
         expect(page.locator('.row')).to_have_count(1)
         page.locator('[data-seg="all"]').click()
