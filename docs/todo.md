@@ -13,6 +13,8 @@
 | 項目 | 需要誰 | 說明 |
 | --- | --- | --- |
 | #74 第 10 項：NLG 人評盲測 | 使用者 | 進行中（2026-12-14）：對話 `local_003c9edd`，結果將寫在 `design/NLG-BLINDTEST.md`；自動評測見 [nlg-baseline/after-v1.18.md](nlg-baseline/after-v1.18.md) |
+| 擴充語意庫與評語結構（使用者 2026-12-14 要求） | 施工者 | 待開工（19:00 後）：對話 `local_56bef940`；併入前讓使用者抽審樣本 |
+| 代驗 Bug #109–#113 | 施工者 | 待開工（19:00 後）：對話 `local_12ebd17d`；#113 使用者 2026-12-14 裁示匯出欄序改為學號、座號、姓名 |
 | T1 真實班級與多 AI 格式驗收、實機 iOS | 使用者 | 合成資料與 CI 的 WebKit 測不到 |
 | T2、T3、R2 介面驗收 | 代驗中（2026-12-14） | 對話 `local_7152e04c`，記錄將寫在 `archive/VERIFY-v1.18.0.md`。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
 | 介面第 3 批 F4、F9 | 使用者決定 | 2026-12-12 裁示這次不做；見 [design/UX-AUDIT-20261209.md](design/UX-AUDIT-20261209.md) |
