@@ -140,6 +140,10 @@ export const OPENER_TRAITS=Object.freeze([
  ['有耐心','有耐心','','check',[2],'第四群']]);
 const blockedPairs=new Set(["樂觀正向|樂觀正向", "熱情|熱心", "和善|友善"]);
 export const openerAllowed=(p,t)=>!blockedPairs.has(p+'|'+t);
+// 匯入的評語若以某組開頭句起頭，反推回選詞（Excel 沒有開頭句欄位）；認不出回 null。
+export function openerFromComment(comment){const text=String(comment??'');
+ for(const [p] of OPENER_PERSONALITY)for(const t of ['',...OPENER_TRAITS.map(x=>x[0])]){const head=openingText({p,t});if(head&&text.startsWith(head+'，'))return {p,t};}
+ return null;}
 export function openingText(opener){const a=OPENER_PERSONALITY.find(x=>x[0]===opener?.p);if(!a)return '';
  const b=OPENER_TRAITS.find(x=>x[0]===opener.t&&openerAllowed(a[0],x[0]));if(!b)return '個性'+a[1];
  return a[0]==='內向'&&b[0]==='表現穩定'?'內向但表現穩定':a[1]+b[2]+b[1];}
