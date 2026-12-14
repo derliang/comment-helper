@@ -59,6 +59,20 @@ with sync_playwright() as p:
     page.locator('[data-group=must] [data-audit-id]').first.click()
     expect(page.locator('#auditDialog')).to_be_hidden(); expect(page.locator('.student.open .name')).to_have_text('範例乙02')
 
+    # F7：手機由詳情回名單時，停在目前這位且有高亮
+    m = browser.new_page(viewport={'width': 375, 'height': 667})
+    m.on('pageerror', lambda e: errors.append(str(e))); m.on('dialog', lambda d: d.accept())
+    m.goto(base)
+    m.locator('#menuTools summary').click(); m.locator('#importBtn').click()
+    m.locator('#rosterText').fill('\n'.join(f'{i:02d} 合成學生{i:02d}' for i in range(1, 41)))
+    m.locator('#applyImport').click(); expect(m.locator('.row')).to_have_count(40)
+    m.locator('.row').nth(30).click(); expect(m.locator('.student.open .name')).to_have_text('合成學生31')
+    m.locator('[data-back]').click()
+    cur = m.locator('.row[aria-current=true]'); expect(cur).to_contain_text('合成學生31')
+    box = cur.bounding_box()
+    assert box['y'] >= 52 and box['y'] + box['height'] <= 667 - 56, box
+    m.close()
+
     assert not errors, errors
     browser.close()
 server.shutdown()
