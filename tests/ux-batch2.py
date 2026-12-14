@@ -47,6 +47,18 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': size[0], 'height': size[1]})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), size
 
+    # F5：檢查評語分三組，已通過預設收合，可直接點名字前往
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    page.locator('#rail [data-goto="2"]').click(); expect(page.locator('#auditDialog')).to_be_visible()
+    expect(page.locator('#auditSummary')).to_contain_text('必須處理 5 位')
+    expect(page.locator('[data-group=must] > summary')).to_have_text('必須處理（5 位）')
+    expect(page.locator('[data-group=must]')).to_have_attribute('open', '')
+    ok = page.locator('[data-group=advise], [data-group=passed]')
+    expect(ok.locator('.audit-row')).to_have_count(1)
+    if page.locator('[data-group=passed]').count(): assert page.locator('[data-group=passed]').get_attribute('open') is None
+    page.locator('[data-group=must] [data-audit-id]').first.click()
+    expect(page.locator('#auditDialog')).to_be_hidden(); expect(page.locator('.student.open .name')).to_have_text('範例乙02')
+
     assert not errors, errors
     browser.close()
 server.shutdown()

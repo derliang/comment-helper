@@ -189,13 +189,15 @@ function renderStyleMetrics(p){
  const s=p.structure;
  $('styleMetrics').innerHTML=[['教師樣本',p.count+' 則'],['平均字數',p.features.averageLength+' 字'],['平均句段',s?s.clauses.toFixed(1):'—'],['分號使用',s?Math.round(s.semicolon*100)+'%':'—']].map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>').join('');
 }
-$('auditBtn').onclick=()=>{
- const p=project(),rows=classReview(p.students,db.history,db.projects);
- const done=rows.filter(x=>x.complete&&x.hasComment&&!x.stale&&!x.pending&&!x.hard.length).length;
- $('auditSummary').textContent='可下載的正式評語 '+done+' / '+rows.length+' 位；尚未評分完整 '+rows.filter(x=>!x.complete).length+' 位；有待核對 '+rows.filter(x=>x.hard.length||x.advisory.length||x.matches.length).length+' 位';
- $('auditRows').innerHTML=rows.map(x=>'<div class="audit-row"><button data-audit-id="'+esc(x.id)+'">'+esc(x.seat+'　'+x.name)+'</button><div><strong>'+(!x.complete?'評分未完成':x.pending?'評語生成中':!x.hasComment?'尚無評語':x.stale?'評語待更新':x.hard.length?'硬性檢查未通過':'已完成')+'</strong><p>'+esc([...(x.generationError?[x.generationError]:[]),...x.hard,...x.advisory,...(x.matches.length?['有 '+x.matches.length+' 筆相近樣本可核對']:[])].join('；'))+'</p></div></div>').join('')||'<p>本班尚無學生。</p>';
- $('auditDialog').showModal();
-};
+// 檢查評語分三組：必須處理、建議看看、已通過（收合）。「必須處理」＝不會出現在正式下載裡的學生。
+function auditRowHTML(x){return '<div class="audit-row"><button type="button" data-audit-id="'+esc(x.id)+'">'+esc(x.seat+'　'+x.name)+'</button><div><strong>'+(!x.complete?'評分未完成':x.pending?'評語生成中':!x.hasComment?'尚無評語':x.stale?'評語待更新':x.hard.length?'硬性檢查未通過':'已完成')+'</strong><p>'+esc([...(x.generationError?[x.generationError]:[]),...x.hard,...x.advisory,...(x.matches.length?['有 '+x.matches.length+' 筆相近樣本可核對']:[])].join('；'))+'</p></div></div>';}
+$('auditBtn').onclick=()=>{const p=project(),rows=classReview(p.students,db.history,db.projects);
+const must=[],advise=[],passed=[];
+for(const x of rows){const ok=x.complete&&x.hasComment&&!x.stale&&!x.pending&&!x.hard.length;(!ok?must:x.generationError||x.advisory.length||x.matches.length?advise:passed).push(x);}
+$('auditSummary').textContent='可下載的正式評語 '+(advise.length+passed.length)+' / '+rows.length+' 位；必須處理 '+must.length+' 位（尚未評分完整 '+rows.filter(x=>!x.complete).length+' 位）；建議看看 '+advise.length+' 位';
+$('auditRows').innerHTML=[['must','必須處理',must,true],['advise','建議看看',advise,true],['passed','已通過',passed,false]].filter(g=>g[2].length).map(([k,t,list,open])=>'<details class="audit-group" data-group="'+k+'"'+(open?' open':'')+'><summary>'+t+'（'+list.length+' 位）</summary>'+list.map(auditRowHTML).join('')+'</details>').join('')||'<p>本班尚無學生。</p>';
+$('auditDialog').showModal();
+$('auditDialog').scrollTop=0;};
 $('closeAudit').onclick=()=>$('auditDialog').close();
 $('auditRows').onclick=e=>{const b=e.target.closest('[data-audit-id]');if(!b)return;project().open=b.dataset.auditId;mobileView='detail';$('filter').value='all';$('search').value='';$('auditDialog').close();save();render();window.scrollTo(0,0);};
 

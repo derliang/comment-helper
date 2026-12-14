@@ -556,3 +556,7 @@ dialog::backdrop{background:var(--scrim)}
 
 /* 320px 手機：標題列「已儲存＋未備份」不撐出橫向捲動 */
 @media(max-width:360px){.top,.top.has-due{gap:8px;padding:0 10px}.saved .long{display:none}}
+/* 介面第 2 批 F5：檢查評語分組 */
+.audit-group>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.audit-group>summary::before{content:'▸'}
+.audit-group[open]>summary::before{content:'▾'}
