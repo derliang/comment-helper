@@ -548,3 +548,11 @@ dialog::backdrop{background:var(--scrim)}
 #handoffObsRows .class-comment-row{padding:8px}
 #handoffObsRows .class-comment-row.hit{background:var(--warn-bg)}
 #handoffObsRows .class-comment-row .btn{margin-top:6px}
+
+/* 介面第 2 批 F3：主按鈕寫出姓名；窄螢幕改短字樣並可省略 */
+#primaryAct{max-width:22em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pa-short{display:none}
+@media(max-width:639px){#primaryAct{min-width:0;flex-shrink:1}.pa-long{display:none}.pa-short{display:inline}}
+
+/* 320px 手機：標題列「已儲存＋未備份」不撐出橫向捲動 */
+@media(max-width:360px){.top,.top.has-due{gap:8px;padding:0 10px}.saved .long{display:none}}
