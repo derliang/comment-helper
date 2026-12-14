@@ -12,12 +12,11 @@
 
 | 項目 | 需要誰 | 說明 |
 | --- | --- | --- |
-| #74 第 10 項：NLG 人評盲測 | 使用者 | 需老師實際判斷語感；自動評測見 [nlg-baseline/after-v1.18.md](nlg-baseline/after-v1.18.md) |
+| #74 第 10 項：NLG 人評盲測 | 使用者 | 進行中（2026-12-14）：對話 `local_003c9edd`，結果將寫在 `design/NLG-BLINDTEST.md`；自動評測見 [nlg-baseline/after-v1.18.md](nlg-baseline/after-v1.18.md) |
 | T1 真實班級與多 AI 格式驗收、實機 iOS | 使用者 | 合成資料與 CI 的 WebKit 測不到 |
 | T2、T3、R2 介面驗收 | 已代驗（v1.18.0），待修 | 結論「有疑慮」，見 [archive/VERIFY-v1.18.0.md](archive/VERIFY-v1.18.0.md)；Issue #109～#113（#113 需使用者決定匯出欄序）。實體手機與真實資料未驗。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
 | 介面第 3 批 F4、F9 | 使用者決定 | 2026-12-12 裁示這次不做；見 [design/UX-AUDIT-20261209.md](design/UX-AUDIT-20261209.md) |
-| 完整版 Excel 匯回另一班時不帶開頭句選詞 | 有需要再做 | 評語本身會帶 |
-| 本機多餘的 git worktree | 施工者 | 不影響 repo 內容 |
+| 完整版 Excel 匯回另一班時不帶開頭句選詞 | 施工中（2026-12-14） | 對話 `local_581a6426`，分支 `excel-opening-choice` |
 
 不排程：雲端帳號與同步、模型微調、校方個資合規審核（README〈尚未承諾的功能〉）。
 
