@@ -1,6 +1,7 @@
 import {newId,seatCompare} from './advanced.mjs';
 import {asFiveSlots} from './five-rating.mjs';
 import {dims,levels,length} from './engine.mjs';
+import {openerFromComment} from './portrait-nlg.mjs';
 const clean=v=>String(v??'').normalize('NFKC').replace(/\s+/g,'').trim();
 const text=v=>String(v??'').trim();
 // Decode an uploaded text file. Excel on zh-TW Windows writes CSV as Big5 (CP950), not UTF-8, and reading that as UTF-8 silently
@@ -48,6 +49,7 @@ export function parseSheet(rows,{allowNames=false,skipped=null}={}){
   o.scores=dims.map((d,j)=>{if(j===0)return null;const k=find([d]);return k>=0?score(r[k]):null;});
   const retired=find(['日常生活表現','日常表現']);if(retired>=0)o.legacyDailyScore=score(r[retired]);
   o.comment=ci>=0?text(r[ci]):'';
+  const opener=openerFromComment(o.comment);if(opener)o.opener=opener;
   if(o.legacyDailyScore!=null&&o.comment){o.manualDraft=true;o.stale=true;o.semanticChecked=false;o.qualityChecked=false;}
   o.note=h.map((v,k)=>/^(性格特點|需要改進的地方|補充觀察|個別觀察|補充資料|備註)$/.test(v)&&text(r[k])?`${v}：${text(r[k])}`:'').filter(Boolean).join('；');
   for(const [k,v] of h.entries())if(/^(學習態度|品格人際|責任自律|潛能特質|情緒應對|學業努力程度)$/.test(v)&&text(r[k]))o.legacy[v]=text(r[k]);
@@ -60,7 +62,7 @@ export function mergeSheets(sheets,{allowNames=false,skipped=null}={}){
   const existing=out.find(x=>r.studentId&&x.studentId?clean(x.studentId).toUpperCase()===clean(r.studentId).toUpperCase():seatKey(x.seat)===seatKey(r.seat)&&clean(x.name)===clean(r.name));
   if(!existing){const clash=out.find(x=>seatKey(x.seat)===seatKey(r.seat));if(clash){const k=seatKey(r.seat);if(!dup.has(k))dup.set(k,[where(clash)]);dup.get(k).push(where(r));continue;}out.push(r);continue;}
    if(clean(existing.name)!==clean(r.name)||seatKey(existing.seat)!==seatKey(r.seat))throw Error('匯入資料身分衝突：'+existing.seat+' '+existing.name+'／'+r.seat+' '+r.name+'，請核對學號與座號');
-  if(skipped){const found=[];existing.scores.forEach((v,i)=>{if(v!=null&&r.scores[i]!=null&&v!==r.scores[i])found.push((dims[i]||'向度'+i)+' '+v+'→'+r.scores[i]);});if(existing.comment&&r.comment&&clean(existing.comment)!==clean(r.comment))found.push('評語不同');if(found.length)(skipped.conflicts??=[]).push(existing.seat+' '+existing.name+'：'+found.join('、')+'（保留先出現的值，後出現的值未採用）');}existing.studentId||=r.studentId;existing.legacyDailyScore??=r.legacyDailyScore;existing.scores=existing.scores.map((v,i)=>v??r.scores[i]);existing.note=append(existing.note,r.note);existing.legacy={...existing.legacy,...r.legacy};if(!existing.comment&&r.comment){existing.comment=r.comment;if(r.stale){existing.stale=true;existing.manualDraft=true;existing.semanticChecked=false;existing.qualityChecked=false;}}
+  if(skipped){const found=[];existing.scores.forEach((v,i)=>{if(v!=null&&r.scores[i]!=null&&v!==r.scores[i])found.push((dims[i]||'向度'+i)+' '+v+'→'+r.scores[i]);});if(existing.comment&&r.comment&&clean(existing.comment)!==clean(r.comment))found.push('評語不同');if(found.length)(skipped.conflicts??=[]).push(existing.seat+' '+existing.name+'：'+found.join('、')+'（保留先出現的值，後出現的值未採用）');}existing.studentId||=r.studentId;existing.legacyDailyScore??=r.legacyDailyScore;existing.scores=existing.scores.map((v,i)=>v??r.scores[i]);existing.note=append(existing.note,r.note);existing.legacy={...existing.legacy,...r.legacy};if(!existing.comment&&r.comment){existing.comment=r.comment;if(r.opener)existing.opener=r.opener;if(r.stale){existing.stale=true;existing.manualDraft=true;existing.semanticChecked=false;existing.qualityChecked=false;}}
  }}
  // 一次列出全部重複座號與列號（#73 G7），老師不必改一個、匯一次、再看下一個。
  if(dup.size)throw Error('匯入名單座號衝突：同一座號有不同學生，請修正後重新匯入（共 '+dup.size+' 組）\n'+[...dup].map(([k,list])=>'座號 '+k+'：'+list.join('、')).join('\n'));
