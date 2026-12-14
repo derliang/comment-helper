@@ -16,7 +16,7 @@
 | 擴充語意庫與評語結構（使用者 2026-12-14 要求） | 施工者 | 待開工（19:00 後）：對話 `local_56bef940`；併入前讓使用者抽審樣本 |
 | 代驗 Bug #109–#113 | 施工者 | 待開工（19:00 後）：對話 `local_12ebd17d`；#113 使用者 2026-12-14 裁示匯出欄序改為學號、座號、姓名 |
 | T1 真實班級與多 AI 格式驗收、實機 iOS | 使用者 | 合成資料與 CI 的 WebKit 測不到 |
-| T2、T3、R2 介面驗收 | 代驗中（2026-12-14） | 對話 `local_7152e04c`，記錄將寫在 `archive/VERIFY-v1.18.0.md`。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
+| T2、T3、R2 介面驗收 | 已代驗（v1.18.0），待修 | 結論「有疑慮」，見 [archive/VERIFY-v1.18.0.md](archive/VERIFY-v1.18.0.md)；Issue #109～#113（#113 需使用者決定匯出欄序）。實體手機與真實資料未驗。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
 | 介面第 3 批 F4、F9 | 使用者決定 | 2026-12-12 裁示這次不做；見 [design/UX-AUDIT-20261209.md](design/UX-AUDIT-20261209.md) |
 
 不排程：雲端帳號與同步、模型微調、校方個資合規審核（README〈尚未承諾的功能〉）。
