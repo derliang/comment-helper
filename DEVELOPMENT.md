@@ -1,4 +1,6 @@
-> 2026-12-09：Issue #68 已完成並發布 v1.15.1（PR #76）；207 項 Node、Chromium／WebKit 與 46 人 E2E 全通過。算法、資料相容決定與正式站證據見 [docs/ISSUE-68.md](docs/ISSUE-68.md)。下方舊進度保留作歷史。
+> **歷史清單（v1 時期）**：已不再更新。現行待辦見 [docs/todo.md](docs/todo.md)，版本紀錄見 [CHANGELOG.md](CHANGELOG.md)。
+
+> 2026-12-09：Issue #68 已完成並發布 v1.15.1（PR #76）；207 項 Node、Chromium／WebKit 與 46 人 E2E 全通過。算法、資料相容決定與正式站證據見 [docs/ISSUE-68.md](docs/archive/ISSUE-68.md)。下方舊進度保留作歷史。
 
 # 開發待辦 v1（20 項，等權；須驗收才算完成）
 
