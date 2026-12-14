@@ -84,6 +84,27 @@ with sync_playwright() as p:
     assert box['y'] >= 52 and box['y'] + box['height'] <= 667 - 56, box
     m.close()
 
+    # 批 2：個性開頭句
+    o = browser.new_page(viewport={'width': 1280, 'height': 650})
+    o.on('pageerror', lambda e: errors.append(str(e))); o.on('dialog', lambda d: d.accept())
+    setup(o)
+    pick_p, pick_t = o.locator('[data-opener=p]'), o.locator('[data-opener=t]')
+    expect(pick_p).to_have_value(''); expect(pick_t).to_be_disabled()
+    score(o, [4, 4, 4, 4, 2])
+    o.wait_for_function("document.querySelector('[data-comment]').value.length>=42")
+    pick_p.select_option('活潑'); pick_t.select_option('愛交流')
+    o.wait_for_function("document.querySelector('[data-comment]').value.startsWith('活潑愛交流，')")
+    expect(o.locator('.opener small')).to_have_text('開頭句：活潑愛交流')
+    assert visible_in(o, '.cmt-card .comment-actions [data-copy]', '.cmt-card'), 'copy button clipped (opener)'
+    pick_p.select_option('認真'); expect(o.locator('.opener-warn')).to_contain_text('認真')
+    o.reload(); o.locator('.row').first.click(); expect(o.locator('[data-opener=p]')).to_have_value('認真')
+    o.locator('[data-opener=p]').select_option('')
+    # 移除開頭句後重新生成（app 會避開舊句，所以不要求與原句逐字相同；引擎層的逐字相同由 opener.test.mjs 驗）
+    o.wait_for_function("(()=>{const v=document.querySelector('[data-comment]').value;return v.length>=42&&!v.startsWith('個性')})()")
+    o.set_viewport_size({'width': 375, 'height': 740})
+    assert o.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    o.close()
+
     assert not errors, errors
     browser.close()
 server.shutdown()

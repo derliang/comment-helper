@@ -3,7 +3,7 @@
 import {dims,complete,length,validate,styleFit,historyFeatures,historyRisk} from './engine.mjs';
 import {asFiveSlots,fiveAverage} from './five-rating.mjs';
 import {semesterPlan,semesterCoverage,deepGenerate,jointDevelopmentFor,warningToneOf} from './deep-nlg.mjs';
-export const PORTRAIT_VERSION='3.4.0';
+export const PORTRAIT_VERSION='3.5.0';
 const themes=[null,'整潔','禮節','服務','誠信','自律'];
 // Every cell lists wording variants; index 0 is the original (kept first so existing exports stay recognisable).
 // Variants only restate the grade or the generic direction — no new facts. Added for issues #70/#71 (class-wide variety).
@@ -104,10 +104,54 @@ function goalSets(rated,k,{uniform,avoid}){
  if(!rest.length)return [first];
  return rest.filter(x=>x.v===rest[0].v).map(x=>[...first,x]);
 }
+// 批 2 個性開頭句（詞清單見 docs/design/NLG3-WORDLIST.md；改詞時 nlg3-wordlist.json 一起改）。每列：[選單詞, 評語寫法, 接法, 低星等, 可能矛盾的向度, 分群]
+export const OPENER_PERSONALITY=Object.freeze([
+ ['活潑','活潑','','ok',[]],
+ ['文靜','文靜','','ok',[]],
+ ['隨和','隨和','','ok',[]],
+ ['內向','沉穩內斂','','ok',[]],
+ ['和善','和善','','check',[2]],
+ ['樂觀正向','樂觀正向','','ok',[]],
+ ['開朗','開朗','','ok',[]],
+ ['溫和','溫和','','check',[2]],
+ ['熱情','熱情','','ok',[]],
+ ['大方','大方','','ok',[]],
+ ['幽默','幽默','','ok',[]],
+ ['直率','直率','','check',[2]],
+ ['謙和','謙和','','check',[2]],
+ ['敦厚','敦厚','','check',[4]],
+ ['穩重','穩重','','no',[5]],
+ ['認真','認真','','no',[1,3,5]]]);
+export const OPENER_TRAITS=Object.freeze([
+ ['愛交流','愛交流','','ok',[],'人際'],
+ ['好交友','好交友','','ok',[],'人際'],
+ ['親切','親切','又','check',[2],'人際'],
+ ['友善','友善','又','check',[2],'人際'],
+ ['有主見','有主見','','ok',[],'想法'],
+ ['有想法','有想法','','ok',[],'想法'],
+ ['想法獨特','有巧思','','ok',[],'想法'],
+ ['有潛力','有潛力','','ok',[],'潛力'],
+ ['表現穩定','表現穩定','且','no',[],'潛力'],
+ ['樂觀正向','樂觀正向','又','ok',[],'潛力'],
+ ['踏實','踏實','又','no',[5],'第四群'],
+ ['細心','細心','又','no',[1],'第四群'],
+ ['有責任感','有責任感','','no',[3,5],'第四群'],
+ ['熱心','熱心','又','check',[3],'第四群'],
+ ['有耐心','有耐心','','check',[2],'第四群']]);
+const blockedPairs=new Set(["樂觀正向|樂觀正向", "熱情|熱心", "和善|友善"]);
+export const openerAllowed=(p,t)=>!blockedPairs.has(p+'|'+t);
+export function openingText(opener){const a=OPENER_PERSONALITY.find(x=>x[0]===opener?.p);if(!a)return '';
+ const b=OPENER_TRAITS.find(x=>x[0]===opener.t&&openerAllowed(a[0],x[0]));if(!b)return '個性'+a[1];
+ return a[0]==='內向'&&b[0]==='表現穩定'?'內向但表現穩定':a[1]+b[2]+b[1];}
+// 只提醒、不阻擋：詞在稱讚行為而對應向度 2 分以下時，請老師核對。
+export function openerWarnings(opener,scores){scores=asFiveSlots(scores);const rated=scores.slice(1).filter(v=>v!==null),avg=rated.reduce((n,v)=>n+v,0)/(rated.length||1);
+ return [OPENER_PERSONALITY.find(x=>x[0]===opener?.p),OPENER_TRAITS.find(x=>x[0]===opener?.t)].filter(Boolean).filter(x=>x[0]==='表現穩定'?rated.length&&avg<2.75:x[3]!=='ok'&&x[4].some(d=>scores[d]!==null&&scores[d]<=2)).map(x=>'「'+x[0]+'」可能和目前分數矛盾，請老師核對');}
 // extraDrop: observations to leave out beyond the clause limit, when no wording fits the length limit.
 export function portraitPlan(scores,note='',profile={},extraDrop=0){
  scores=asFiveSlots(scores);
  const base=semesterPlan(scores,note,profile);
+ // 開頭句占 1 個分句：其餘內容少排一句。沒選詞時 cap 與原本相同。
+ const opening=openingText(profile.opener),cap=MAX_CLAUSES-(opening?1:0);
  if(!complete(scores))return {base,messages:[],reason:'評分未完成'};
  const band=starBand(scores),rated=scores.map((v,dim)=>({v,dim})).filter(x=>x.v!==null);
  const low=Math.min(...rated.map(x=>x.v)),high=Math.max(...rated.map(x=>x.v)),uniform=low===high,keep=low>=4;
@@ -117,9 +161,9 @@ export function portraitPlan(scores,note='',profile={},extraDrop=0){
  const needsWarning=g=>Boolean(g.warningVariants?.length)&&!plain.has(g);
  const growthClauses=()=>!growth.length?0:joint().length?2:growth.length+growth.filter(needsWarning).length;
  // Too many growth facts: later ones first lose their reminder clause (the direction is still written, flagged for review), then are left out.
- for(let i=growth.length-1;i>0&&growthClauses()>MAX_CLAUSES-1;i--)if(needsWarning(growth[i]))plain.add(growth[i]);
- while(growth.length>1&&growthClauses()>MAX_CLAUSES-1)dropped.unshift(growth.pop());
- const strengthRoom=()=>MAX_CLAUSES-Math.max(growthClauses(),1);
+ for(let i=growth.length-1;i>0&&growthClauses()>cap-1;i--)if(needsWarning(growth[i]))plain.add(growth[i]);
+ while(growth.length>1&&growthClauses()>cap-1)dropped.unshift(growth.pop());
+ const strengthRoom=()=>cap-Math.max(growthClauses(),1);
  while(strengths.length>1&&strengths.reduce((n,e)=>n+clauseCount(e.phrase),0)>strengthRoom())dropped.unshift(strengths.pop());
  for(let i=0;i<extraDrop;i++){if(strengths.length>1)dropped.unshift(strengths.pop());else if(growth.length>1)dropped.unshift(growth.pop());}
  for(const g of growth)if(plain.has(g))dropped.push(g);
@@ -132,7 +176,7 @@ export function portraitPlan(scores,note='',profile={},extraDrop=0){
  const warnings=jointPairs.length?[]:growth.filter(needsWarning).map(g=>{const fit=g.warningVariants.filter(t=>!g.tone||warningToneOf(t)===g.tone);return (fit.length?fit:g.warningVariants).filter(t=>clauseCount(t)===1);});
  // A personality remark alone is not a behaviour to affirm (〈14〉), so one graded affirmation is kept beside it.
  const traits=strengths.filter(e=>/^個性|想法$/.test(e.phrase)).length,traitOnly=traits>0&&traits===strengths.length?1:0;
- const used=growthClauses(),room=MAX_CLAUSES-used,messages=[];
+ const used=growthClauses(),room=cap-used,messages=[];
  // With growth facts, grade expectations are added only for grades 1-2 and only while clauses remain.
  const expectations=growth.length?uniq([low<=2?Math.max(0,Math.min(band.expect[1]-growth.length,room-1)):0,0]):range(band.expect);
  for(const e of expectations){
@@ -153,7 +197,7 @@ export function portraitPlan(scores,note='',profile={},extraDrop=0){
      if(!heads.length)continue;
      const grades=graded.filter(u=>u.source==='等第').map(({dim,v})=>({dim,v})),first=grades[0]||null,goal=units[0];
      const relation=growth.length||strengths.length?'觀察主導':keep?'延續所長':first&&pairs.has(first.dim+':'+goal.dim)?'連結優點與成長':first?'肯定與期待':'循序養成';
-     messages.push({first,second:grades[1]||null,third:grades[2]||null,goal:{dim:goal.dim,v:goal.v??null},heads,units,warnings,keep:keep&&!growth.length,relation,
+     messages.push({opening,first,second:grades[1]||null,third:grades[2]||null,goal:{dim:goal.dim,v:goal.v??null},heads,units,warnings,keep:keep&&!growth.length,relation,
       theme:growthUnits[0]?.label||themes[goal.dim]||'個別發展',headEvidences:strengths,requiredGoals:[...growth,...goals.map(x=>({dim:x.dim,source:'等第'}))],dropped:dropped.map(x=>x.phrase),
       maxPraise:Math.max(band.praise[1],traits+traitOnly,strengths.reduce((n,x)=>n+clauseCount(x.phrase),0)),priority:goals.length*2+(relation==='連結優點與成長'?1:0),reviewRequired});
     }
@@ -199,6 +243,7 @@ function* realize(m,limit,seed){
   const others=seconds.filter(x=>wishWord(x)!==wishWord(start)),next=others[seconds.indexOf(link)%others.length];
   let text=joinPraise(head);
   if(clauseCount(text)>m.maxPraise)continue;
+  if(m.opening)text=m.opening+'，'+text;
   if(withWarning)text+='；'+[...(pair?[pair.warning]:[]),...warned].join('，')+'，'+start;else text+=start;
   if(pair)text+=pair.direction;
   goals.forEach((g,j)=>{const u=goalUnits[j];text+=!j&&!pair?g:(u.source==='觀察'?'，並':next)+g;});
@@ -258,7 +303,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  // Branch and bound: history risk and diversity only subtract from the score, so `ub` (score without them) is an upper bound.
  // Candidates are evaluated from the highest bound down and the scan stops once no remaining bound can reach the best score.
  // The winner equals the former full sort (score desc, then zh-Hant order, then generation order).
- const seed=scores.slice(1).join('')+'|'+note,reuse=new Map();
+ const opening=openingText(profile.opener),seed=scores.slice(1).join('')+'|'+note+(opening?'|'+opening:''),reuse=new Map();
  const reuseOf=t=>{let n=reuse.get(t);if(n===undefined){n=0;for(const h of history)if(h.includes(t))n++;reuse.set(t,n);}return n;};
  const collect=budget=>{
   const pool=[],seen=new Set(),limit=Math.max(16,Math.ceil(budget/Math.max(1,plan.messages.length)));
@@ -299,7 +344,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  }
  if(!best){
   const legacy=deepGenerate(scores,note,history,profile);
-  const coverage=legacy.coverage,issues=[...legacy.issues];
+  const coverage=legacy.coverage,issues=[...legacy.issues,...(opening?['開頭句放不下，已略過']:[])];
   const evidence=legacy.quality?.evidence;
   if(evidence?.strengths.some(e=>e.source==='等第'&&(e.dimension<1||scores[e.dimension]<3||plan.base.blockedGradeDimensions?.includes(e.dimension))))issues.push('肯定與五向度不符');
   const reviewRequired=Boolean(plan.base.evidence.unknown.length||plan.base.evidence.conflicts.length||plan.base.deferred?.length||coverage.missingStrengths.length||coverage.missingGoals.length||coverage.missingWarnings?.length);

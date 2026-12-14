@@ -1,6 +1,6 @@
 {
  "version": "2026-12-12-draft",
- "status": "草案，等使用者確認；確認前不得寫進程式",
+ "status": "使用者 2026-12-12 確認照稿實作；已寫進 portrait-nlg.mjs（NLG 3.5.0）",
  "solo": "個性{詞}",
  "personality": [
   {"word":"活潑","source":"語料","out":"活潑","low":"ok"},
