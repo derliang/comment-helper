@@ -30,7 +30,7 @@ try:
         def accept(d):
             dialogs.append(d.message);d.accept()
         page.on('dialog',accept)
-        page.goto(url);page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(f);page.locator('#previewImport').click();expect(page.locator('#importPreview')).to_contain_text('辨識 46 人');page.locator('#applyImport').click()
+        page.goto(url);page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(f);expect(page.locator('#importPreview')).to_contain_text('辨識 46 人');page.locator('#applyImport').click()
         page.wait_for_function("document.querySelector('#commentProgressText').textContent.includes('46 / 46')",timeout=120000)
         data=page.evaluate('JSON.parse(localStorage.getItem("comment-helper-v1"))');students=data['projects'][0]['students'];assert len(students)==46
         assert all(not r.get('confirmed') and 42<=len(r['comment'])<=50 for r in students);assert len({r['comment'] for r in students})==46

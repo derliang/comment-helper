@@ -25,10 +25,10 @@ try:
         page.locator('#rosterFile').set_input_files(old);page.locator('#cancelImport').click()
         page.locator('#menuTools summary').click();page.locator('#importBtn').click()
         assert page.evaluate("document.getElementById('rosterFile').files.length")==0,'reopening the import dialog must clear the old file'
-        page.locator('#rosterText').fill('1 貼上甲\n2 貼上乙');page.locator('#previewImport').click()
+        page.locator('#rosterText').fill('1 貼上甲\n2 貼上乙');
         expect(page.locator('#importPreview')).to_contain_text('貼上甲');assert '舊檔甲' not in page.locator('#importPreview').inner_text()
         # G6: ? in names (Big5 CSV lost a rare character) warns in the preview.
-        page.locator('#rosterFile').set_input_files(qm);page.locator('#previewImport').click()
+        page.locator('#rosterFile').set_input_files(qm);
         expect(page.locator('#importPreview')).to_contain_text('姓名含「?」');expect(page.locator('#importPreview')).to_contain_text('CSV UTF-8')
         page.locator('#cancelImport').click()
         # G8: duplicate seats in one class are refused with the seat and names; current data stays.

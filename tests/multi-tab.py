@@ -23,7 +23,7 @@ try:
         browser=p.chromium.launch(headless=True);ctx=browser.new_context();ctx.set_default_timeout(12000)
         ctx.on('page',lambda pg:pg.on('dialog',lambda d:d.accept()));a=ctx.new_page();errors=[];a.on('pageerror',lambda e:errors.append(str(e)))
         a.goto(base);a.locator('#menuTools summary').click();a.locator('#importBtn').click()
-        a.locator('#rosterText').fill('座號,姓名\n1,測試甲');a.locator('#previewImport').click();a.locator('#applyImport').click()
+        a.locator('#rosterText').fill('座號,姓名\n1,測試甲');a.locator('#applyImport').click()
         expect(a.locator('.row')).to_have_count(1);a.locator('.row').nth(0).click()
         # Tab B opens the same data and writes an observation.
         b=ctx.new_page();b.goto(base);expect(b.locator('.row')).to_have_count(1);b.locator('.row').nth(0).click()

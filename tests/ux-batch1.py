@@ -77,6 +77,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={'width': 375, 'height': 740}, is_mobile=True, has_touch=True)
     page.on('pageerror', lambda e: errors.append(str(e))); page.on('dialog', lambda d: d.accept())
     setup(page)
+    page.locator('[data-back]').click()
     page.locator('.row').nth(2).click()
     # F11：標題列第一行不折行，修改基本資料收進 ⋯
     expect(page.locator('.dh .sp')).to_be_hidden(); expect(page.locator('.dh-more > summary')).to_be_visible()

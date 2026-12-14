@@ -31,7 +31,8 @@ def setup(pg):
     pg.locator('#menuTools summary').click(); pg.locator('#importBtn').click()
     pg.locator('#rosterText').fill('\n'.join(f'{i+1:02d} {n}' for i, n in enumerate(NAMES)))
     pg.locator('#applyImport').click(); expect(pg.locator('.row')).to_have_count(3)
-    pg.locator('.row').first.click()
+    # 匯入完已停在第一位；手機此時在詳情頁，名單是隱藏的
+    if pg.locator('.row').first.is_visible(): pg.locator('.row').first.click()
 
 def score(pg, vals=(4, 4, 4, 4, 4)):
     for i, v in enumerate(vals, start=1): pg.locator(f'[data-score="{i}:{v}"]').click()

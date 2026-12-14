@@ -18,7 +18,7 @@ try:
         ctx.on('page',lambda pg:pg.on('dialog',lambda d:d.accept()))
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base);page.locator('#menuTools summary').click();page.locator('#importBtn').click()
-        page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#previewImport').click();page.locator('#applyImport').click()
+        page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(1);page.locator('.row').nth(0).click()
         # Seed 60 handoff batches (more than the cap of 50) and reload: loading trims to the most recent 50.
         page.evaluate("""(key)=>{const d=JSON.parse(localStorage.getItem(key)),pid=d.projects[0].id,s=d.projects[0].students[0];

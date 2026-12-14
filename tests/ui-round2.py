@@ -23,7 +23,7 @@ try:
         # #1 貼上「學號 座號 姓名」（空白分隔）可以辨識並匯入
         page.locator('#menuTools summary').click();page.locator('#importBtn').click()
         page.locator('#rosterText').fill('\n'.join(f'9000{i+1:02d}  {i+1:02d}  {n}' for i,n in enumerate(NAMES)))
-        page.locator('#previewImport').click();expect(page.locator('#importPreview')).to_contain_text('辨識 6 人');expect(page.locator('#importPreview')).to_contain_text('900001')
+        expect(page.locator('#importPreview')).to_contain_text('辨識 6 人');expect(page.locator('#importPreview')).to_contain_text('900001')
         page.locator('#applyImport').click();expect(page.locator('.row')).to_have_count(6)
         # #10 名單每列兩行；#4 篩選標籤不需水平捲動
         h=page.locator('.row').nth(1).bounding_box()['height'];assert h<=62,h

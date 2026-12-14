@@ -20,7 +20,7 @@ try:
         ctx.on('page',lambda pg:pg.on('dialog',lambda d:d.accept()))
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base);page.locator('#menuTools summary').click();page.locator('#importBtn').click()
-        page.locator('#rosterText').fill('座號,姓名\n'+'\n'.join(f'{i},測試{i:03d}' for i in range(1,N+1)));page.locator('#previewImport').click();page.locator('#applyImport').click()
+        page.locator('#rosterText').fill('座號,姓名\n'+'\n'.join(f'{i},測試{i:03d}' for i in range(1,N+1)));page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(N)
         # Complete scores + a slow observation for everybody, with instant generation off so only #batch generates.
         page.evaluate('''(key)=>{const d=JSON.parse(localStorage.getItem(key));d.instant=false;for(const r of d.projects[0].students){r.scores=[4,4,4,4,4,4];r.note='常遲到，忘記帶課本';r.rated=true;}localStorage.setItem(key,JSON.stringify(d));}''',KEY)

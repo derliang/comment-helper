@@ -40,7 +40,7 @@ try:
         with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#fullExcel').click()
         full=tmp/'internal.xlsx';d.value.save_as(full)
         page.locator('#project').select_option('__new');page.locator('#projectName').fill('空白班');page.locator('#saveProject').click()
-        page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(full);page.locator('#previewImport').click()
+        page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(full);
         expect(page.locator('#importPreview')).to_contain_text('辨識 1 人');page.locator('#applyImport').click()
         page.locator('.row').first.click();expect(page.locator('[data-comment]')).to_have_value(COMMENT);expect(page.locator('[data-score="1:4"]')).to_have_attribute('aria-pressed','true')
         expect(page.locator('[data-note]')).to_have_value('補充觀察：常主動幫忙')

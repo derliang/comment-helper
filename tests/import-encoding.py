@@ -22,16 +22,16 @@ try:
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base);page.locator('#menuTools summary').click();page.locator('#importBtn').click()
         # #38 Big5 CSV: names and 學號 survive, no replacement characters.
-        page.locator('#rosterFile').set_input_files(big5);page.locator('#previewImport').click()
+        page.locator('#rosterFile').set_input_files(big5);
         expect(page.locator('#importPreview')).to_contain_text('辨識 2 人');expect(page.locator('#importPreview')).to_contain_text('王小明');expect(page.locator('#importPreview')).to_contain_text('李大華')
         assert '�' not in page.locator('#importPreview').inner_text()
         page.locator('#applyImport').click();expect(page.locator('.row')).to_have_count(2)
         stored=page.evaluate('localStorage.getItem("comment-helper-v1")');assert 'A001' in stored and 'A002' in stored and '�' not in stored
         # #38 undecodable file: refused with an encoding message, nobody imported.
-        page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(bad);page.locator('#previewImport').click()
+        page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(bad);
         expect(page.locator('#importPreview')).to_contain_text('編碼')
         # #41 blank / non-numeric seats are reported; English headers are case-insensitive.
-        page.locator('#rosterFile').set_input_files(gaps);page.locator('#previewImport').click()
+        page.locator('#rosterFile').set_input_files(gaps);
         expect(page.locator('#importPreview')).to_contain_text('辨識 1 人');expect(page.locator('#importPreview')).to_contain_text('略過 2 列')
         expect(page.locator('#importPreview')).to_contain_text('第 3 列 Bob（座號空白）');expect(page.locator('#importPreview')).to_contain_text('第 4 列 Cathy')
         assert not errors,errors

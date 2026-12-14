@@ -16,7 +16,7 @@ try:
         browser=p.chromium.launch(headless=True);ctx=browser.new_context();ctx.set_default_timeout(30000)
         page=ctx.new_page();page.on('dialog',lambda d:d.accept());errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base);page.locator('#menuTools summary').click();page.locator('#importBtn').click()
-        page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#previewImport').click();page.locator('#applyImport').click()
+        page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(1);page.locator('.row').nth(0).click()
         for i in range(1,6):page.locator(f'[data-score="{i}:4"]').click()
         ta=page.locator('[data-comment]');expect(ta).not_to_have_value('')

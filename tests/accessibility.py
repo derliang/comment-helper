@@ -21,7 +21,7 @@ try:
         ctx.on('page',lambda pg:pg.on('dialog',lambda d:d.accept()))
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base);page.locator('#menuTools summary').click();page.locator('#importBtn').click()
-        page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#previewImport').click();page.locator('#applyImport').click()
+        page.locator('#rosterText').fill('座號,姓名\n1,測試甲');page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(1);page.locator('.row').nth(0).click()
         # #39: Enter / Space on the focused rail steps behave like a click.
         steps=page.locator('#rail [data-goto]');expect(steps).to_have_count(4)

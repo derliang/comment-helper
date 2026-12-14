@@ -33,6 +33,15 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={'width': 1280, 'height': 800})
     page.on('pageerror', lambda e: errors.append(str(e))); page.on('dialog', lambda d: d.accept())
     setup(page)
+    expect(page.locator('.student.open .name')).to_have_text('範例甲01')
+    # F10：沒有預覽鍵、貼上即預覽、匯入鍵寫人數；衝突才用應用內對話框確認
+    page.locator('#menuTools summary').click(); page.locator('#importBtn').click()
+    expect(page.locator('#previewImport')).to_have_count(0)
+    page.locator('#rosterText').fill('座號,姓名\n1,不同人\n7,新生')
+    expect(page.locator('#importPreview')).to_contain_text('辨識 2 人'); expect(page.locator('#applyImport')).to_have_text('匯入 2 位')
+    page.locator('#applyImport').click(); expect(page.locator('#confirmDialog')).to_contain_text('下列資料不會匯入')
+    page.locator('#confirmNo').click(); expect(page.locator('.row')).to_have_count(6)
+    page.locator('#cancelImport').click()
     # F3：主按鈕寫出要去誰；目前這位評完後指向下一位未完成；底部「下一位」不再是第二個主色鍵
     page.locator('.row').first.click()
     expect(page.locator('#primaryAct .pa-long')).to_have_text('繼續評分')
@@ -66,6 +75,8 @@ with sync_playwright() as p:
     m.locator('#menuTools summary').click(); m.locator('#importBtn').click()
     m.locator('#rosterText').fill('\n'.join(f'{i:02d} 合成學生{i:02d}' for i in range(1, 41)))
     m.locator('#applyImport').click(); expect(m.locator('.row')).to_have_count(40)
+    # F10：匯入完直接帶到第一位
+    expect(m.locator('.student.open .name')).to_have_text('合成學生01'); m.locator('[data-back]').click()
     m.locator('.row').nth(30).click(); expect(m.locator('.student.open .name')).to_have_text('合成學生31')
     m.locator('[data-back]').click()
     cur = m.locator('.row[aria-current=true]'); expect(cur).to_contain_text('合成學生31')

@@ -44,7 +44,7 @@ def run(browser, url, tmp, mobile):
         page.goto(url+'/')
         tool('importBtn')
         page.locator('#rosterFile').set_input_files(tmp/'class.xlsx')
-        page.locator('#previewImport').click()
+        
         expect(page.locator('#importPreview')).to_contain_text('辨識 46 人')
         page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(46)

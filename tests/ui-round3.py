@@ -19,7 +19,7 @@ try:
         page.locator('#rail [data-goto="0"]').click();expect(page.locator('#importDialog')).to_be_visible();page.keyboard.press('Escape')
         page.locator('#rail [data-goto="2"]').click();expect(page.locator('#toast, .toast').first).to_contain_text('尚未匯入')
         page.locator('#menuTools summary').click();page.locator('#importBtn').click()
-        page.locator('#rosterText').fill('\n'.join(f'{i+1:02d} 測試{n}' for i,n in enumerate('甲乙丙')));page.locator('#previewImport').click();page.locator('#applyImport').click()
+        page.locator('#rosterText').fill('\n'.join(f'{i+1:02d} 測試{n}' for i,n in enumerate('甲乙丙')));page.locator('#applyImport').click()
         expect(page.locator('.row')).to_have_count(3)
         # 只評 1 位也能前往檢查與下載
         page.locator('.row').first.click()
