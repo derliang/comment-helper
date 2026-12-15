@@ -395,6 +395,11 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   if(!best&&capped){capped=false;best=scan(collect(20000));capped=true;}
   if(!best){last=plan.dropped.length;plan=portraitPlan(scores,note,profile,++drop);}
  }
+ if(!best&&opening){
+  // 開頭句放不下時，先不帶開頭句再用本引擎試一次，最後才退回舊引擎（#135）。
+  const plain=portraitGenerate(scores,note,history,{...profile,opener:null});
+  if(plain.portraitEngine?.mode==='portrait')return {...plain,issues:[...(plain.issues||[]),'開頭句放不下，已略過'],openerSkipped:true};
+ }
  if(!best){
   const legacy=deepGenerate(scores,note,history,profile);
   const coverage=legacy.coverage,issues=[...legacy.issues,...(opening?['開頭句放不下，已略過']:[])];

@@ -583,3 +583,6 @@ dialog::backdrop{background:var(--scrim)}
 @media(max-width:360px){.ctx{gap:6px;padding-left:10px;padding-right:10px}.ctx .acts{gap:4px}.ctx .acts .btn{padding:0 8px}}
 /* #110 320px：選單箭頭收起，把寬度讓給主按鈕裡的姓名 */
 @media(max-width:360px){.ctx .acts summary [aria-hidden]{display:none}.ctx .sel{padding-left:4px;padding-right:0;min-width:5em}}
+/* #138：選取的評分鍵聚焦時，焦點外框推到選取框外面，兩者不重疊；Windows 高對比模式改用邊框標示選取 */
+.lv button[aria-pressed=true]:focus-visible{outline-offset:6px}
+@media (forced-colors:active){.lv button{border:1px solid ButtonText}.lv button[aria-pressed=true]{border:4px double Highlight}}

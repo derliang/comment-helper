@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 export function stampAssets(files){
@@ -14,7 +14,8 @@ export function stampAssets(files){
 }
 function main(){
  const root=resolve(fileURLToPath(new URL('..',import.meta.url)),'site');
- const paths=['index.html','style.css','app.mjs','engine.mjs','deep-nlg.mjs','portrait-nlg.mjs','five-rating.mjs','advanced.mjs','importers.mjs','export-docs.mjs','handoff.mjs','roundtrip.mjs','vendor/xlsx.full.min.js','vendor/jszip.min.js'];
+ // 自動列出 site 內所有模組，新增模組不會漏加版號（#143）。
+ const paths=['index.html','style.css',...readdirSync(root).filter(p=>p.endsWith('.mjs')).sort(),'vendor/xlsx.full.min.js','vendor/jszip.min.js'];
  const files=Object.fromEntries(paths.map(p=>[p,readFileSync(resolve(root,p),'utf8')]));
  const result=stampAssets(files);
  for(const p of paths)if(result.files[p]!==files[p])writeFileSync(resolve(root,p),result.files[p]);

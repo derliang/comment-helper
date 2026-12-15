@@ -1,6 +1,6 @@
 import {fiveComplete as complete,fiveScores,RATING_SCHEMA,DIMENSION_IDS,FIVE_DIMENSIONS} from './five-rating.mjs';
 import {levels} from './engine.mjs';
-import {VERSION,redact,relatedHistory,selectStyleExamples} from './advanced.mjs';
+import {VERSION,redactor,relatedHistory,selectStyleExamples} from './advanced.mjs';
 export const HANDOFF_VERSION='2.2.0';
 export const HANDOFF_COMMAND='請依附件「AI 評語交接檔」的現行規則，逐一生成學生評語，完成獨立覆評與全班去重檢查，修正不合格項目後，回傳一個 Excel（.xlsx）檔：格式比照本程式匯出的「完整 Excel（評分總表）」，每位學生一列，含五向度成績與潤飾後評語，另附覆核紀錄工作表；無法建立檔案時才改用 TSV。不得編造資料、補填缺分或更動學生識別碼。';
 // 以穩定向度代號為鍵，不靠列序（#84 S1）。
@@ -38,7 +38,7 @@ export const HANDOFF_RULES=[
 // 敏感文字提示（#83）：只標示、不自動刪除；老師可逐列改寫或一鍵遮罩。規則刻意保守，沒標到不代表安全。
 const NUM='[0-9０-９一二三四五六七八九十百]';
 export const SENSITIVE_RULES=[
- ['電話或短號碼',/[0-9０-９]{2,4}(?:[-－ ][0-9０-９]{3,4})+|(?<![0-9０-９])[0-9０-９]{3,4}(?![0-9０-９年])/g],
+ ['電話或短號碼',/[0-9０-９]{2,4}(?:[-－ ][0-9０-９]{3,4})+|(?<![0-9０-９])(?:[0-9０-９]{3,4}|[0-9０-９]{7,})(?![0-9０-９年])/g],
  ['地址',new RegExp('[\\u4e00-\\u9fff]{1,4}?[路街](?:'+NUM+'+段)?(?:'+NUM+'+[巷弄號樓])+|住在?[\\u4e00-\\u9fff]{0,8}?[路街巷]|(?:中山|中正|民生|民權|民族|復興|忠孝|仁愛|信義|和平|成功|文化|建國|自強|光復)[路街]|'+NUM+'+[巷弄樓]|[0-9０-９]+號(?!碼)','g')],
  ['社群帳號',/@[\w.\u4e00-\u9fff]{2,}|(?:IG|Line|FB|Discord|臉書|抖音)\s*(?:帳號)?\s*(?:是|[:：])?\s*[A-Za-z0-9_.]{3,}/gi],
  ['班級年級',/[0-9０-９一二三四五六七八九]+年[0-9０-９一二三四五六七八九甲乙丙丁忠孝仁愛信義和平]{1,3}班|[高國][一二三][0-9０-９甲乙丙丁忠孝仁愛信義和平]{1,3}班|[0-9０-９一二三四五六七八九]年級/g],
@@ -65,7 +65,7 @@ export function createHandoff(project,history=[],projects=[],profile={},options=
  const {scope='all',names=false,includeHistory=false,includeOverall=false,includeExcluded=false,observations={},task='generate',selected=[],batchId=''}=options;
  const all=project.students.slice().sort((a,b)=>Number(a.seat)-Number(b.seat));
  const people=[...history,...projects.flatMap(p=>[...p.students,...(p.trash||[])]),...all];
- const clean=s=>redact(String(s||''),people);
+ const scrub=redactor(people),clean=s=>scrub(String(s||''));
  const code=i=>(batchId?batchId+'-':'')+'S'+String(i+1).padStart(3,'0');
  const targets=[],excluded=[],mapping=[],review=[],reasons={};
  for(const [i,r] of all.entries()){

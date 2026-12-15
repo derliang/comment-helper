@@ -6,7 +6,7 @@ export const levels=['亟待改進','需再加油','表現尚可','表現良好'
 export const length=s=>{if(typeof s!=='string')return Array.from(s).length;let n=s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){const d=s.charCodeAt(i+1);if(d>=0xDC00&&d<=0xDFFF){n--;i++;}}}return n;};
 export const complete=fiveComplete;
 export const average=fiveAverage;
-export const normalize=s=>s.normalize('NFKC').replace(/[\p{P}\p{Z}\s]/gu,'');
+export const normalize=s=>s.normalize('NFKC').replace(/[\p{P}\p{Z}\p{Cf}\s]/gu,'');
 const grams=s=>new Set(Array.from({length:Math.max(0,s.length-1)},(_,i)=>s.slice(i,i+2)));// Normalised text + bigram set per string, cached: validate() compares one comment with the whole history on every render (issue #36).
 const featureCache=new Map(),features=s=>{let f=featureCache.get(s);if(f===undefined){const n=normalize(s);f={n,g:grams(n)};if(featureCache.size>=6000)featureCache.clear();featureCache.set(s,f);}return f;};const compare=(a,b)=>{if(a.n===b.n)return 1;let shared=0;for(const v of a.g)if(b.g.has(v))shared++;return a.g.size+b.g.size?2*shared/(a.g.size+b.g.size):0;};export function similarity(a,b){return compare(features(a),features(b));}
 // One pass over precomputed history features (PERF-PLAN C): same verdict as validate()'s history checks
@@ -16,7 +16,7 @@ const historyCache=new Map();
 export function historyFeatures(history){return history.map(h=>{let f=historyCache.get(h);if(f===undefined){const n=normalize(h);f={n,g:grams(n)};if(historyCache.size>=20000)historyCache.clear();historyCache.set(h,f);}return f;});}
 // stopAbove: return as soon as max exceeds it (the caller rejects or discards the candidate either way); `stopped` marks that.
 export function historyRisk(s,hf,stopAbove=Infinity){const fs=features(s);let max=0,duplicate=false;for(const f of hf){if(f.n===fs.n){duplicate=true;max=1;continue;}const v=compare(fs,f);if(v>max){max=v;if(max>stopAbove)return {duplicate,max,stopped:true};}}return {duplicate,max,stopped:false};}
-export function validate(s,history=[]){const issues=[];if(length(s)<42||length(s)>50)issues.push('字數須為 42–50 字');if(/[\r\n\t\p{Cc}\p{Extended_Pictographic}]/u.test(s)||s.trim()!==s)issues.push('評語須為單段文字，不含表情符號或前後空白');if(/不認真|散漫|不守規矩|缺乏責任感|態度差|不自律|不合群|不夠用心|再加油|要努力|更認真|缺乏努力|不夠認真|理解力弱|學習能力不好|程度差|不積極|不用心|太自我|成績落後/.test(s))issues.push('含不宜使用的措辭');if(!history.length)return issues;// No history: skip bigram features (record() calls this millions of times, PERF-PLAN A).
+export function validate(s,history=[]){const issues=[];if(length(s)<42||length(s)>50)issues.push('字數須為 42–50 字');if(/[\r\n\t\p{Cc}\p{Extended_Pictographic}\p{Regional_Indicator}\u20e3]/u.test(s)||s.trim()!==s)issues.push('評語須為單段文字，不含表情符號或前後空白');else if(/[\p{Cf}\p{Zs}\ufe00-\ufe0f]/u.test(s))issues.push('評語含空白或看不見的字元，字數會算錯');if(/不認真|散漫|不守規矩|缺乏責任感|態度差|不自律|不合群|不夠用心|再加油|要努力|更認真|缺乏努力|不夠認真|理解力弱|學習能力不好|程度差|不積極|不用心|太自我|成績落後/.test(s))issues.push('含不宜使用的措辭');if(!history.length)return issues;// No history: skip bigram features (record() calls this millions of times, PERF-PLAN A).
 const fs=features(s);if(history.some(h=>features(h).n===fs.n))issues.push('完整評語重複');else if(history.some(h=>compare(features(h),fs)>.78))issues.push('與既有評語高度相似，請核對');return issues;}
 
 /** Train a local character trigram distribution. Counts stay in this browser. */
@@ -110,22 +110,24 @@ function allowedPositive(clause,re){
  if(/(?:希望|期待|期許|建議|應該|需要|若能|如果能|可再|有待).{0,8}$/.test(near))return false;
  return true;
 }
-function allowedNegative(clause,re){
- const m=re?.exec(clause);if(!m)return false;
- return !/(?:沒有|未曾|從未|不曾|不再|沒有再|很少|並未|不會)(?:再|經常|常常|常|容易|出現|有)?(?:對[^對]{1,3})?$/.test(clause.slice(0,m.index));
-}
+function allowedNegative(clause,re){const m=re?.exec(clause);if(!m)return false;const before=clause.slice(0,m.index);
+// 否定說法（從不說謊、沒遲到、不會上課分心、提醒同學不要遲到）不是缺點；雙重否定（並非不打掃）交給老師判斷。
+return !NEGATED_BEFORE.test(before)&&!/零$/.test(before)&&!DOUBLE_NEGATION.test(before)&&!NONE_AFTER.test(clause.slice(m.index+m[0].length))}
+const DOUBLE_NEGATION=/(?:並非|不是)不?$/,NONE_AFTER=/^(?:的)?(?:次數|紀錄)?(?:為|是)?(?:零|0)次?$/;
+const NEGATED_BEFORE=/(?:(?:沒有|未曾|從未|不曾|不再|沒有再|很少|並未|並不|不會|不太會?|從來?不|從來沒有?|幾乎不|幾乎沒有?|不常|鮮少|極少|甚少)(?:再|經常|常常|常|容易|出現|有|會|曾)?(?:對[^對]{1,3}|[^，。不沒未又也且和與但]{1,3})?|(?:不要|不|沒|未)(?:再|經常|常常|常|容易|出現|有|會|曾)?(?:對[^對]{1,3})?)$/;
 // Expanded rules use local match spans rather than suppressing a whole sentence.
 // Explicit improvement is evidence of a change, not proof of perfection.
 function expandedEvidence(clause,r){
  const hits=re=>re?[...clause.matchAll(new RegExp(re.source,'g'))]:[];
  const proposed=prefix=>/(?:希望|期待|期許|建議|應該|需要|若能|如果能|有待|請).{0,8}$/.test(prefix);
- const negated=prefix=>/(?:沒有|未曾|從未|不曾|並未|並不|尚未|不會|不|未|很少|不常|無法|不願|不肯|拒絕)(?:再|經常|常常|常|容易|出現|有|能|主動)?(?:對[^對]{1,3})?$/.test(prefix);
+ const negated=prefix=>/(?:沒有|未曾|從未|不曾|並未|並不|尚未|不會|不太會?|從來?不|幾乎不|不要|不|未|沒|很少|不常|鮮少|極少|甚少|無法|不願|不肯|拒絕)(?:再|經常|常常|常|容易|出現|有|能|主動)?(?:對[^對]{1,3})?$/.test(prefix);
  let negative=false,positive=false,progress=false,recognized=false;
  for(const m of hits(r.negative)){
   const before=clause.slice(0,m.index),after=clause.slice(m.index+m[0].length);
   if(proposed(before))continue;
   if(/(?:已)?不再$|沒有再$/.test(before)||/^(?:的)?(?:情形|情況|表現|習慣|問題)?(?:已經改善|已有改善|已改善|有所改善|明顯改善|已經減少)/.test(after)){progress=true;recognized=true;continue;}
-  if(negated(before)){recognized=true;continue;}
+  if(DOUBLE_NEGATION.test(before))continue;
+  if(negated(before)||NONE_AFTER.test(after)){recognized=true;continue;}
   negative=true;recognized=true;
  }
  for(const m of hits(r.positive)){
@@ -271,8 +273,8 @@ function supplement(clause){
 }
 export function analyzeObservation(note='',scores=[],custom=[]){
  if(Array.isArray(scores)&&[5,6].includes(scores.length))scores=asFiveSlots(scores);
- custom=custom.filter(validSemanticRule).map(r=>r.dim===0?{...r,dim:null,grades:[],...(r.grades?.length?{enabled:false}:{})}:r);
- const clauses=String(note).normalize('NFKC').split(/[，,。；;、\n！!]+|但是|但|然而|不過|而且|並且|(?=現在|目前|近期|最近)/).map(x=>x.trim()).filter(Boolean);
+ custom=custom.filter(validSemanticRule).map(tidySemanticRule).map(r=>r.dim===0?{...r,dim:null,grades:[],...(r.grades?.length?{enabled:false}:{})}:r);
+ const clauses=String(note).normalize('NFKC').split(/[，,。；;、\n！!]+|但是|(?<!不)但|然而|不過|而且|並且|(?=現在|目前|近期|最近)/).map(x=>x.trim()).filter(Boolean);
  const positives=[],goals=[],unknown=[],conflicts=[],goalDims=new Set(),positiveDims=new Set(),expandedSignals=new Map();
  const improved=r=>{positives.push(improvedPhrase(r));if(r.dim!==null)positiveDims.add(r.dim);};
  for(let at=0;at<clauses.length;at++){
@@ -311,7 +313,7 @@ export function analyzeObservation(note='',scores=[],custom=[]){
   if(neg&&r.goal){goals.push(r.goal);if(r.dim!==null)goalDims.add(r.dim);found=true;if(r.dim!==null&&scores[r.dim]===5)conflicts.push('補充觀察與'+dims[r.dim]+'滿分並存，請核對。');}
   else if(pos&&r.good){positives.push(r.good);if(r.dim!==null)positiveDims.add(r.dim);found=true;if(r.dim!==null&&scores[r.dim]<=2&&scores[r.dim]>=1)conflicts.push('補充觀察與'+dims[r.dim]+'低分並存，請核對。');}
   else if(r.neutral?.test(clause))found=true;
- }for(const r of custom.filter(validSemanticRule).sort((a,b)=>(b.priority||0)-(a.priority||0))){if(r.enabled===false)continue;
+ }for(const r of custom.filter(validSemanticRule).map(tidySemanticRule).sort((a,b)=>(b.priority||0)-(a.priority||0))){if(r.enabled===false)continue;
   const dim=Number.isInteger(r.dim)?r.dim:null;
   if(dim!==null&&r.grades?.length&&!r.grades.includes(scores[dim]))continue;
   if((r.exclusions||[]).some(k=>clause.includes(k)))continue;
@@ -439,6 +441,8 @@ export function observationCoverage(note,scores,comment,custom=[]){
 }
 
 export const builtinSemanticTopics=observations.map(r=>r.good||r.goal).filter(Boolean);
+// 舊版允許寫法含半形標點或空白；生成時改成頓號併列，避免混用標點與多出分句（#134）。
+export const tidySemanticRule=r=>typeof r?.phrase==='string'&&/[\s,.;:!?]/.test(r.phrase)?{...r,phrase:r.phrase.replace(/\s+/g,'').replace(/[,.;:!?]+/g,'、').replace(/^、|、$/g,'')}:r;
 export function validSemanticRule(r){return !!r&&typeof r.topic==='string'&&r.topic.trim().length>0&&r.topic.length<=50&&Array.isArray(r.keywords)&&r.keywords.length>0&&r.keywords.length<=20&&r.keywords.every(k=>typeof k==='string'&&k.trim()&&k.length<=30)&&['positive','goal'].includes(r.kind)&&(r.dim===undefined||r.dim===null||Number.isInteger(r.dim)&&r.dim>=0&&r.dim<6)&&(r.grades===undefined||Array.isArray(r.grades)&&r.grades.every(v=>Number.isInteger(v)&&v>=1&&v<=5))&&(r.priority===undefined||Number.isInteger(r.priority)&&r.priority>=0&&r.priority<=9)&&(r.exclusions===undefined||Array.isArray(r.exclusions)&&r.exclusions.length<=20&&r.exclusions.every(k=>typeof k==='string'&&k.trim()&&k.length<=30))&&typeof r.phrase==='string'&&length(r.phrase)>=3&&length(r.phrase)<=16&&!/[\r\n，。；！？]/.test(r.phrase)&&!validate(r.phrase.padEnd(42,'字'),[]).length;}
 
 /** Explainable rhythm score, not an AI detector or objective measure of human writing. */

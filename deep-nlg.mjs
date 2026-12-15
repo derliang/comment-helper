@@ -1,4 +1,4 @@
-import {dims,complete,length,normalize,validate,similarity,styleFit,gradeGuidance,analyzeObservation,builtinSemanticRules,validSemanticRule,draft} from './engine.mjs';
+import {dims,complete,length,normalize,validate,similarity,styleFit,gradeGuidance,analyzeObservation,builtinSemanticRules,validSemanticRule,tidySemanticRule,draft} from './engine.mjs';
 import {slotScores} from './five-rating.mjs';
 export const NLG_VERSION='2.8.1';
 
@@ -25,7 +25,7 @@ const genericOutcome=['在日常生活中慢慢累積更穩定的表現','讓良
 const maintenanceGoals=['延續良好的生活習慣','持續維護環境整潔','延續有禮的待人態度','持續發揮服務精神','持續展現誠信態度','延續良好的自我管理'];
 const unique=a=>[...new Set(a)];
 const dimensionOf=s=>dims.indexOf(s);
-const clauses=note=>String(note??'').normalize('NFKC').split(/[，,。；;、\n！!]+|但是|但|然而|不過|而且|並且|(?=現在|目前|近期|最近)/).map(s=>s.trim()).filter(Boolean);
+const clauses=note=>String(note??'').normalize('NFKC').split(/[，,。；;、\n！!]+|但是|(?<!不)但|然而|不過|而且|並且|(?=現在|目前|近期|最近)/).map(s=>s.trim()).filter(Boolean);
 const frequency=s=>/經常|常常|屢次|反覆|多次|總是|每次|長期|持續|時常|頻繁|一向|向來/.test(s)?'反覆':/偶爾|有時|偶有|不時/.test(s)?'偶發':'未明';
 const timeState=s=>/不再|已有改善|已改善|有所改善|明顯改善|已有進步|明顯進步/.test(s)?'改善':/現在|目前|仍然|依然|近期|最近|本學期/.test(s)?'近期':'未明';
 const strengthOf=(phrase,kind,raw,rules,idx)=>{
@@ -39,7 +39,7 @@ const strengthOf=(phrase,kind,raw,rules,idx)=>{
 export function extractEvidence(scores,note='',profile={}){
  scores=slotScores(scores);
  if(!complete(scores))return {complete:false,strengths:[],goals:[],unknown:[],conflicts:[],goalDims:[]};
- const custom=(profile.semanticRules||[]).filter(validSemanticRule).filter(r=>r.enabled!==false);
+ const custom=(profile.semanticRules||[]).filter(validSemanticRule).map(tidySemanticRule).filter(r=>r.enabled!==false);
  const rules=[...builtinSemanticRules,...custom.map((r,i)=>({id:'custom-'+i,dimension:dims[r.dim]||'不限向度',strength:r.kind==='positive'?r.phrase:'',goal:r.kind==='goal'?r.phrase:'',priority:r.priority||0}))];
  const o=analyzeObservation(note,scores,custom),parts=clauses(note).map(raw=>({raw,parsed:analyzeObservation(raw,scores,custom)}));
  const map=(phrase,kind,i)=>strengthOf(phrase,kind,parts.filter(p=>(kind==='strength'?p.parsed.positives:p.parsed.goals).includes(phrase)).map(p=>p.raw),rules,i);
