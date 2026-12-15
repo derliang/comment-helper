@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {exportSummary,taipeiStamp,xlsxFiles,finalSheet,internalSheet,wordFiles} from '../export-docs.mjs';
+import {parseSheet} from '../importers.mjs';
 const rows=[
  {seat:'01',name:'測試甲',studentId:'900001',comment:'能維持周遭環境整潔，日常生活表現良好。',scores:[5,4,3,2,3,1],note:'',ok:true,complete:true},
  {seat:'02',name:'測試乙',studentId:'900002',comment:'',scores:[null,null,null,null,null,null],note:'',ok:false,complete:false},
@@ -11,12 +12,12 @@ test('taipei stamp is yyyy-mm-dd hh:mm（台北）',()=>{assert.match(taipeiStam
 test('final sheet: title, meta with total/ready/pending, header at row 4, every student keeps a row',()=>{
  const s=finalSheet(sum,rows);assert.equal(s.rows.length,4+3);
  assert.match(s.rows[0].cells[0].v,/示範班.*期末評語/);assert.match(s.rows[1].cells[0].v,/2026-11-28 14:35（台北）.*全班 3 位.*已有評語 1 位.*尚未完成 2 位/);
- assert.deepEqual(s.rows[3].cells.map(c=>c.v),['座號','姓名','學號','評語','字數','狀態']);
+ assert.deepEqual(s.rows[3].cells.map(c=>c.v),['學號','座號','姓名','評語','字數','狀態']);
  assert.equal(s.rows[5].cells[3].v,'');assert.equal(s.rows[5].cells[5].v,'尚未評');assert.equal(s.rows[6].cells[5].v,'待檢查');assert.equal(s.rows[6].cells[3].v,'');
  assert.equal(s.rows[4].cells[3].v,rows[0].comment);assert.equal(s.freezeRow,4);
 });
 test('final sheet hides 學號 when nobody has one',()=>{const none=rows.map(r=>({...r,studentId:''})),s=finalSheet(exportSummary('A',none,'x'),none);assert.deepEqual(s.rows[3].cells.map(c=>c.v),['座號','姓名','評語','字數','狀態']);});
-test('internal sheet carries scores, average, class average and the privacy bar',()=>{const s=internalSheet(sum,rows,avg);assert.match(s.rows[1].cells[0].v,/請勿提供學生或家長/);assert.match(s.rows[2].cells[0].v,/班級平均 2.8/);assert.equal(s.rows[4].cells[3].v,4);assert.equal(s.rows[4].cells[8].v,2.6);});
+test('internal sheet carries scores, average, class average and the privacy bar',()=>{const s=internalSheet(sum,rows,avg);assert.match(s.rows[1].cells[0].v,/請勿提供學生或家長/);assert.match(s.rows[2].cells[0].v,/班級平均 2.8/);assert.deepEqual(s.rows[3].cells.slice(0,3).map(c=>c.v),['學號','座號','姓名']);assert.deepEqual(s.rows[4].cells.slice(0,4).map(c=>c.v),['900001','01','測試甲',4]);assert.equal(s.rows[4].cells[8].v,2.6);});
 test('xlsx package has workbook, styles, one sheet per spec, frozen header and print titles',()=>{const f=xlsxFiles([finalSheet(sum,rows),internalSheet(sum,rows,avg)]);
  for(const k of ['[Content_Types].xml','_rels/.rels','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/styles.xml','xl/worksheets/sheet1.xml','xl/worksheets/sheet2.xml'])assert.ok(f[k],k);
  assert.match(f['xl/worksheets/sheet1.xml'],/state="frozen"/);assert.match(f['xl/workbook.xml'],/Print_Titles/);assert.match(f['xl/worksheets/sheet1.xml'],/mergeCell ref="A1:F1"/);});
@@ -52,3 +53,10 @@ test('G3 row height grows with comment length and column width (42/50 CJK, mixed
  assert.match(xlsxFiles([s])['xl/worksheets/sheet1.xml'],new RegExp(`<row r="5" ht="${s.rows[4].ht}" customHeight="1">`));
  // 不能高到浪費版面：50 字在 72 寬不超過 3 行。
  assert.ok(cellLines(cjk(50),72)<=3);});
+
+test('#113: exported sheet imports again in the new 學號/座號/姓名 order and in the old order',()=>{
+ const s=finalSheet(sum,rows),fresh=s.rows.map(r=>r.cells.map(c=>c.v));
+ const old=fresh.map((r,i)=>i<3?r:[r[1],r[2],r[0],...r.slice(3)]);
+ for(const table of [fresh,old]){const got=parseSheet(table);assert.deepEqual(got.map(x=>[x.studentId,x.seat,x.name]),rows.map(r=>[r.studentId,r.seat,r.name]));assert.equal(got[0].comment,rows[0].comment);}
+});
+test('#113: word table columns are 學號, 座號, 姓名',()=>{const d=wordFiles(sum,rows)['word/document.xml'],t=[...d.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(x=>x[1]),i=t.indexOf('學號');assert.deepEqual(t.slice(i,i+4),['學號','座號','姓名','評語']);assert.deepEqual(t.slice(i+4,i+7),['900001','01','測試甲']);});

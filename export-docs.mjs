@@ -69,25 +69,25 @@ export const LINE_PT=16;
 export const heightFor=(text,width)=>Math.max(20,cellLines(text,width)*LINE_PT+4);
 // 期末評語：給老師一位一位貼進成績系統。評語單獨一格；沒有評語的學生也保留一列，座號才對得上。
 export function finalSheet(sum,rows){
- const withId=sum.hasId,heads=['座號','姓名',...(withId?['學號']:[]),'評語','字數','狀態'],last=heads.length-1,wc=36+0;
- const cw=[8,12,...(withId?[12]:[]),72,8,10],commentCol=heads.indexOf('評語'),W=cw[commentCol];
+ const withId=sum.hasId,heads=[...(withId?['學號']:[]),'座號','姓名','評語','字數','狀態'],last=heads.length-1,wc=36+0;
+ const cw=[...(withId?[12]:[]),8,12,72,8,10],commentCol=heads.indexOf('評語'),W=cw[commentCol];
  const blank=n=>Array.from({length:n},()=>({v:'',s:STYLE.meta}));
  const out=[{ht:32,cells:[{v:sum.name+'　期末評語',s:STYLE.title},...Array.from({length:last},()=>({v:'',s:STYLE.title}))]},
   {ht:24,cells:[{v:`匯出時間 ${sum.stamp}　·　全班 ${sum.total} 位　·　已有評語 ${sum.ready} 位　·　尚未完成 ${sum.pending} 位`,s:STYLE.meta},...blank(last)]},
   {ht:20,cells:[{v:'評語欄一格一位，點選儲存格即可複製。',s:STYLE.note},...Array.from({length:last},()=>({v:'',s:STYLE.note}))]},
   {ht:24,cells:heads.map(h=>({v:h,s:STYLE.head}))}];
- for(const r of rows){const text=r.ok?r.comment:'';out.push({ht:heightFor(text,W),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},...(withId?[{v:r.studentId||'',s:STYLE.gray}]:[]),{v:text,s:STYLE.comment},{v:r.ok?cjkLen(text):'',s:r.ok?STYLE.center:STYLE.gray},{v:statusOf(r),s:r.ok?STYLE.center:STYLE.warn}]});}
+ for(const r of rows){const text=r.ok?r.comment:'';out.push({ht:heightFor(text,W),cells:[...(withId?[{v:r.studentId||'',s:STYLE.gray}]:[]),{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},{v:text,s:STYLE.comment},{v:r.ok?cjkLen(text):'',s:r.ok?STYLE.center:STYLE.gray},{v:statusOf(r),s:r.ok?STYLE.center:STYLE.warn}]});}
  return {name:'期末評語',cols:cw,rows:out,merges:['A1:'+col(last)+'1','A2:'+col(last)+'2','A3:'+col(last)+'3'],freezeRow:4,printTitleRow:4,landscape:false};
 }
 // 教師內部紀錄：含分數、觀察與評語，不給學生與家長。
 export function internalSheet(sum,rows,average){
  const dimsShort=['整潔習慣','禮節','班級服務','待人誠信','自律自重'];
- const heads=['座號','姓名','學號',...dimsShort,'平均','補充觀察','評語狀態','評語'],last=heads.length-1;
- const cw=[8,12,12,...dimsShort.map(()=>9),8,34,11,60];
+ const heads=['學號','座號','姓名',...dimsShort,'平均','補充觀察','評語狀態','評語'],last=heads.length-1;
+ const cw=[12,8,12,...dimsShort.map(()=>9),8,34,11,60];
  const avgs=rows.map(r=>average(fiveScores(r.scores))).filter(v=>v!==null),classAvg=avgs.length?Math.round(avgs.reduce((a,b)=>a+b,0)/avgs.length*10)/10:'—';
  const fill=(t,n)=>[{v:t,s:n},...Array.from({length:last},()=>({v:'',s:n}))];
  const out=[{ht:32,cells:fill(sum.name+'　教師內部紀錄',STYLE.title)},{ht:22,cells:fill('教師內部紀錄，請勿提供學生或家長。',STYLE.bar)},{ht:24,cells:fill(`匯出時間 ${sum.stamp}　·　全班 ${sum.total} 位　·　已有評語 ${sum.ready} 位　·　班級平均 ${classAvg}`,STYLE.meta)},{ht:36,cells:heads.map(h=>({v:h,s:STYLE.head}))}];
- for(const r of rows){const avg=average(fiveScores(r.scores));out.push({ht:Math.max(heightFor(r.comment,cw[cw.length-1]),heightFor(r.note,cw[heads.indexOf('補充觀察')])),cells:[{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},{v:r.studentId||'',s:STYLE.gray},...fiveScores(r.scores).map(v=>({v:v??'',s:v?STYLE['s'+v]:STYLE.gray})),{v:avg===null?'':avg,s:STYLE.avg},{v:r.note||'',s:STYLE.text},{v:r.statusText||statusOf(r),s:r.ok?STYLE.center:STYLE.warn},{v:r.comment||'',s:STYLE.comment}]});}
+ for(const r of rows){const avg=average(fiveScores(r.scores));out.push({ht:Math.max(heightFor(r.comment,cw[cw.length-1]),heightFor(r.note,cw[heads.indexOf('補充觀察')])),cells:[{v:r.studentId||'',s:STYLE.gray},{v:r.seat,s:STYLE.center},{v:r.name,s:STYLE.text},...fiveScores(r.scores).map(v=>({v:v??'',s:v?STYLE['s'+v]:STYLE.gray})),{v:avg===null?'':avg,s:STYLE.avg},{v:r.note||'',s:STYLE.text},{v:r.statusText||statusOf(r),s:r.ok?STYLE.center:STYLE.warn},{v:r.comment||'',s:STYLE.comment}]});}
  return {name:'評分總表',cols:cw,rows:out,merges:['A1:'+col(last)+'1','A2:'+col(last)+'2','A3:'+col(last)+'3'],freezeRow:4,printTitleRow:4,landscape:true};
 }
 export function rubricSheet(dims,levels,RUBRIC){
@@ -99,8 +99,8 @@ export function rubricSheet(dims,levels,RUBRIC){
 const wRun=(t,{b=false,sz=24,color='1D1D1D'}={})=>`<w:r><w:rPr><w:rFonts w:ascii="Microsoft JhengHei" w:hAnsi="Microsoft JhengHei" w:eastAsia="Microsoft JhengHei"/>${b?'<w:b/>':''}<w:color w:val="${color}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`;
 const wCell=(t,w,{head=false,color,shade,b}={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head?'<w:shd w:val="clear" w:color="auto" w:fill="14604D"/>':shade?`<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>`:''}<w:tcMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="320" w:lineRule="auto"/></w:pPr>${wRun(t,{b:head||b,color:head?'FFFFFF':color||'1D1D1D'})}</w:p></w:tc>`;
 export function wordFiles(sum,rows){
- const withId=sum.hasId,widths=withId?[800,1500,1300,5500]:[800,1500,6800],heads=['座號','姓名',...(withId?['學號']:[]),'評語'];
- const line=(r)=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${wCell(r.seat,widths[0])}${wCell(r.name,widths[1])}${withId?wCell(r.studentId||'',widths[2],{color:'6A7A75'}):''}${wCell(r.ok?r.comment:'（尚未評）',widths[widths.length-1],r.ok?{}:{color:'8A5A0C'})}</w:tr>`;
+ const withId=sum.hasId,widths=withId?[1300,800,1500,5500]:[800,1500,6800],heads=[...(withId?['學號']:[]),'座號','姓名','評語'];
+ const line=(r)=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${withId?wCell(r.studentId||'',widths[0],{color:'6A7A75'}):''}${wCell(r.seat,widths[withId?1:0])}${wCell(r.name,widths[withId?2:1])}${wCell(r.ok?r.comment:'（尚未評）',widths[widths.length-1],r.ok?{}:{color:'8A5A0C'})}</w:tr>`;
  const border=['top','left','bottom','right','insideH','insideV'].map(x=>`<w:${x} w:val="single" w:sz="4" w:space="0" w:color="CFD9D5"/>`).join('');
  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>`
   +`<w:p><w:pPr><w:spacing w:before="0" w:after="60"/></w:pPr>${wRun(sum.name+'　期末評語',{b:true,sz:38,color:'0E4A3B'})}</w:p>`
