@@ -50,7 +50,7 @@ const OBS_FLAT=Object.entries(OBS).flatMap(([cat,a])=>a.map(t=>({cat,t})));
 
 // ---------- 指標 ----------
 const PRIORITY=[5,1,2,3,4];// 使用者 2026-12-11 裁示：自律自重→整潔習慣→禮節→班級服務→待人誠信
-const MARK=/若能|期許|期待|盼能|建議|仍可|希望|仍有.{0,10}空間|仍在養成|有待/;
+const MARK=/若能|期許|期待|盼能|建議|繼續保持|持續追求|精益求精|仍可|希望|仍有.{0,10}空間|仍在養成|有待/;
 const FORBIDDEN=/不|缺乏|差|無法/g,FORBID_OK=/不同|差異|不斷|不僅|不論|不忘|不懈|不吝/g;
 const RETIRED=/日常生活表現|日常生活中的基本習慣|日常生活各方面|日常生活的各項習慣|日常生活的基本表現|日常表現大致符合|日常生活可從具體小事|日常生活中仍有發展|生活常規良好|日常生活常規表現/;
 const GRAMMAR=[
@@ -65,7 +65,7 @@ const OBS_PHRASES=[...new Set(builtinSemanticRules.flatMap(r=>[r.strength,r.goal
 function clauses(text){
  // 期許單位＝含期許標記的分句；優點分句＝在同一句（。；）中出現第一個標記之前、且自身無標記的分句。
  let praise=0,expect=0;const order=[];
- for(const sent of String(text).split(/[。；]/).filter(Boolean)){let after=false;for(const c of sent.split(/[，！？]/).filter(Boolean)){if(MARK.test(c)){expect++;after=true;order.push('E');}else if(!after){praise++;order.push('P');}}}
+ for(const sent of String(text).replace(/^期待能(?=願意)/,'').split(/[。；]/).filter(Boolean)){let after=false;for(const c of sent.split(/[，！？]/).filter(Boolean)){if(MARK.test(c)){expect++;after=true;order.push('E');}else if(!after){praise++;order.push('P');}}}
  return {praise,expect,order:order.join('').replace(/(.)\1+/g,'$1')};
 }
 const signature=t=>{const c=clauses(t);return [String(t).split(/[，；。！？]/).filter(Boolean).length,String(t).match(/期許日後|期許未來|期許能|期許將|期許從|若能|盼能|期待能|希望能|建議/)?.[0]||'其他',(String(t).match(/[，；。！？]/g)||[]).join(''),c.order].join('|');};

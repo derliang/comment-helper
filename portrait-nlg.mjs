@@ -9,51 +9,73 @@ const themes=[null,'整潔','禮節','服務','誠信','自律'];
 // Variants only restate the grade or the generic direction — no new facts. Added for issues #70/#71 (class-wide variety).
 const praise=[
  null,
- [['大致能維持周遭整潔','平日能維持基本的環境整潔','對整理環境大致能盡到本分','座位與周遭環境大致能維持整潔','能做到基本的整潔要求','分內的整理工作大致能完成'],
-  ['平日能維持環境整潔','能維持座位與周遭環境的整潔','整理環境時態度踏實','平日對環境整潔有一定的要求','整潔工作能確實完成','平日能把周遭整理妥當'],
-  ['平日主動維護環境整潔','能主動整理並維護環境整潔','對環境整潔十分用心','總能主動把座位與周遭整理得乾淨整齊','整潔工作做得細心確實','維護周遭環境十分到位']],
- [['與人應對大致合宜','待人接物大致有禮','日常應對大致合宜','與師長同學互動大致得宜','平時應對尚稱得體','待人接物大致合乎禮節'],
-  ['平日待人有禮','與師長同學相處有禮','應對進退合宜','平日言談舉止合宜有禮','平日應對頗有禮貌','待人接物能顧及禮節'],
-  ['待人有禮且應對得宜','對待師長同學謙和有禮','言談舉止得體，應對進退十分合宜','待人謙和有禮，應對從容得體','言談舉止得體且應對合宜','待人接物禮貌周到','應對進退間盡顯良好禮節']],
- [['大致能配合班級事務','能參與並配合班級工作','對分配的班級事務大致能完成','班級事務上大致能盡本分','分派的班務大致能配合完成','對班級工作大致能配合'],
-  ['能盡責參與班級事務','對分內的班級工作能負責完成','能認真完成班級交辦的工作','平日能負責地參與班級服務','交辦的班務能確實完成','班級事務能盡心完成'],
-  ['熱心投入班級事務','樂於為班級服務並盡心盡力','主動承擔班級工作，十分盡責','對班級事務熱心主動，值得肯定','主動承擔班級工作且十分盡責','服務班級積極而盡心','總能主動分擔班級事務']],
- [['日常言行大致合宜','待人處事大致誠懇','日常言行大致能保持誠實','與人相處大致能言行一致','待人大致能保持真誠','言行大致踏實可信'],
-  ['平日待人誠懇','為人誠實，待人真誠','日常言行誠懇踏實','能秉持誠實的態度待人處事','平日言行踏實可信','與人相處真誠踏實'],
-  ['待人誠懇且言行一致','為人正直誠懇，言行一致','言行一致，深受同學信賴','處事誠實可靠，言行一致令人放心','為人正直且處事誠實可靠','待人真誠且信守承諾','言行始終誠實一致','誠懇守信，言行令人信賴']],
- [['大致能配合團體規範','能配合基本的團體規範','生活常規大致能自我約束','日常作息與規範大致能配合','大致能遵守生活常規','平日大致能約束自己'],
-  ['能配合團體生活規範','能遵守團體規範並管理自己','生活作息規律，能自我約束','平日能自我要求，配合團體規範','能按照規範安排生活','平日守規並能約束自己'],
-  ['生活上能自律並自我要求','能自律守規並嚴謹要求自己','生活規律，自我管理表現成熟','能自動自發遵守規範，自律性高','生活規律且自我管理成熟','能嚴守規範並妥善管理自己','自我要求高且生活有條理']]
+ [['大致能維持周遭整潔','能做到基本的整潔要求','整潔習慣已有基本表現','座位與周遭環境大致能維持整潔','整理工作大致能盡到本分','分內的整理工作大致能完成','周遭環境大致維持得宜'],
+  ['能維持座位與周遭環境的整潔','能維持座位與周遭的整潔','座位與周遭環境能維持整潔','能把座位與周遭維持得整潔','平日能維持座位與周遭整潔','周遭環境的整潔能維持良好'],
+  ['平日主動維護環境整潔','能主動整理並維護環境整潔','對環境整潔十分用心','總能主動把座位與周遭整理得乾淨整齊','整潔工作做得細心確實','維護周遭環境十分到位','環境整潔維護得相當用心','整理環境主動又細心','周遭環境總是整理得清爽有序']],
+ [['與人應對大致合宜','待人接物大致有禮','日常應對大致合宜','與師長同學互動大致得宜','平時應對尚稱得體','待人接物大致合乎禮節','言行舉止大致有禮','與人互動大致合宜','基本禮節大致能做到'],
+  ['平日待人有禮','與師長同學相處有禮','應對進退合宜','平日言談舉止合宜有禮','平日應對頗有禮貌','待人接物能顧及禮節','與人互動能以禮相待','言行舉止合宜','應對態度有禮得當'],
+  ['待人有禮且應對得宜','對待師長同學謙和有禮','言談舉止得體，應對進退十分合宜','待人謙和有禮，應對從容得體','言談舉止得體且應對合宜','待人接物禮貌周到','應對進退間盡顯良好禮節','待人謙和，禮貌周到','舉止有禮，與人相處得宜','應對有禮，展現良好教養']],
+ [['大致能配合班級事務','能參與並配合班級工作','對分配的班級事務大致能完成','班級事務上大致能盡本分','分派的班務大致能配合完成','對班級工作大致能配合','班級交辦的事大致能完成','能大致分擔班級工作'],
+  ['能盡責參與班級事務','對分內的班級工作能負責完成','能認真完成班級交辦的工作','平日能負責地參與班級服務','交辦的班務能確實完成','班級事務能盡心完成','對班級工作認真負責','班級服務能踏實做好','能配合班務並確實完成'],
+  ['熱心投入班級事務','樂於為班級服務並盡心盡力','主動承擔班級工作，十分盡責','對班級事務熱心主動，值得肯定','主動承擔班級工作且十分盡責','服務班級積極而盡心','總能主動分擔班級事務','為班級服務熱心而負責','班級事務積極投入','樂意為班上付出心力']],
+ [['日常言行大致合宜','待人處事大致誠懇','日常言行大致能保持誠實','與人相處大致能言行一致','待人大致能保持真誠','言行大致踏實可信','待人態度大致真誠','大致能誠實面對人與事','與人往來大致守信','言行大致能相符'],
+  ['平日待人誠懇','為人誠實，待人真誠','日常言行誠懇踏實','能秉持誠實的態度待人處事','平日言行踏實可信','與人相處真誠踏實','待人真誠可信','做人處事踏實誠懇','能守信用並誠實待人'],
+  ['待人誠懇且言行一致','為人正直誠懇，言行一致','言行一致，深受同學信賴','處事誠實可靠，言行一致令人放心','為人正直且處事誠實可靠','待人真誠且信守承諾','言行始終誠實一致','誠懇守信，言行令人信賴','待人誠懇守信','真誠正直，值得信賴','誠實守信，表裡如一']],
+ [['大致能配合團體規範','能配合基本的團體規範','生活常規大致能自我約束','日常作息與規範大致能配合','大致能遵守生活常規','平日大致能約束自己','生活作息大致規律','自我管理大致能做到'],
+  ['能配合團體生活規範','能遵守團體規範並管理自己','生活作息規律，能自我約束','平日能自我要求，配合團體規範','能按照規範安排生活','平日守規並能約束自己','能自我約束並遵守規範','生活常規表現良好','作息與規範能妥善配合'],
+  ['生活上能自律並自我要求','能自律守規並嚴謹要求自己','生活規律，自我管理表現成熟','能自動自發遵守規範，自律性高','生活規律且自我管理成熟','能嚴守規範並妥善管理自己','自我要求高且生活有條理','自律嚴謹，生活有序','能主動守規並妥善安排生活','自我管理成熟穩健']]
 ];
+// 盲測第二輪（取代 R3）：期許要講得具體、語句順；仍守 R2（不斷定沒做到）、R4（不虛構情境）。
 const directions=[null,
- ['培養主動整理的習慣','養成隨手整理座位與周遭的習慣','更主動投入整理與清潔工作','把周遭環境整理得更有條理','養成物歸原位的習慣','更細心地完成清潔工作'],
- ['增進與人應對的分寸','留意與人應對的用語與態度','在言談應對上多一分體貼與分寸','讓言談舉止更顯得體','在待人接物上多一分用心','練習以更合宜的語氣溝通'],
- ['更主動承擔班級事務','多參與班級服務並盡好分內的責任','主動認領班級工作並完成到底','更積極參與班級的各項工作','在班級事務上多盡一分力','讓自己成為班級服務的好幫手'],
- ['重視言行一致與承諾','更重視說到做到的承諾','在言行一致上更有自我要求','把坦誠踏實落實在日常言行','更用心守住與人的約定','培養更踏實可信的言行'],
- ['培養穩定的自我管理習慣','建立規律的作息與自我管理','更有自覺地遵守團體規範','在生活作息上更有規劃','把日常事務安排得更有條理','養成自我提醒與反思的習慣','在團體中更懂得自我約束','學習妥善安排時間與作息','讓自我要求持之以恆']];
+ ['培養主動整理的習慣','更主動投入整理與清潔工作','把周遭環境整理得更有條理','養成物歸原位的習慣','更細心地完成清潔工作','主動留意座位周圍的整潔','把分內的打掃工作做得更確實','讓座位周圍時時保持清爽','把用過的物品順手歸位'],
+ ['增進與人應對的分寸','留意與人應對的用語與態度','在言談應對上多一分體貼與分寸','讓言談舉止更顯得體','在待人接物上多一分用心','練習以更合宜的語氣溝通','主動向師長同學問好致意','說話前多顧及他人的感受','以溫和的語氣表達自己的想法','耐心聽完別人的話再回應'],
+ ['更主動承擔班級事務','多參與班級服務並盡好分內的責任','主動認領班級工作並完成到底','更積極參與班級的各項工作','在班級事務上多盡一分力','讓自己成為班級服務的好幫手','主動協助處理班上的大小事','把交辦的工作做得更周到','主動分擔需要人手的班級工作'],
+ ['重視言行一致與承諾','更重視說到做到的承諾','在言行一致上更有自我要求','把坦誠踏實落實在日常言行','更用心守住與人的約定','培養更踏實可信的言行','把答應的事確實做到','遇事坦白說出實際情形','讓言行前後保持一致'],
+ ['培養穩定的自我管理習慣','建立規律的作息與自我管理','更有自覺地遵守團體規範','在生活作息上更有規劃','把日常事務安排得更有條理','養成自我提醒與反思的習慣','在團體中更懂得自我約束','學習妥善安排時間與作息','讓自我要求持之以恆','按時完成每天該做的事','自動遵守班級的共同約定','把時間用在重要的事情上']];
 const outcomes=[null,
- ['讓良好習慣逐步融入日常','使環境維護更加確實','讓整潔成為自然的生活習慣','使生活空間更加舒適','讓周遭環境更加整齊','使整理工作更有成效','讓良好的環境得以維持','讓身邊的空間清爽宜人'],
- ['讓彼此相處更加融洽','使人際互動更加和諧','讓與人相處更為自在','使團體氣氛更加融洽','讓彼此溝通更加順暢','使同學相處更加愉快'],
- ['為團體多盡一份心力','使班級服務表現更臻成熟','在團體中發揮更多助益','讓班級運作更加順利','使自己從服務中獲得成長','為班級增添一份助力'],
- ['使彼此的信任更加穩固','使待人處事更值得信賴','讓言行與承諾更為一致','讓自己贏得更多信賴','使人際往來更加踏實','讓誠信成為個人特質'],
- ['讓日常表現更加成熟穩定','使生活安排更有條理','讓自我管理更為穩健','使自律的態度更加扎實','讓每一天的步調更加從容','使自律成為穩定的生活態度','使生活與學習井然有序','讓自己更能掌握生活節奏']];
+ ['讓良好習慣逐步融入日常','讓整潔成為自然的生活習慣','使生活空間更加舒適','讓周遭環境更加整齊','讓身邊的空間清爽宜人','使座位周圍清爽舒適','為大家帶來舒適的環境','讓學習環境更加清爽','使整理工作更有成效','讓良好的環境得以維持','陪伴大家有個舒服的空間','使班級環境更顯整齊','讓大家有舒適的學習空間','為班級帶來清新的氣象','讓自己的好習慣影響他人','使做事更加從容俐落'],
+ ['讓彼此相處更加融洽','使人際互動更加和諧','讓與人相處更為自在','使團體氣氛更加融洽','讓彼此溝通更加順暢','使同學相處更加愉快','讓人際關係更加和睦','使彼此的互動更有溫度','讓自己結交更多好朋友','使大家樂於親近與合作','贏得師長與同學的肯定','讓相處的時光更加愉快'],
+ ['在團體中發揮自己的力量','在團體中發揮更大的影響力','讓班級運作更加順利','使自己從服務中獲得成長','為團體多盡一份心力','在團體中發揮更多助益','為班級增添一份助力','讓班級氣氛因此更好','使服務的熱忱被大家看見','在服務中累積寶貴經驗','成為班級重要的助力','讓大家感受到這份熱忱','使班級事務推展更順利','從付出中收穫更多成就'],
+ ['使彼此的信任更加穩固','使待人處事更值得信賴','讓言行與承諾更為一致','讓自己贏得同學更多信賴','使人際往來更加踏實','讓自己成為值得信任的人','使同學相處更加安心','讓真誠成為待人的底色','使大家放心與自己合作','讓友誼更加長久穩固','讓師長同學更加放心','使班級相處更加和睦'],
+ ['讓日常表現更加成熟穩定','使生活安排更有條理','讓自我管理更為穩健','讓每一天的步調更加從容','使生活與學習井然有序','讓自己更能掌握生活節奏','使日常生活更有秩序','讓學習生活更加充實','使每一天過得踏實','讓時間運用更有效率','使做事更有章法','讓自己愈來愈可靠','使學習成果更上層樓','讓目標一步步實現','使自己更加獨立自信','為未來打下良好基礎']];
+// 盲測 R10：偏弱學生的收尾。
+const hopeTails=['表現會越來越好','漸漸養成好習慣','相信會一天比一天好','一步步看見自己的進步','慢慢累積屬於自己的成長','相信能走得穩健踏實'];
+// 盲測 R1：提到的項目 4 分以上時寫成「已經做到」，這裡是接在「繼續保持／期許持續保持」後面的名詞片語。
 const maintain=[null,
- ['持續保持整理環境的習慣','延續主動維護環境的用心','把整潔的好習慣一直保持下去','持續用心維護周遭環境','讓這份整潔的用心延續下去'],
- ['延續有禮的待人態度','持續以謙和的態度與人相處','保持這份合宜得體的應對','延續這份與人為善的禮貌','持續展現合宜的禮節'],
- ['持續發揮服務精神','延續對班級事務的熱忱','持續為班級盡心付出','保持樂於承擔的服務態度','讓服務班級的熱忱延續下去'],
- ['延續誠懇待人的態度','持續秉持誠實守信的態度','保持言行一致的好品格','讓誠實守信的作風延續下去','持續以真誠的態度待人'],
- ['持續保持自律與自我要求','延續規律自律的生活態度','持續保持成熟穩健的自我管理','持續以自律的態度安排生活','把規律的作息一直保持下去','保持穩定而自主的生活步調','讓自律的好習慣延續下去','持續保有良好的自我要求']];
-// Growth directions for grades 1 and 2 (index 0 matches gradeGuidance). Expectation wording only, never a claim of shortcoming.
+ ['整理環境的好習慣','主動維護環境的用心','維護周遭整潔的態度','細心整理的好習慣','整潔有序的生活習慣','愛護環境的這份心意'],
+ ['謙和有禮的待人態度','合宜得體的應對方式','禮貌周到的好習慣','與人為善的禮貌態度','溫和有禮的說話方式','尊重他人的良好禮節'],
+ ['樂於服務班級的熱忱','主動分擔班務的態度','盡心付出的服務精神','熱心服務的好表現','為班級盡心的熱情','認真負責的服務態度'],
+ ['誠懇守信的好品格','言行一致的好作風','真誠待人的態度','誠實可靠的處世態度','信守承諾的好習慣','表裡如一的真誠'],
+ ['自律有序的生活節奏','自我要求的好態度','規律穩定的生活步調','妥善安排生活的能力','嚴謹自律的好習慣','自動自發的守規態度','成熟穩健的自我管理','井然有序的生活作風']];
+const keepLeads=['；繼續保持','。繼續保持','，繼續保持','；期許在往後持續保持','。期許在往後持續保持','；期許持續保持','。期許持續保持','，期許持續保持'];
+const keepTails=['定能在團體中發揮更大的影響力','進而成就更好的自己','讓好表現更上一層樓','成為同學的好榜樣','定能成為班上的好榜樣','讓自己的優點持續發光','在團體中帶來正向的影響','讓班級氣氛更加溫暖和諧','一步步成就更出色的自己','讓這份好表現感染身邊同學'];
+// 盲測 R8：高分結尾輪替（整段取代期許句）。praise＝結尾自帶的肯定分句數。
+const keepEndings=[
+ ...['；','。','，'].map(p=>({text:p+'持續追求卓越與好表現'})),
+ {text:'；期許持續追求卓越與好表現'},
+ {text:'；繼續保持這份用心，定能在團體中發揮更大的影響力'},
+ {text:'。繼續保持這份熱忱，定能在團體中發揮更大的影響力'},
+ {text:'；期許在現有基礎上精益求精，成就自己'},
+ {text:'。期許在現有的好表現上精益求精，成就自己'},
+ {text:'，表現值得肯定，期待更上一層樓',praise:1}];
+// 盲測 R7、R13：高分時用「、」併多項短優點。[向度]＝[4 分詞, 5 分詞]。
+const shortPraise=[null,
+ [['維持整潔','勤於整理'],['主動整理環境','用心維護整潔']],
+ [['待人有禮','應對合宜'],['謙和有禮','禮貌周到']],
+ [['盡責服務','認真服務'],['熱心服務','樂於付出']],
+ [['待人誠懇','誠實踏實'],['誠實守信','言行一致']],
+ [['遵守規範','生活規律'],['自律有序','嚴以律己']]];
+// Growth directions for grades 1 and 2: concrete next steps, never a claim of shortcoming.
 const lowDirections=[null,
- [['逐步建立整理習慣','從整理座位開始培養整潔習慣','逐步學習維護周遭的環境','練習把使用過的物品歸位','從每天的小整理開始練習'],['主動完成整潔工作','更用心完成分內的整潔工作','更主動維護座位與周遭的整潔','把分內的打掃工作做得確實','養成隨手整理的好習慣']],
- [['逐步練習有禮的應對方式','從日常問候練習有禮的應對','逐步學習尊重他人的說話方式','從日常道謝開始練習禮節','逐步留意與人應對的態度'],['培養合宜的應對方式','在言談之間多一分尊重與體貼','練習以溫和有禮的方式與人應對','留意說話的語氣與用詞','多以尊重的態度回應他人']],
+ [['逐步建立整理習慣','從整理座位開始培養整潔習慣','逐步學習維護周遭的環境','練習把使用過的物品歸位','從每天的小整理開始練習'],['主動完成整潔工作','更用心完成分內的整潔工作','更主動維護座位與周遭的整潔','把分內的打掃工作做得確實','讓座位周圍保持清爽','每天留些時間整理座位']],
+ [['逐步練習有禮的應對方式','從日常問候練習有禮的應對','逐步學習尊重他人的說話方式','從日常道謝開始練習禮節','逐步留意與人應對的態度'],['培養合宜的應對方式','在言談之間多一分尊重與體貼','練習以溫和有禮的方式與人應對','留意說話的語氣與用詞','多以尊重的態度回應他人','主動向師長同學問好']],
  [['逐步參與班級事務','從簡單的班級工作開始參與','逐步學習分擔班級工作','從分內的小工作做起','逐步熟悉班級事務的分擔'],['更主動參與班級事務','多參與並分擔班級工作','更負責地完成分內的班級工作','主動協助班級的日常事務','按時完成交辦的班級工作']],
  [['逐步建立言行一致的習慣','從信守小小的約定做起','逐步學習坦誠面對自己的言行','從如實表達開始練習','逐步養成守信的習慣'],['重視言行一致','更重視對他人的承諾','以誠懇踏實的態度待人處事','把答應的事確實做到','以更坦誠的態度與人相處']],
- [['逐步建立自我管理習慣','從規律作息開始練習自我管理','逐步學習遵守團體規範','從按時完成小事開始練習','逐步養成自我提醒的習慣'],['培養自我管理習慣','更自主地安排生活與作息','更穩定地配合團體規範','更有計畫地安排每日作息','持續練習約束自己的言行']]];
+ [['逐步建立自我管理習慣','從規律作息開始練習自我管理','逐步學習遵守團體規範','從按時完成小事開始練習','逐步養成自我提醒的習慣'],['培養自我管理習慣','更自主地安排生活與作息','更穩定地配合團體規範','更有計畫地安排每日作息','持續練習約束自己的言行','按時完成每天該做的事']]];
 // COMMENT-STRUCTURE〈9〉: when the best grade is only 2, the affirmation names that dimension but claims willingness, not achievement.
 const lowPraise=[null,
  ['願意參與環境整理工作','對整理環境願意付出心力','願意學著維護周遭整潔','願意動手參與整理工作'],
- ['願意學習合宜的應對','與人應對時願意用心','願意留意與人應對的方式','願意嘗試調整應對態度'],
+ ['願意學習合宜的應對','與人應對時願意用心','願意留意與人應對的方式','期待能願意嘗試調整應對態度'],
  ['願意嘗試參與班級事務','對班級工作願意付出心力','願意試著分擔班級工作','面對班級事務願意嘗試'],
  ['願意以誠懇的態度待人','與人相處願意保持真誠','願意學習坦誠待人','與人互動願意展現誠意'],
  ['願意嘗試配合團體規範','在自我管理上願意努力','願意試著遵守生活規範','願意學習管理自己的生活']];
@@ -78,6 +100,7 @@ const order=d=>IMPROVEMENT_ORDER.indexOf(d);
 const joinPraise=parts=>parts.reduce((a,b,i)=>{if(!i)return b;const t=b.replace(/^平日/,'');return a+(i===parts.length-1&&/^(?:大致)?能/.test(t)?'，也':'，')+t;},'');
 const asConsequence=o=>o.replace(/^讓/,'將使').replace(/^使/,'將使').replace(/^為/,'也能為').replace(/^在/,'將在');
 const gradePraiseUnit=({v,dim})=>({dim,v,source:'等第',texts:v>=3?praise[dim][v-3]:lowPraise[dim]});
+const shortUnit=list=>({dim:list[0].dim,v:list[0].v,source:'等第',texts:list.reduce((all,x)=>all.flatMap(a=>shortPraise[x.dim][x.v>=5?1:0].map(t=>a?a+'、'+t:t)),[''])});
 const gradeGoalUnit=({v,dim},keep)=>({dim,v,source:'等第',texts:keep?maintain[dim]:v<=2?lowDirections[dim][v-1]:directions[dim]});
 // All k-element selections; `ordered` keeps permutations apart (clause order changes the sentence).
 function choose(list,k,ordered){
@@ -200,6 +223,11 @@ export function portraitPlan(scores,note='',profile={},extraDrop=0){
      const heads=[...observed,...graded],units=[...growthUnits,...goals.map(x=>gradeGoalUnit(x,keep))];
      if(!heads.length)continue;
      const grades=graded.filter(u=>u.source==='等第').map(({dim,v})=>({dim,v})),first=grades[0]||null,goal=units[0];
+     // 高分且沒有觀察：第一項照原句，其餘好的向度另出一版「、」併列（R7、R13）。
+     if(band.id==='≥4.5'&&!observed.length&&!growth.length&&set&&first){
+      const others=available.filter(x=>x.dim!==first.dim&&x.v>=4).sort((a,b)=>b.v-a.v||a.dim-b.dim);
+      for(const size of [2,3])for(const list of choose(others,size,false))if(list.length===size)messages.push({opening,first,second:list[0],third:list[1],goal:{dim:goals[0]?.dim,v:goals[0]?.v??null},heads:[heads[0],shortUnit(list)],units,warnings,keep,relation:keep?'延續所長':'肯定與期待',theme:themes[goals[0]?.dim]||'個別發展',headEvidences:strengths,requiredGoals:goals.map(x=>({dim:x.dim,source:'等第'})),dropped:dropped.map(x=>x.phrase),maxPraise:band.praise[1],priority:goals.length*2,reviewRequired});
+     }
      const relation=growth.length||strengths.length?'觀察主導':keep?'延續所長':first&&pairs.has(first.dim+':'+goal.dim)?'連結優點與成長':first?'肯定與期待':'循序養成';
      messages.push({opening,first,second:grades[1]||null,third:grades[2]||null,goal:{dim:goal.dim,v:goal.v??null},heads,units,warnings,keep:keep&&!growth.length,relation,
       theme:growthUnits[0]?.label||themes[goal.dim]||'個別發展',headEvidences:strengths,requiredGoals:[...growth,...goals.map(x=>({dim:x.dim,source:'等第'}))],dropped:dropped.map(x=>x.phrase),
@@ -213,7 +241,7 @@ export function portraitPlan(scores,note='',profile={},extraDrop=0){
 }
 function range([a,b]){return Array.from({length:b-a+1},(_,i)=>a+i);}
 // Clause frames. `second` joins a further expectation; leads never repeat the same wish word in one comment.
-const leads=['。期許能','；期許能','。希望能','，期待能','，盼能','；期盼能','，期許未來能','，期許日後能','。期待能','。盼能','；盼能','；期待能','；希望能','。期盼能'];
+const leads=['。期許能','；期許能','。希望能','，期待能','，盼能','；期盼能','，期許未來能','，期許日後能','。期待能','。盼能','；盼能','；期待能','；希望能','。期盼能','；建議','。建議'];
 // Used only when the affirmations already take three clauses, so a short expectation can still reach 42 characters.
 const longLeads=['，期許在往後的日子裡能','，期許在未來的學習生活中能','；希望在往後的日子裡能'];
 const warningLeads=['期許能','盼能','希望能','期待能','期盼能'];
@@ -221,8 +249,8 @@ const seconds=['，也希望能','，並希望能','，同時希望能','，也�
 // The second expectation never reuses the wish word of the first one.
 const wishWord=t=>t.match(/希望|期許|期待|盼/)?.[0];
 // General closings carry no information about the student; they stay available only to reach the required length.
-const fillers=['在團體生活中逐漸累積成長經驗','使自己的表現更加穩定成熟'],keepFillers=['在團體生活中繼續發揮所長','使良好的表現持續展現'];
-const repeatable=['用心','主動','習慣','持續','態度','待人','更加','整潔','整理','環境','班級','言行','自我','規範','大致','合宜','願意','與人','誠懇','相處','穩定','條理','成熟','逐步','練習','開始','養成','學習'];
+const fillers=['在團體生活中逐漸累積成長經驗','使自己的表現更加穩定成熟'];
+const repeatable=['用心','主動','習慣','持續','態度','待人','更加','整潔','整理','環境','班級','言行','自我','規範','大致','合宜','願意','與人','誠懇','相處','穩定','條理','成熟','逐步','練習','開始','養成','學習','方面','留意','保持','表現','有禮','服務','誠實','自律','清爽','舒適','相處','互動','讓'];
 const wordingPenalty=t=>{let n=0;for(const w of repeatable){const i=t.indexOf(w);if(i>=0&&t.indexOf(w,i+w.length)>=0)n+=1.2;}const m=t.split('更').length-1;return n+Math.max(0,m-2)*1.2;};
 // Deterministic text hash: spreads equally good wording across rating profiles, reproducible for the same input.
 const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return (h^h>>>15)>>>0;};
@@ -230,10 +258,13 @@ const gcd=(a,b)=>b?gcd(b,a%b):a;
 // Walks up to `limit` wording combinations of one message in a reproducible, profile-dependent order.
 function* realize(m,limit,seed){
  const joint=m.units[0].joint||null,goalUnits=joint?m.units.slice(1):m.units;
- const tailDim=m.units.at(-1).dim,results=outcomes[tailDim]||['讓日常表現更加穩定','使整體表現更為穩健'];
+ const tailDim=m.units.at(-1).dim,lastGoal=m.units.at(-1);
+ // 高分（R1、R14）：只用「繼續保持」類開頭與高分結尾，不套一般期許句。
+ const keeping=m.keep&&!joint&&!m.warnings.length&&goalUnits.length===1&&goalUnits[0].source==='等第';
+ const results=keeping?keepTails:[...(outcomes[tailDim]||['讓日常表現更加穩定','使整體表現更為穩健']),...(lastGoal.source==='等第'&&lastGoal.v<=2?hopeTails:[])];
  const bridge=m.relation==='連結優點與成長'&&m.units.length===1;
- const withWarning=Boolean(joint||m.warnings.length),starts=withWarning?warningLeads:[...leads,...(m.heads.length>2?longLeads:[]),...(m.units.length===1?['；若能','。若能','，若能']:[]),...(bridge?['，期許將這份用心延伸至日常生活，']:[])];
- const tails=['',...results,...(m.keep?keepFillers:fillers)];
+ const withWarning=Boolean(joint||m.warnings.length),starts=withWarning?warningLeads:keeping?[...keepLeads,...keepEndings]:[...leads,...(m.heads.length>2?longLeads:[]),...(m.units.length===1?['；若能','。若能','，若能','；相信若能','。相信若能']:[]),...(bridge?['，期許將這份用心延伸至日常生活，']:[])];
+ const tails=keeping?['',...results]:['',...results,...fillers];
  const axes=[...m.heads.map(u=>u.texts),...(joint?[joint]:[]),...m.warnings,...goalUnits.map(u=>u.texts),starts,seconds,tails];
  const total=axes.reduce((n,a)=>n*a.length,1);if(!total)return;
  let stride=Math.floor(total*.618)||1;while(gcd(stride,total)!==1)stride++;
@@ -242,7 +273,16 @@ function* realize(m,limit,seed){
   let k=at;const pick=a=>{const v=a[k%a.length];k=Math.floor(k/a.length);return v;};
   const head=m.heads.map(u=>pick(u.texts)),pair=joint&&pick(joint),warned=m.warnings.map(pick),goals=goalUnits.map(u=>pick(u.texts));
   const start=pick(starts),link=pick(seconds),tail=pick(tails);
+  if(start.text){
+   if(tail)continue;
+   let text=joinPraise(head);
+   if(clauseCount(text)+(start.praise||0)>m.maxPraise)continue;
+   text=(m.opening?m.opening+'，':'')+text+start.text+'。';
+   const n=length(text);if(n<42||n>50||clauseCount(text)>MAX_CLAUSES)continue;
+   yield {text,head,goals:[start.text.slice(1)],quality:-wordingPenalty(text)};continue;
+  }
   if(start.endsWith('若能')&&(!tail||!results.includes(tail)))continue;
+  if(head[0].startsWith('期待')&&(!/^[；。]/.test(start)||wishWord(start)==='期待'))continue;
   if(start.endsWith('，')&&tail)continue;
   const others=seconds.filter(x=>wishWord(x)!==wishWord(start)),next=others[seconds.indexOf(link)%others.length];
   let text=joinPraise(head);
@@ -253,8 +293,8 @@ function* realize(m,limit,seed){
   goals.forEach((g,j)=>{const u=goalUnits[j];text+=!j&&!pair?g:(u.source==='觀察'?'，並':next)+g;});
   if(tail)text+='，'+(start.endsWith('若能')?asConsequence(tail):tail);
   text+='。';
-  const n=length(text);if(n<42||n>50||clauseCount(text)>MAX_CLAUSES)continue;
-  yield {text,head,goals:pair?[pair.direction,...goals]:goals,quality:-wordingPenalty(text)-(tail&&!results.includes(tail)?3:0)};
+  const n=length(text);if(n<42||n>50||clauseCount(text)>MAX_CLAUSES||text.split('方面').length>2)continue;
+  yield {text,head,goals:pair?[pair.direction,...goals]:goals,quality:-wordingPenalty(text)-(tail&&!results.includes(tail)?3:0)-(hopeTails.includes(tail)?.9:0)-(!keeping&&!tail?2:0)};
  }
 }
 // Independently audit realized evidence; a grammatical candidate is not automatically evidence-complete.
@@ -283,11 +323,14 @@ export function auditPortrait(scores,note,comment,message,history=[],profile={},
  const reviewRequired=Boolean(base.evidence.unknown.length||base.evidence.conflicts.length||base.deferred?.length||dropped.size);
  return {passed:!issues.length&&!evidenceIssues.length,semanticPassed:!evidenceIssues.length&&!reviewRequired,reviewRequired,issues:[...new Set([...issues,...evidenceIssues])],coverage};
 }
+// 盲測 R11：同一班同一結尾句最多 5 位。
+export const MAX_SAME_ENDING=5;
+const lastClause=t=>String(t).split(/[，；。！？]/).filter(Boolean).at(-1)||'';
 // Penalize reused discourse patterns independently of lexical similarity.
 const signature=text=>{
  const clauses=String(text).split(/[，；。！？]/).filter(Boolean);
  const opening=clauses[0]||'';
- const connective=String(text).match(/期許日後|期許未來|期許能|期許將|若能|期盼能|盼能|期待能|希望能/)?.[0]||'其他';
+ const connective=String(text).match(/期許日後|期許未來|期許能|期許將|期許持續保持|繼續保持|持續追求|精益求精|建議|若能|期盼能|盼能|期待能|希望能/)?.[0]||'其他';
  return {opening,connective,ending:clauses.at(-1)||'',structure:clauses.length};
 };
 const signatureCache=new Map(),cachedSignature=t=>{let v=signatureCache.get(t);if(v===undefined){v=signature(t);if(signatureCache.size>=20000)signatureCache.clear();signatureCache.set(t,v);}return v;};
@@ -304,6 +347,8 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  // History-derived features are computed once per call, not once per candidate (PERF-PLAN C). Same decisions and scores:
  // validate(comment,history) fails exactly when validate(comment,[]) fails or historyRisk reports a duplicate or max>.78.
  const hf=historyFeatures(history),hsig=history.map(cachedSignature);
+ const used=new Map();for(const x of hsig)used.set(x.ending,(used.get(x.ending)||0)+1);
+ let capped=true;
  // Branch and bound: history risk and diversity only subtract from the score, so `ub` (score without them) is an upper bound.
  // Candidates are evaluated from the highest bound down and the scan stops once no remaining bound can reach the best score.
  // The winner equals the former full sort (score desc, then zh-Hant order, then generation order).
@@ -314,7 +359,8 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   for(const m of plan.messages)for(const c of realize(m,limit,seed)){
    if(seen.has(c.text))continue;seen.add(c.text);
    const preferred=styleFit(c.text,profile),themeReuse=reuseOf(c.goals[0]);
-   const fixed=m.priority+c.quality+Math.min(3,preferred*2)-Math.min(5,themeReuse)*1.2-Math.abs(length(c.text)-48)*.15+hash(seed+c.text)%1000/400;
+   // 第二輪：中低分優點要講完整，有兩項可講時優先講兩項。
+   const fixed=m.priority+(!m.keep&&m.heads.length>1?2.5:0)+c.quality+Math.min(3,preferred*2)-Math.min(5,themeReuse)*1.2-Math.abs(length(c.text)-48)*.15+hash(seed+c.text)%1000/400;
    pool.push({m,c,comment:c.text,idx:pool.length,fixed,ub:fixed});
   }
   return pool;
@@ -325,6 +371,7 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
   for(const c of pool){
    if(best&&c.ub<best.score-1e-9)break;
    const {m,comment}=c;
+   if(capped&&used.get(lastClause(comment))>=MAX_SAME_ENDING)continue;
    if(validate(comment,[]).length)continue;
    const diversity=portraitDiversity(comment,history,hsig);
    // Highest risk at which this candidate could still tie the best; above it (or above .78) the candidate is discarded.
@@ -344,6 +391,8 @@ export function portraitGenerate(scores,note='',history=[],profile={}){
  let best=null;
  for(let drop=0,last=-1;!best&&plan.messages.length&&plan.dropped.length!==last;){
   for(const budget of [Math.min(1600,400+history.length*12),20000]){best=scan(collect(budget));if(best)break;}
+  // 只有上限擋住所有候選時才放寬，寧可重複也不退回舊引擎。
+  if(!best&&capped){capped=false;best=scan(collect(20000));capped=true;}
   if(!best){last=plan.dropped.length;plan=portraitPlan(scores,note,profile,++drop);}
  }
  if(!best){
