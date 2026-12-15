@@ -2,20 +2,18 @@
 
 只放現況、未完成與索引；細節放在連結的文件。整理前全文：[archive/todo-history-20261214.md](archive/todo-history-20261214.md)。
 
-## 目前狀態（2026-12-14）
+## 目前狀態（2026-12-15）
 
-- 正式站 https://derliang.github.io/comment-helper/ ：v1.18.0（NLG 3.5.0）。
+- 正式站 https://derliang.github.io/comment-helper/ ：v1.19.0（NLG 3.6.0）。
 - 發布方式：推 main **不會**自動部署；改版號後手動執行 `gh workflow run ci.yml --ref main`，再讀 `version.json` 確認。
-- 開啟中的 Issue：[#74](https://github.com/derliang/comment-helper/issues/74)（只剩第 10 項）。
+- 沒有開啟中的 Issue（#74 於 2026-12-15 盲測完成後關閉）。
 
 ## 未完成
 
 | 項目 | 需要誰 | 說明 |
 | --- | --- | --- |
-| #74 第 10 項：NLG 人評盲測 | 施工者、使用者 | 第一輪完成（2026-12-14），規則 R1～R15 見 [design/NLG-BLINDTEST.md](design/NLG-BLINDTEST.md)；引擎照規則改完後再盲測一次才發布（R15），Issue 到那時才關 |
-| 擴充語意庫與評語結構，並套用盲測規則（使用者 2026-12-14 要求） | 使用者、調度員 | PR #118（未併）。2026-12-15 複測新舊 5:5，使用者裁示「修中低分再測」，已改完；待作答 [nlg-baseline/samples-expand.md](nlg-baseline/samples-expand.md) 的「中低分再測」8 組，通過才併入、發布 |
 | T1 真實班級與多 AI 格式驗收、實機 iOS | 使用者 | 合成資料與 CI 的 WebKit 測不到 |
-| T2、T3、R2 介面驗收 | 已代驗（v1.18.0），Bug 已修待發布 | 結論「有疑慮」，見 [archive/VERIFY-v1.18.0.md](archive/VERIFY-v1.18.0.md)；Issue #109～#113 修正待併入發布。實體手機與真實資料未驗。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
+| T2、T3、R2 介面驗收 | 已代驗（v1.18.0），Bug 已修並發布（v1.18.1） | 結論「有疑慮」，見 [archive/VERIFY-v1.18.0.md](archive/VERIFY-v1.18.0.md)；Issue #109～#113 已於 v1.18.1 發布。實體手機與真實資料未驗。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
 | 介面第 3 批 F4、F9 | 使用者決定 | 2026-12-12 裁示這次不做；見 [design/UX-AUDIT-20261209.md](design/UX-AUDIT-20261209.md) |
 
 不排程：雲端帳號與同步、模型微調、校方個資合規審核（README〈尚未承諾的功能〉）。
@@ -32,6 +30,8 @@
 
 | 版本／日期 | 內容 | 依據 |
 | --- | --- | --- |
+| v1.19.0（12-15） | 語意庫與句型擴充、三輪人評盲測 | PR #118；[NLG-BLINDTEST.md](design/NLG-BLINDTEST.md) |
+| v1.18.1（12-15） | 代驗 Bug #109–#113、觀察未寫入提示、Excel 匯回開頭句 | PR #114、#117 |
 | v1.18.0（12-14） | 個性開頭句、介面第 2 批 F3／F5／F7／F10 | [CHANGELOG](../CHANGELOG.md)、[DESIGN.md](design/DESIGN.md) |
 | v1.17.0（12-12） | 星等比重、措辭池、觀察辨識、備份安全網、交接最小資料與版本化 | PR #102–#108；#71、#83、#84 |
 | v1.16.0（12-12） | 介面第 1 批、匯出與匯入修正、AI 回傳改 Excel、引擎效能 | PR #93–#101；#73 |
