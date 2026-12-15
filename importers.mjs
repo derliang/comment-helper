@@ -61,10 +61,10 @@ export function parseSheet(rows,{allowNames=false,skipped=null}={}){
   const si2=find(['評語狀態']),status=si2>=0?clean(r[si2]):'';if(/^[（(]尚未評[)）]$/.test(clean(o.comment))||status==='尚未生成')o.comment='';
   const opener=openerFromComment(o.comment);if(opener)o.opener=opener;
   if((o.legacyDailyScore!=null||status==='待更新')&&o.comment){o.manualDraft=true;o.stale=true;o.semanticChecked=false;o.qualityChecked=false;}
-  // 只有一個觀察欄時放原文；同名前綴（補充觀察：補充觀察：…）在匯入時去掉，來回匯出入不會越疊越多（#129）。
+  // 只有一個中性觀察欄（補充觀察、個別觀察、補充資料、備註）時放原文；「需要改進的地方」這類欄名帶語意，保留欄名。同名前綴（補充觀察：補充觀察：…）在匯入時去掉，來回匯出入不會越疊越多（#129）。
   const noteCols=h.map((v,k)=>/^(性格特點|需要改進的地方|補充觀察|個別觀察|補充資料|備註)$/.test(v)?k:-1).filter(k=>k>=0);
   const noteText=k=>{let t=text(r[k]);const p=new RegExp('^(?:'+h[k]+'[:：]\\s*)+');return t.replace(p,'');};
-  o.note=noteCols.length===1?noteText(noteCols[0]):noteCols.map(k=>noteText(k)?`${h[k]}：${noteText(k)}`:'').filter(Boolean).join('；');
+  o.note=noteCols.length===1&&/^(補充觀察|個別觀察|補充資料|備註)$/.test(h[noteCols[0]])?noteText(noteCols[0]):noteCols.map(k=>noteText(k)?`${h[k]}：${noteText(k)}`:'').filter(Boolean).join('；');
   for(const [k,v] of h.entries())if(/^(學習態度|品格人際|責任自律|潛能特質|情緒應對|學業努力程度)$/.test(v)&&text(r[k]))o.legacy[v]=text(r[k]);
   return o;
  });
