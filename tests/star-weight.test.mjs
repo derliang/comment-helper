@@ -4,7 +4,7 @@ import {portraitGenerate,portraitPlan,auditPortrait,clauseCount,starBand,IMPROVE
 import {validate} from '../engine.mjs';
 import {FIVE_DIMENSIONS} from '../five-rating.mjs';
 const combos=Array.from({length:3125},(_,n)=>Array.from({length:5},()=>{const v=n%5+1;n=Math.floor(n/5);return v;}));
-const MARK=/若能|期許|期待|盼能|希望/;
+const MARK=/若能|期許|期待|盼能|希望|建議|繼續保持|持續追求|精益求精/;
 // Affirmation clauses come before the first expectation marker; every clause with a marker is one expectation.
 const weigh=t=>{const c=t.split(/[，；。]/).filter(Boolean),i=c.findIndex(x=>MARK.test(x));return {praise:i,expect:c.filter(x=>MARK.test(x)).length,total:c.length};};
 
