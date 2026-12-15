@@ -1,7 +1,7 @@
 {
  "meta": {
   "label": "after-expand",
-  "commit": "a27beaa",
+  "commit": "2fae7fc",
   "app": "1.18.0",
   "portrait": "3.5.0",
   "legacyNlg": "2.8.1",
@@ -14,9 +14,9 @@
    "D",
    "E"
   ],
-  "coldMs": 10.2,
-  "elapsedMs": 6172,
-  "contentHash": "7a71acfa601e8982"
+  "coldMs": 17.2,
+  "elapsedMs": 8686,
+  "contentHash": "b6b830b94c285cdd"
  },
  "layers": {
   "A": {
@@ -88,7 +88,7 @@
     "maxShare": 20,
     "top": [
      {
-      "v": "保有願意嘗試",
+      "v": "有願意嘗試改",
       "n": 1
      },
      {
@@ -96,11 +96,11 @@
       "n": 1
      },
      {
-      "v": "班級交辦的事",
+      "v": "能維持座位與",
       "n": 1
      },
      {
-      "v": "能維持座位與",
+      "v": "整潔習慣已有",
       "n": 1
      },
      {
@@ -118,22 +118,22 @@
       "n": 2
      },
      {
-      "v": "位周圍清爽舒適。",
+      "v": "帶來舒適的環境。",
       "n": 1
      },
      {
-      "v": "活空間更加舒適。",
+      "v": "理工作更有成效。",
       "n": 1
      },
      {
-      "v": "遭環境更加整齊。",
+      "v": "間運用更有效率。",
       "n": 1
      }
     ]
    },
    "stock": {
-    "density": 27.8,
-    "count": 21,
+    "density": 27.27,
+    "count": 20,
     "top": [
      {
       "v": "中帶來正向的",
@@ -145,10 +145,6 @@
      },
      {
       "v": "在團體中帶來",
-      "n": 2
-     },
-     {
-      "v": "在整潔方面多",
       "n": 2
      },
      {
@@ -165,6 +161,10 @@
      },
      {
       "v": "的生活步調在",
+      "n": 2
+     },
+     {
+      "v": "保持規律穩定",
       "n": 2
      }
     ]
@@ -232,10 +232,10 @@
    },
    "auditFailed": 0,
    "timing": {
-    "totalMs": 15,
-    "medianMs": 2.9,
-    "p95Ms": 4.3,
-    "maxMs": 4.3
+    "totalMs": 24,
+    "medianMs": 4.2,
+    "p95Ms": 7.6,
+    "maxMs": 7.6
    }
   },
   "B": {
@@ -298,8 +298,8 @@
     "rate": 0
    },
    "signatures": {
-    "distinct": 24,
-    "entropyBits": 4.4,
+    "distinct": 21,
+    "entropyBits": 4.21,
     "maxShare": 10
    },
    "openings": {
@@ -307,15 +307,15 @@
     "maxShare": 7.5,
     "top": [
      {
-      "v": "自我管理成熟",
+      "v": "待人真誠且信",
       "n": 3
      },
      {
-      "v": "樂於為班級服",
-      "n": 3
+      "v": "生活常規表現",
+      "n": 2
      },
      {
-      "v": "言行始終誠實",
+      "v": "生活規律且自",
       "n": 2
      },
      {
@@ -323,33 +323,33 @@
       "n": 2
      },
      {
-      "v": "能主動守規並",
+      "v": "對待師長同學",
       "n": 2
      }
     ]
    },
    "endings": {
-    "distinct": 28,
-    "maxShare": 7.5,
+    "distinct": 33,
+    "maxShare": 5,
     "top": [
      {
-      "v": "漸漸養成好習慣。",
-      "n": 3
-     },
-     {
-      "v": "學相處更加安心。",
-      "n": 3
-     },
-     {
-      "v": "此溝通更加順暢。",
-      "n": 2
-     },
-     {
-      "v": "的空間清爽宜人。",
+      "v": "長同學更加放心。",
       "n": 2
      },
      {
       "v": "為班上的好榜樣。",
+      "n": 2
+     },
+     {
+      "v": "常生活更有秩序。",
+      "n": 2
+     },
+     {
+      "v": "得同學更多信賴。",
+      "n": 2
+     },
+     {
+      "v": "揮更大的影響力。",
       "n": 2
      }
     ]
@@ -370,10 +370,10 @@
    "fabricatedNoNote": {
     "count": 0,
     "examples": [],
-    "rawPhraseHits": 6,
+    "rawPhraseHits": 5,
     "rawExamples": [
-     "14555：熱心投入班級事務",
-     "22532：熱心投入班級事務"
+     "35355：待人誠懇",
+     "22533：能配合團體規範"
     ]
    },
    "fallback": {
@@ -392,10 +392,10 @@
    },
    "auditFailed": 0,
    "timing": {
-    "totalMs": 87,
-    "medianMs": 1.7,
-    "p95Ms": 5.9,
-    "maxMs": 7.3
+    "totalMs": 148,
+    "medianMs": 3.2,
+    "p95Ms": 9.6,
+    "maxMs": 9.7
    }
   },
   "C": {
@@ -454,63 +454,63 @@
     }
    ],
    "exactDuplicates": {
-    "count": 0,
-    "rate": 0
+    "count": 3,
+    "rate": 0.1
    },
    "signatures": {
-    "distinct": 50,
-    "entropyBits": 5.04,
-    "maxShare": 7.68
+    "distinct": 33,
+    "entropyBits": 4.69,
+    "maxShare": 6.66
    },
    "openings": {
-    "distinct": 143,
-    "maxShare": 4.32,
+    "distinct": 121,
+    "maxShare": 3.42,
     "top": [
      {
-      "v": "自我管理成熟",
-      "n": 135
+      "v": "對待師長同學",
+      "n": 107
      },
      {
-      "v": "待人接物禮貌",
-      "n": 103
-     },
-     {
-      "v": "待人誠懇守信",
-      "n": 91
-     },
-     {
-      "v": "為人正直且處",
-      "n": 87
+      "v": "言談舉止得體",
+      "n": 92
      },
      {
       "v": "言行始終誠實",
+      "n": 91
+     },
+     {
+      "v": "待人真誠且信",
+      "n": 88
+     },
+     {
+      "v": "自我管理成熟",
       "n": 86
      }
     ]
    },
    "endings": {
-    "distinct": 130,
-    "maxShare": 3.62,
+    "distinct": 124,
+    "maxShare": 3.3,
     "top": [
      {
       "v": "際往來更加踏實。",
-      "n": 113
+      "n": 103
      },
      {
-      "v": "學相處更加安心。",
-      "n": 113
-     },
-     {
-      "v": "發揮自己的力量。",
-      "n": 101
-     },
-     {
-      "v": "的信任更加穩固。",
+      "v": "長同學更加放心。",
       "n": 85
      },
      {
-      "v": "際關係更加和睦。",
-      "n": 84
+      "v": "學相處更加安心。",
+      "n": 80
+     },
+     {
+      "v": "體多盡一份心力。",
+      "n": 72
+     },
+     {
+      "v": "的信任更加穩固。",
+      "n": 71
      }
     ]
    },
@@ -561,10 +561,10 @@
    "fabricatedNoNote": {
     "count": 0,
     "examples": [],
-    "rawPhraseHits": 608,
+    "rawPhraseHits": 664,
     "rawExamples": [
-     "34211：待人有禮",
-     "55211：待人有禮"
+     "54111：主動維護環境整潔",
+     "35111：待人有禮"
     ]
    },
    "fallback": {
@@ -583,10 +583,10 @@
    },
    "auditFailed": 0,
    "timing": {
-    "totalMs": 4721,
-    "medianMs": 1.4,
-    "p95Ms": 2.6,
-    "maxMs": 7.1
+    "totalMs": 6562,
+    "medianMs": 2,
+    "p95Ms": 3.1,
+    "maxMs": 7.9
    },
    "byBand": [
     {
@@ -686,12 +686,12 @@
     "rate": 1.67
    },
    "signatures": {
-    "distinct": 28,
-    "entropyBits": 4.61,
-    "maxShare": 8.33
+    "distinct": 25,
+    "entropyBits": 4.5,
+    "maxShare": 6.67
    },
    "openings": {
-    "distinct": 40,
+    "distinct": 39,
     "maxShare": 10,
     "top": [
      {
@@ -703,41 +703,41 @@
       "n": 5
      },
      {
-      "v": "個性沉靜，也",
+      "v": "班級事務積極",
       "n": 3
      },
      {
-      "v": "能盡責參與班",
-      "n": 3
+      "v": "平日主動維護",
+      "n": 2
      },
      {
-      "v": "守時情形已有",
+      "v": "平日待人有禮",
       "n": 2
      }
     ]
    },
    "endings": {
-    "distinct": 39,
-    "maxShare": 6.67,
+    "distinct": 43,
+    "maxShare": 5,
     "top": [
      {
-      "v": "此溝通更加順暢。",
-      "n": 4
-     },
-     {
-      "v": "理工作更有成效。",
-      "n": 4
-     },
-     {
-      "v": "有個舒服的空間。",
+      "v": "的空間清爽宜人。",
       "n": 3
      },
      {
-      "v": "位周圍清爽舒適。",
+      "v": "長同學更加放心。",
       "n": 3
      },
      {
-      "v": "的信任更加穩固。",
+      "v": "得同學更多信賴。",
+      "n": 3
+     },
+     {
+      "v": "現感染身邊同學。",
+      "n": 3
+     },
+     {
+      "v": "樂於親近與合作。",
       "n": 3
      }
     ]
@@ -758,10 +758,8 @@
    "fabricatedNoNote": {
     "count": 0,
     "examples": [],
-    "rawPhraseHits": 1,
-    "rawExamples": [
-     "14555：熱心投入班級事務"
-    ]
+    "rawPhraseHits": 0,
+    "rawExamples": []
    },
    "fallback": {
     "count": 0,
@@ -779,10 +777,10 @@
    },
    "auditFailed": 0,
    "timing": {
-    "totalMs": 125,
-    "medianMs": 1.8,
-    "p95Ms": 3.8,
-    "maxMs": 10.8
+    "totalMs": 224,
+    "medianMs": 3.6,
+    "p95Ms": 7.1,
+    "maxMs": 15.5
    },
    "byCategory": [
     {
@@ -791,7 +789,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 1.7
+     "medianMs": 3.1
     },
     {
      "cat": "負向行為",
@@ -799,7 +797,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 1,
-     "medianMs": 1.9
+     "medianMs": 4
     },
     {
      "cat": "個性描述",
@@ -807,7 +805,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 1.8
+     "medianMs": 3.4
     },
     {
      "cat": "泛用期許",
@@ -815,7 +813,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 2.1
+     "medianMs": 4.1
     },
     {
      "cat": "未知",
@@ -823,7 +821,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 1.8
+     "medianMs": 4
     },
     {
      "cat": "矛盾",
@@ -831,7 +829,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 2.3
+     "medianMs": 4.1
     },
     {
      "cat": "單次事件",
@@ -839,7 +837,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 1.8
+     "medianMs": 3.8
     },
     {
      "cat": "過去式",
@@ -847,7 +845,7 @@
      "fallback": 0,
      "unavailable": 0,
      "missingCoverage": 0,
-     "medianMs": 1.8
+     "medianMs": 3.5
     }
    ]
   },
@@ -911,24 +909,24 @@
     "rate": 0
    },
    "signatures": {
-    "distinct": 24,
-    "entropyBits": 4.34,
-    "maxShare": 10.87
+    "distinct": 23,
+    "entropyBits": 4.33,
+    "maxShare": 13.04
    },
    "openings": {
-    "distinct": 34,
-    "maxShare": 6.52,
+    "distinct": 31,
+    "maxShare": 4.35,
     "top": [
      {
-      "v": "日常言行大致",
-      "n": 3
-     },
-     {
-      "v": "待人接物大致",
-      "n": 3
-     },
-     {
       "v": "大致能配合班",
+      "n": 2
+     },
+     {
+      "v": "分內的整理工",
+      "n": 2
+     },
+     {
+      "v": "日常言行大致",
       "n": 2
      },
      {
@@ -942,11 +940,19 @@
     ]
    },
    "endings": {
-    "distinct": 27,
+    "distinct": 26,
     "maxShare": 6.52,
     "top": [
      {
-      "v": "能掌握生活節奏。",
+      "v": "己更加獨立自信。",
+      "n": 3
+     },
+     {
+      "v": "我管理更為穩健。",
+      "n": 3
+     },
+     {
+      "v": "的步調更加從容。",
       "n": 3
      },
      {
@@ -954,33 +960,25 @@
       "n": 3
      },
      {
-      "v": "與學習井然有序。",
+      "v": "習生活更加充實。",
       "n": 3
-     },
-     {
-      "v": "有個舒服的空間。",
-      "n": 2
-     },
-     {
-      "v": "自己愈來愈可靠。",
-      "n": 2
      }
     ]
    },
    "stock": {
-    "density": 6.46,
+    "density": 2.78,
     "count": 3,
     "top": [
      {
-      "v": "能在整潔方面",
-      "n": 9
+      "v": "平時應對尚稱",
+      "n": 7
      },
      {
-      "v": "方面多加留心",
-      "n": 8
+      "v": "時應對尚稱得",
+      "n": 7
      },
      {
-      "v": "能在自律方面",
+      "v": "應對尚稱得體",
       "n": 7
      }
     ]
@@ -1297,12 +1295,12 @@
     "over078": 0
    },
    "timing": {
-    "totalMs": 227,
-    "medianMs": 5.3,
-    "p95Ms": 7.4,
-    "maxMs": 8.8,
-    "firstThirdMs": 46,
-    "lastThirdMs": 89
+    "totalMs": 307,
+    "medianMs": 6.5,
+    "p95Ms": 10.3,
+    "maxMs": 11,
+    "firstThirdMs": 63,
+    "lastThirdMs": 139
    },
    "maxHistorySimilarity": null
   },
@@ -1366,20 +1364,20 @@
     "rate": 0
    },
    "signatures": {
-    "distinct": 23,
-    "entropyBits": 4.34,
-    "maxShare": 10.87
+    "distinct": 22,
+    "entropyBits": 4.31,
+    "maxShare": 8.7
    },
    "openings": {
     "distinct": 44,
     "maxShare": 4.35,
     "top": [
      {
-      "v": "待人誠懇守信",
+      "v": "言行始終誠實",
       "n": 2
      },
      {
-      "v": "能主動守規並",
+      "v": "待人誠懇且言",
       "n": 2
      },
      {
@@ -1387,38 +1385,38 @@
       "n": 1
      },
      {
-      "v": "平日守規並能",
+      "v": "平日主動維護",
       "n": 1
      },
      {
-      "v": "平日待人誠懇",
+      "v": "平日言行踏實",
       "n": 1
      }
     ]
    },
    "endings": {
-    "distinct": 40,
+    "distinct": 45,
     "maxShare": 4.35,
     "top": [
      {
-      "v": "每一天過得踏實。",
+      "v": "揮更大的影響力。",
       "n": 2
      },
      {
-      "v": "的空間清爽宜人。",
-      "n": 2
+      "v": "人相處更為自在。",
+      "n": 1
      },
      {
-      "v": "的信任更加穩固。",
-      "n": 2
+      "v": "己更加獨立自信。",
+      "n": 1
      },
      {
-      "v": "能掌握生活節奏。",
-      "n": 2
+      "v": "中收穫更多成就。",
+      "n": 1
      },
      {
-      "v": "發揮自己的力量。",
-      "n": 2
+      "v": "中累積寶貴經驗。",
+      "n": 1
      }
     ]
    },
@@ -1440,8 +1438,8 @@
     "examples": [],
     "rawPhraseHits": 10,
     "rawExamples": [
-     "43133：重視言行一致",
-     "35555：熱心投入班級事務"
+     "45454：待人誠懇",
+     "35244：待人有禮"
     ]
    },
    "fallback": {
@@ -1465,12 +1463,12 @@
     "over078": 0
    },
    "timing": {
-    "totalMs": 195,
-    "medianMs": 3.8,
-    "p95Ms": 10.2,
-    "maxMs": 10.6,
-    "firstThirdMs": 48,
-    "lastThirdMs": 94
+    "totalMs": 243,
+    "medianMs": 5.1,
+    "p95Ms": 8.7,
+    "maxMs": 10.5,
+    "firstThirdMs": 51,
+    "lastThirdMs": 100
    },
    "maxHistorySimilarity": null
   },
@@ -1534,20 +1532,20 @@
     "rate": 0
    },
    "signatures": {
-    "distinct": 24,
-    "entropyBits": 4.28,
-    "maxShare": 13.04
+    "distinct": 22,
+    "entropyBits": 4.01,
+    "maxShare": 17.39
    },
    "openings": {
-    "distinct": 37,
+    "distinct": 33,
     "maxShare": 4.35,
     "top": [
      {
-      "v": "主動承擔班級",
+      "v": "自我要求高且",
       "n": 2
      },
      {
-      "v": "自我要求高且",
+      "v": "言行始終誠實",
       "n": 2
      },
      {
@@ -1555,50 +1553,45 @@
       "n": 2
      },
      {
-      "v": "周遭環境總是",
+      "v": "周遭環境的整",
       "n": 2
      },
      {
-      "v": "待人有禮且應",
+      "v": "周遭環境總是",
       "n": 2
      }
     ]
    },
    "endings": {
-    "distinct": 42,
-    "maxShare": 6.52,
+    "distinct": 43,
+    "maxShare": 4.35,
     "top": [
      {
-      "v": "面多下一點工夫。",
-      "n": 3
-     },
-     {
-      "v": "為同學的好榜樣。",
+      "v": "事更加從容俐落。",
       "n": 2
      },
      {
-      "v": "為值得信任的人。",
+      "v": "感受到這份熱忱。",
       "n": 2
      },
      {
-      "v": "多重視自我管理。",
+      "v": "熱忱被大家看見。",
+      "n": 2
+     },
+     {
+      "v": "一分尊重與體貼。",
       "n": 1
      },
      {
-      "v": "守信方面更用心。",
+      "v": "己更加獨立自信。",
       "n": 1
      }
     ]
    },
    "stock": {
-    "density": 2.16,
-    "count": 1,
-    "top": [
-     {
-      "v": "期許未來能在",
-      "n": 7
-     }
-    ]
+    "density": 0,
+    "count": 0,
+    "top": []
    },
    "starConsistency": {
     "checked": 46,
@@ -1611,10 +1604,10 @@
    "fabricatedNoNote": {
     "count": 0,
     "examples": [],
-    "rawPhraseHits": 7,
+    "rawPhraseHits": 11,
     "rawExamples": [
-     "44253：待人誠懇",
-     "35244：待人有禮"
+     "24444：主動完成整潔工作",
+     "54253：待人誠懇"
     ]
    },
    "fallback": {
@@ -1638,14 +1631,14 @@
     "over078": 0
    },
    "timing": {
-    "totalMs": 454,
-    "medianMs": 10.9,
-    "p95Ms": 14,
-    "maxMs": 17.2,
-    "firstThirdMs": 145,
-    "lastThirdMs": 155
+    "totalMs": 663,
+    "medianMs": 13.9,
+    "p95Ms": 21.8,
+    "maxMs": 27.9,
+    "firstThirdMs": 186,
+    "lastThirdMs": 229
    },
-   "maxHistorySimilarity": 0.429
+   "maxHistorySimilarity": 0.477
   }
  }
 }
