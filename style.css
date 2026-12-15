@@ -569,3 +569,17 @@ dialog::backdrop{background:var(--scrim)}
 .opener small{grid-column:2/4;color:var(--ink2)}
 .opener-warn{background:var(--warn-bg);color:var(--warn-fg);border-radius:var(--r2);padding:6px 10px;margin:0 0 8px;font-size:13px}
 @media(max-width:639px){.opener{grid-template-columns:1fr 1fr}.opener>span,.opener small{grid-column:1/3}.opener select{min-height:44px}}
+
+/* #112 主按鈕文字是一整句：不用 flex gap（冒號前才不會多出空格），並可省略號收尾 */
+#primaryAct{display:inline-block}
+/* #111 1000–1439px 右欄窄：開頭句下拉縮小內距與字級，完整顯示「個性詞：不加」 */
+@media(min-width:1000px) and (max-width:1439px){.opener{column-gap:6px}.opener select{padding:0 2px;font-size:13px}}
+/* #109 矮螢幕筆電：評分列收緊，快速設定整列不用在卡內捲動 */
+@media(min-width:1000px) and (max-height:759px){
+  .rate{min-height:40px}.lv button{min-height:36px}
+}
+/* #110 窄手機：主按鈕可縮短省略，班級下拉保留寬度，情境列不撐出橫向捲動 */
+@media(max-width:639px){.ctx .sel{min-width:5.5em}.ctx .acts{flex:0 1 auto;min-width:0}.acts>#primaryAct{flex:0 1 auto;min-width:0}}
+@media(max-width:360px){.ctx{gap:6px;padding-left:10px;padding-right:10px}.ctx .acts{gap:4px}.ctx .acts .btn{padding:0 8px}}
+/* #110 320px：選單箭頭收起，把寬度讓給主按鈕裡的姓名 */
+@media(max-width:360px){.ctx .acts summary [aria-hidden]{display:none}.ctx .sel{padding-left:4px;padding-right:0;min-width:5em}}

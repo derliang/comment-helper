@@ -92,7 +92,7 @@ def run(browser, url, tmp, mobile):
         word=download('#menuDl','word','formal.docx')
         with zipfile.ZipFile(word) as z:
             body=''.join(ET.fromstring(z.read('word/document.xml')).itertext())
-        assert all(r[1] in body and r[ci] in body for r in rows[1:])
+        assert all(r[2] in body and r[ci] in body for r in rows[1:])
         tool('auditBtn')
         expect(page.locator('#auditSummary')).to_contain_text('46 / 46')
         page.locator('#closeAudit').click()
