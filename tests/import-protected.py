@@ -43,7 +43,7 @@ try:
         page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(full);
         expect(page.locator('#importPreview')).to_contain_text('辨識 1 人');page.locator('#applyImport').click()
         page.locator('.row').first.click();expect(page.locator('[data-comment]')).to_have_value(COMMENT);expect(page.locator('[data-score="1:4"]')).to_have_attribute('aria-pressed','true')
-        expect(page.locator('[data-note]')).to_have_value('補充觀察：常主動幫忙')
+        expect(page.locator('[data-note]')).to_have_value('常主動幫忙')
         assert page.evaluate('JSON.parse(localStorage.getItem("comment-helper-v1")).projects[1].students[0].studentId')=='TEST001'
         page.locator('[data-tab="history"]').click();page.locator('#historyFile').set_input_files(full);page.locator('#addHistory').click()
         expect(page.locator('.historyItem')).to_have_count(1);expect(page.locator('.historyItem')).to_contain_text(COMMENT)

@@ -38,7 +38,7 @@
 
 1. 語意標籤與無障礙：按鈕用 `<button>`；欄位要有 `<label>` 或 `aria-label`；錯誤用 `role="alert"`，狀態用 `role="status"`，動態結果區用 `aria-live="polite"`；評分按鈕用 `aria-pressed`。
 2. 不使用 inline `style`，除非是由資料決定的動態值（例如進度條寬度、評分等第色）。
-3. 不內嵌外部腳本、字型、圖片；CSP 為 `connect-src 'self'`，不得放寬。
+3. 不內嵌外部腳本、字型、圖片；CSP 以 `default-src 'self'` 為底，只允許本站腳本、本站樣式加行內 style 屬性、本站與 data:／blob: 圖片，`connect-src 'self'`、`object-src`／`base-uri`／`form-action`／`frame-src` 全關（#141）；不得放寬。
 4. 文案用台灣繁體中文，依 DESIGN.md〈6〉；不要在畫面加使用者沒要求的說明文字或統計。
 5. 不增減功能、不改評語生成邏輯與資料格式；設計工作若發現邏輯問題，另外回報，不混在同一次修改。
 6. **個資**：測試、範例、模擬頁、截圖、commit 一律只用合成資料（例如「範例甲」）；不提交真實名單、評語、備份（`.gitignore` 已擋 `*.xlsx`、`*.docx`、`*backup.json`，不要繞過）。

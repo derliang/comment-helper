@@ -15,6 +15,12 @@ KEY, META = 'comment-helper-v1', 'comment-helper-meta'
 SHOTS = os.environ.get('SHOTS')
 NAMES = ['範例甲', '範例乙', '範例丙']
 
+# CSP 不允許 eval，Playwright 的 wait_for_function 輪詢會被擋；改用 evaluate 自己輪詢（#141）。
+def wait_until(pg, js, timeout=12000):
+    for _ in range(timeout // 100):
+        if pg.evaluate(js): return
+        pg.wait_for_timeout(100)
+    raise AssertionError('等待逾時：' + js)
 def stored(pg): return pg.evaluate(f'localStorage.getItem("{KEY}")')
 def meta(pg): return json.loads(pg.evaluate(f'localStorage.getItem("{META}")') or '{}')
 def shot(pg, name):
@@ -50,7 +56,7 @@ try:
         badge = a.locator('#backupDue')
         # 剛建立的資料不提醒；滿 1 天且有學生才出現「尚未備份」
         expect(badge).to_be_hidden()
-        a.wait_for_function(f"(localStorage.getItem('{META}')||'').includes('firstDataAt')")
+        wait_until(a, f"(localStorage.getItem('{META}')||'').includes('firstDataAt')")
         set_meta(a, 2, 'firstDataAt')
         expect(badge).to_be_visible(); expect(badge).to_contain_text('尚未備份')
         shot(a, 'desktop-never')

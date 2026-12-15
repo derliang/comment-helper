@@ -34,7 +34,7 @@ try:
         preview=lambda:json.loads(page.locator('#handoffPreview').text_content())
         assert 'overall' not in preview()['targets'][0] and 'historySamples' not in preview() and 'prior' not in preview()['targets'][0]
         page.locator('#handoffHistory').check();expect(page.locator('#fieldHistory')).to_contain_text('每人最多 2 則');assert 'styleExamples' in preview()['targets'][0];page.locator('#handoffHistory').uncheck()
-        box=row.locator('textarea');box.fill('最近上課較專心，父母很關心');expect(box).to_be_focused();assert preview()['targets'][0]['observation']=='最近上課較專心，父母很關心'
+        box=row.locator('textarea');box.fill('最近上課較專心，父母很關心');expect(box).to_be_focused();expect(page.locator('#handoffPreview')).to_contain_text('最近上課較專心，父母很關心');assert preview()['targets'][0]['observation']=='最近上課較專心，父母很關心'
         row.locator('[data-obs-mask]').click();expect(box).to_have_value('最近上課較專心，〔已遮罩〕很關心');expect(row).to_have_class('class-comment-row')
         row.locator('[data-obs-reset]').click();expect(box).to_have_value(NOTE);row.locator('[data-obs-mask]').click()
         page.set_viewport_size({'width':375,'height':740})

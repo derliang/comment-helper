@@ -34,7 +34,7 @@ export function parseReturnRows(rows){
  const di=FIVE_DIMENSIONS.map(d=>header.indexOf(d)),legacy=LEGACY_COLUMNS.find(c=>header.includes(c));
  // 只缺部分向度欄才提醒；五欄全缺是「只貼評語」的格式，沒有成績可比。
  const absent=di.some(i=>i>=0)?FIVE_DIMENSIONS.filter((d,i)=>di[i]<0):[];
- return rows.slice(hi+1).filter(r=>r.some(x=>String(x??'').trim())).map(r=>{const o={code:String(r[ci]??'').trim(),seat:String(r[si]??'').trim(),comment:String(r[ti]??'')};if(di.some(i=>i>=0))o.scores=di.map(i=>i<0?null:returnScore(r[i]));if(legacy)o.legacyColumn=legacy;if(absent.length)o.absentColumns=absent;return o;});
+ return rows.slice(hi+1).filter(r=>r.some(x=>String(x??'').trim())).map(r=>{const o={code:String(r[ci]??'').trim(),seat:String(r[si]??'').trim(),comment:String(r[ti]??'').trim()};if(di.some(i=>i>=0))o.scores=di.map(i=>i<0?null:returnScore(r[i]));if(legacy)o.legacyColumn=legacy;if(absent.length)o.absentColumns=absent;return o;});
 }
 // AI 回傳成績與本機不同時只提醒、不預勾、不覆寫（調度員決定 2026-12-11）。
 export function scoreMismatch(returned,local){if(!Array.isArray(returned))return '';let mine;try{mine=fiveScores(local);}catch{return '';}const diff=FIVE_DIMENSIONS.map((d,i)=>returned[i]===null||returned[i]===mine[i]?'':d+' AI '+(returned[i]==='?'?'無法辨識':returned[i])+'／本機 '+(mine[i]??'未評')).filter(Boolean);return diff.length?'成績與本機不符，待核對（'+diff.join('、')+'）；採用評語不會改動本機成績':'';}

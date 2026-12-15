@@ -1,7 +1,7 @@
 // 匯出檔的版面（docs/design/DESIGN.md〈5〉匯出檔）：Excel 與 Word 都有標題區、班級、匯出時間（台北）與人數。
 // 不依賴瀏覽器：只產生檔案內容（字串），由 app.mjs 用 JSZip 封裝；SheetJS 社群版不能寫儲存格樣式，所以 Excel 自己組 XML。
 import {fiveScores} from './five-rating.mjs';
-const X=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+const X=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g,'');
 export function taipeiStamp(ms=Date.now()){
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms).map(x=>[x.type,x.value]));
  return p.year+'-'+p.month+'-'+p.day+' '+p.hour+':'+p.minute+'（台北）';

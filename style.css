@@ -9,7 +9,7 @@
   --done-fg:#1f6b42;--done-bg:#e0f2e6;--doing-fg:#8a5a0c;--doing-bg:#fdeed0;--new-fg:#52645e;--new-bg:#e9eeec;
   --warn-fg:#7d4f0b;--warn-bg:#fff3dc;--danger:#b32631;--danger-bg:#fff2f2;--danger-line:#e8b4b8;
   --c5:#16a34a;--p5:#dcfce7;--t5:#15803d;--c4:#84cc16;--p4:#ecfccb;--t4:#53782d;--c3:#eab308;--p3:#fef9c3;--t3:#8a6a10;
-  --c2:#f97316;--p2:#ffedd5;--t2:#b45309;--c1:#dc2626;--p1:#fee2e2;--t1:#b91c1c;
+  --c2:#f97316;--p2:#ffedd5;--t2:#9a4a0a;--c1:#dc2626;--p1:#fee2e2;--t1:#b91c1c;
   --r1:6px;--r2:10px;--r3:14px;--pop:0 10px 30px #12312a2e;
   color-scheme:light;
 }
@@ -583,3 +583,8 @@ dialog::backdrop{background:var(--scrim)}
 @media(max-width:360px){.ctx{gap:6px;padding-left:10px;padding-right:10px}.ctx .acts{gap:4px}.ctx .acts .btn{padding:0 8px}}
 /* #110 320px：選單箭頭收起，把寬度讓給主按鈕裡的姓名 */
 @media(max-width:360px){.ctx .acts summary [aria-hidden]{display:none}.ctx .sel{padding-left:4px;padding-right:0;min-width:5em}}
+/* #138：選取的評分鍵聚焦時，焦點外框推到選取框外面，兩者不重疊；Windows 高對比模式改用邊框標示選取 */
+.lv button[aria-pressed=true]:focus-visible{outline-offset:6px}
+@media (forced-colors:active){.lv button{border:1px solid ButtonText}.lv button[aria-pressed=true]{border:4px double Highlight}}
+/* #137：評分鍵數字每個狀態都達 WCAG AA 4.5:1。選取 5 用深一階綠（文字色）當底，選取 2 改深色字 */
+.lv button[aria-pressed=true][data-v="5"]{background:var(--t5)}.lv button[aria-pressed=true][data-v="2"]{color:var(--ink)}

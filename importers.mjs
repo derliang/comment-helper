@@ -40,22 +40,37 @@ export function looseRecord(r,i=0){
 }
 // 正文欄：先精確比對正式欄名；其他含「評語」的欄名要排除狀態／字數等輔助欄（#60：內部紀錄的「評語狀態」排在「評語」前面）。
 const commentColumn=h=>{for(const k of ['評語','學生評語','期末評語','正式評語']){const i=h.indexOf(k);if(i>=0)return i;}return h.findIndex(v=>/評語/.test(v)&&!/評語.{0,2}(狀態|字數|覆核|版本|檢查)/.test(v));};
+// 從 Word、PDF、LINE 複製的名單常是「學號 姓名」擠在同一格：整列每個字都是欄名時，當成欄名列並依空白拆欄（#127）。
+const splitCells=r=>r.flatMap(v=>text(v).split(/[\s,，、;；\t]+/u)).filter(Boolean);
+function spacedHeader(rows){
+ const fi=rows.findIndex(r=>r.some(v=>text(v)));if(fi<0)return null;const h=splitCells(rows[fi]),known=[...fields.seat,...fields.name,...fields.studentId];
+ if(h.length<2||!h.every(t=>known.includes(header(t)))||!h.some(t=>fields.name.includes(header(t))))return null;
+ const ni=h.findIndex(t=>fields.name.includes(header(t)));
+ return [h,...rows.slice(fi+1).map(r=>{const t=splitCells(r),extra=t.length-h.length;return extra>0?[...t.slice(0,ni),t.slice(ni,ni+extra+1).join(' '),...t.slice(ni+extra+1)]:t;})];
+}
 export function parseSheet(rows,{allowNames=false,skipped=null}={}){
  const hi=rows.findIndex(r=>r.some(v=>fields.name.includes(header(v))));
- if(hi<0){if(!allowNames)return [];return rows.map((r,row)=>({r,row})).filter(({r})=>r.some(v=>text(v))).map(({r,row},i)=>{const o=looseRecord(r,i);o.row=row;return o;}).filter(o=>{const row=o.row;delete o.row;rowOf.set(o,row+1);if(!o.name)return false;const why=seatProblem(o.seat);if(why){skipped?.push({row:row+1,name:o.name,reason:why});return false;}return true;});}
+ if(hi<0){const spaced=spacedHeader(rows);if(spaced)return parseSheet(spaced,{allowNames,skipped});if(!allowNames)return [];return rows.map((r,row)=>({r,row})).filter(({r})=>r.some(v=>text(v))).map(({r,row},i)=>{const o=looseRecord(r,i);o.row=row;return o;}).filter(o=>{const row=o.row;delete o.row;rowOf.set(o,row+1);if(!o.name)return false;const why=seatProblem(o.seat);if(why){skipped?.push({row:row+1,name:o.name,reason:why});return false;}return true;});}
  const h=rows[hi].map(header),find=keys=>h.findIndex(v=>keys.includes(v));const ni=find(fields.name),si=find(fields.seat),ii=find(fields.studentId),ci=commentColumn(h);
  return rows.slice(hi+1).map((r,k)=>({r,row:hi+1+k})).filter(({r,row})=>{if(!text(r[ni])||fields.name.includes(header(r[ni])))return false;if(si>=0){const why=seatProblem(r[si]);if(why){skipped?.push({row:row+1,name:text(r[ni]),reason:why});return false;}}return true;}).map(({r,row},i)=>{
   const o=newRecord(si>=0?r[si]:i+1,r[ni],ii>=0?r[ii]:'');rowOf.set(o,row+1);
   o.scores=dims.map((d,j)=>{if(j===0)return null;const k=find([d]);return k>=0?score(r[k]):null;});
   const retired=find(['日常生活表現','日常表現']);if(retired>=0)o.legacyDailyScore=score(r[retired]);
   o.comment=ci>=0?text(r[ci]):'';
+  // Word 匯出的佔位字、完整 Excel 的「尚未生成」都不是評語；「待更新」匯回後仍要標成待更新（#129、#130）。
+  const si2=find(['評語狀態']),status=si2>=0?clean(r[si2]):'';if(/^[（(]尚未評[)）]$/.test(clean(o.comment))||status==='尚未生成')o.comment='';
   const opener=openerFromComment(o.comment);if(opener)o.opener=opener;
-  if(o.legacyDailyScore!=null&&o.comment){o.manualDraft=true;o.stale=true;o.semanticChecked=false;o.qualityChecked=false;}
-  o.note=h.map((v,k)=>/^(性格特點|需要改進的地方|補充觀察|個別觀察|補充資料|備註)$/.test(v)&&text(r[k])?`${v}：${text(r[k])}`:'').filter(Boolean).join('；');
+  if((o.legacyDailyScore!=null||status==='待更新')&&o.comment){o.manualDraft=true;o.stale=true;o.semanticChecked=false;o.qualityChecked=false;}
+  // 只有一個中性觀察欄（補充觀察、個別觀察、補充資料、備註）時放原文；「需要改進的地方」這類欄名帶語意，保留欄名。同名前綴（補充觀察：補充觀察：…）在匯入時去掉，來回匯出入不會越疊越多（#129）。
+  const noteCols=h.map((v,k)=>/^(性格特點|需要改進的地方|補充觀察|個別觀察|補充資料|備註)$/.test(v)?k:-1).filter(k=>k>=0);
+  const noteText=k=>{let t=text(r[k]);const p=new RegExp('^(?:'+h[k]+'[:：]\\s*)+');return t.replace(p,'');};
+  o.note=noteCols.length===1&&/^(補充觀察|個別觀察|補充資料|備註)$/.test(h[noteCols[0]])?noteText(noteCols[0]):noteCols.map(k=>noteText(k)?`${h[k]}：${noteText(k)}`:'').filter(Boolean).join('；');
   for(const [k,v] of h.entries())if(/^(學習態度|品格人際|責任自律|潛能特質|情緒應對|學業努力程度)$/.test(v)&&text(r[k]))o.legacy[v]=text(r[k]);
   return o;
  });
 }
+// Word 名單跨頁會拆成兩張表，第二張沒有欄名列：欄數相同就沿用前一張的欄名（#128）。
+export function carryHeaders(tables){let last=null;return tables.map(rows=>{const hi=rows.findIndex(r=>r.some(v=>fields.name.includes(header(v))));if(hi>=0){last=rows[hi];return rows;}const first=rows.find(r=>r.some(v=>text(v)));return last&&first&&first.length===last.length?[last,...rows]:rows;});}
 export function mergeSheets(sheets,{allowNames=false,skipped=null}={}){
  const out=[],dup=new Map(),where=o=>(sheets.length>1&&sheetOf.has(o)?'第 '+(sheetOf.get(o)+1)+' 張工作表':'')+(rowOf.has(o)?'第 '+rowOf.get(o)+' 列 ':'')+o.name;
  for(const [si,rows] of sheets.entries()){for(const r of parseSheet(rows,{allowNames:allowNames&&sheets.length===1,skipped})){sheetOf.set(r,si);
@@ -72,8 +87,10 @@ export function mergeSheets(sheets,{allowNames=false,skipped=null}={}){
 export function parseReportTables(tables){const result=[];for(const rows of tables){if(!rows.some(r=>/日常生活表現|整潔習慣/.test(clean(r[3])))||!rows.some(r=>clean(r[3])==='評量'))continue;let current=null;for(const row of rows){const r=row.map(text);if(/^\d+$/.test(clean(r[0]))&&text(r[2])){current=newRecord(r[0],r[2],r[1]);result.push(current);}else if(current&&/^\d+$/.test(clean(r[1])))current.studentId+=clean(r[1]);if(!current)continue;
  const m=clean(r[3]).match(/^(.+?)[:：](.+)$/);if(m){const j=dims.indexOf(m[1]);if(j>0)current.scores[j]=score(m[2]);else if(['日常生活表現','日常表現'].includes(m[1]))current.legacyDailyScore=score(m[2]);}if(r[7])current.comment+=r[7].replace(/\s+/g,'');
  }}return result.map(reviewLegacy);}
+// 歷史評語逐張工作表各自讀，不合併成一生一列、也不做座號衝突檢查；去重交給 mergeHistory（#126）。
+export function historySheets(sheets){return sheets.flatMap(rows=>parseSheet(rows));}
 export function historyEntries(records,source=''){return records.filter(r=>r.comment).map(r=>({comment:r.comment,studentId:r.studentId||'',seat:r.seat||'',name:r.name||'',source,scores:Array.isArray(r.scores)?[...r.scores]:[],note:r.note||'',legacy:{...(r.legacy||{})},legacyDailyScore:r.legacyDailyScore??null}));}
-export function mergeHistory(old,entries){const key=r=>[r.source||'',r.name||'',seatKey(r.seat),clean(r.comment)].join('|');const out=old.map(r=>({...r}));for(const r of entries){if(!r.comment)continue;const k=key(r),existing=out.find(x=>key(x)===k&&(!x.studentId||!r.studentId||clean(x.studentId)===clean(r.studentId)));if(existing){existing.studentId||=r.studentId;existing.legacyDailyScore??=r.legacyDailyScore;if(Array.isArray(r.scores)&&!existing.ratingMigrationWarning){let prior=[],next=null;try{prior=asFiveSlots(existing.scores);}catch{if(Array.isArray(existing.scores)&&existing.scores.length)existing.legacyUnmappedScores??=[...existing.scores];}try{next=asFiveSlots(r.scores);}catch{if(r.scores.length)existing.legacyUnmappedScores??=[...r.scores];}if(next)existing.scores=next.map((v,i)=>prior[i]??v);}existing.note||=r.note;existing.legacy={...r.legacy,...existing.legacy};continue;}out.push({...r});}return out;}
+export function mergeHistory(old,entries){const key=r=>[r.source||'',r.name||'',seatKey(r.seat),clean(r.comment)].join('|');const out=old.map(r=>({...r})),index=new Map();for(const x of out){const k=key(x);if(!index.has(k))index.set(k,[]);index.get(k).push(x);}for(const r of entries){if(!r.comment)continue;const k=key(r),existing=(index.get(k)||[]).find(x=>!x.studentId||!r.studentId||clean(x.studentId)===clean(r.studentId));if(existing){existing.studentId||=r.studentId;existing.legacyDailyScore??=r.legacyDailyScore;if(Array.isArray(r.scores)&&!existing.ratingMigrationWarning){let prior=[],next=null;try{prior=asFiveSlots(existing.scores);}catch{if(Array.isArray(existing.scores)&&existing.scores.length)existing.legacyUnmappedScores??=[...existing.scores];}try{next=asFiveSlots(r.scores);}catch{if(r.scores.length)existing.legacyUnmappedScores??=[...r.scores];}if(next)existing.scores=next.map((v,i)=>prior[i]??v);}existing.note||=r.note;existing.legacy={...r.legacy,...existing.legacy};continue;}const added={...r};out.push(added);if(!index.has(k))index.set(k,[]);index.get(k).push(added);}return out;}
 
 // Human-readable summary of skipped rows for the import preview / confirmation.
 export function skippedSummary(skipped,max=8){if(!skipped?.length)return '';const shown=skipped.slice(0,max).map(x=>'第 '+x.row+' 列 '+x.name+'（'+x.reason+'）').join('、');return '略過 '+skipped.length+' 列：'+shown+(skipped.length>max?'…等':'')+'。請補上座號後重新匯入。';}

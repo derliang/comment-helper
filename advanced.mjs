@@ -1,6 +1,6 @@
 import {dims,complete,length,similarity,validate ,validSemanticRule} from './engine.mjs';
 import {fiveScores,retireRecord} from './five-rating.mjs';
-export const VERSION='1.19.0';
+export const VERSION='1.20.0';
 export const seatCompare=(a,b)=>{const x=Number(a.seat),y=Number(b.seat);return Number.isNaN(x)||Number.isNaN(y)?String(a.seat).localeCompare(String(b.seat),'zh-Hant',{numeric:true}):x-y;};
 export const identity=v=>String(v??'').normalize('NFKC').replace(/\s+/g,'');
 export const sameStudent=(a,b)=>Boolean(identity(a.studentId)&&identity(a.studentId).toUpperCase()===identity(b.studentId).toUpperCase());
@@ -9,7 +9,11 @@ export const sameStudent=(a,b)=>Boolean(identity(a.studentId)&&identity(a.studen
 export function releaseProtection(db){for(const p of [...db.projects,...(db.deletedProjects||[])])for(const r of [...(p.students||[]),...(p.trash||[])]){if(r.confirmed&&r.comment){r.confirmedText=r.comment;r.manualDraft=true;}r.confirmed=false;}return db;}
 const approved=x=>Boolean(x.confirmed||(x.confirmedText&&x.confirmedText===x.comment));
 export function relatedHistory(r,history,projects=[]){return [...history,...projects.flatMap(p=>p.students.filter(x=>x.id!==r.id&&x.comment&&approved(x)).map(x=>({...x,source:p.name})))].filter(h=>sameStudent(r,h)&&h.comment);}
-export function redact(text,people=[]){let s=String(text??'');const names=new Set();for(const p of people){const n=String(p.name??'').trim();if(n.length>=2){names.add(n);if(n.length>=3)names.add(n.slice(1));}const id=identity(p.studentId);if(id.length>=3)names.add(id);}for(const n of [...names].sort((a,b)=>b.length-a.length))s=s.split(n).join('學生');return s.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[電子郵件]').replace(/\d{5,}/g,'[數字]');}
+export function redact(text,people=[]){return redactor(people)(text);}
+// 名字清單每份交接檔只建一次（#142）。
+export function redactor(people=[]){const names=new Set();for(const p of people){const n=String(p.name??'').trim();if(n.length>=2){names.add(n);const given=n.slice(COMPOUND_SURNAME.test(n)&&n.length>=4?2:1);if(n.length>=3&&given.length>=2)names.add(given);}const id=identity(p.studentId);if(id.length>=3)names.add(id);}const list=[...names].sort((a,b)=>b.length-a.length);return text=>{let s=String(text??'');for(const n of list)s=s.split(n).join('學生');return s.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g,'[電子郵件]').replace(/[0-9０-９]{2,4}(?:[-－ ][0-9０-９]{3,4}){2,}/g,'[數字]').replace(/[0-9０-９]{5,}/g,'[數字]');};}
+// 複姓：去姓後的名字才不會只少一個字（#125）。
+const COMPOUND_SURNAME=/^(?:歐陽|司馬|諸葛|上官|東方|皇甫|公孫|夏侯|慕容|端木|長孫|令狐|宇文|尉遲|軒轅|張簡|范姜|張廖|周黃|江謝|陳林|簡張|廖張)/;
 export function adaptiveProfile(base,feedback=[]){const edits=feedback.filter(x=>x.raw&&x.final&&x.raw!==x.final);const words=base.preferred||[];const preferred=[...words].sort((a,b)=>{const delta=w=>edits.reduce((n,e)=>n+(e.final.includes(w)?1:0)-(e.raw.includes(w)?1:0),0);return delta(b)-delta(a);});return {...base,preferred,edits:edits.length};}
 export function matchHistoricalId(history,index,value){const id=identity(value);if(!history[index])throw Error('找不到歷史紀錄');if(id&&!/^[\p{L}\p{N}][\p{L}\p{N}._-]{0,30}$/u.test(id))throw Error('學號格式不符');return history.map((h,i)=>i===index?{...h,studentId:id}:h);}
 

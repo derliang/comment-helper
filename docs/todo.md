@@ -4,9 +4,9 @@
 
 ## 目前狀態（2026-12-15）
 
-- 正式站 https://derliang.github.io/comment-helper/ ：v1.19.0（NLG 3.6.0）。
+- 正式站 https://derliang.github.io/comment-helper/ ：v1.20.0（NLG 3.7.0）。
 - 發布方式：推 main **不會**自動部署；改版號後手動執行 `gh workflow run ci.yml --ref main`，再讀 `version.json` 確認。
-- 沒有開啟中的 Issue（#74 於 2026-12-15 盲測完成後關閉）。
+- 2026-12-15 深度檢查開出 Issue #119～#143，修正在 PR（分支 fix/review-20261215），併入後關閉。
 
 ## 未完成
 
@@ -30,6 +30,7 @@
 
 | 版本／日期 | 內容 | 依據 |
 | --- | --- | --- |
+| v1.20.0（12-15） | 深度檢查 25 項修正：否定說法、儲存失敗、匯入匯出、無障礙、CSP | #119～#143 |
 | v1.19.0（12-15） | 語意庫與句型擴充、三輪人評盲測 | PR #118；[NLG-BLINDTEST.md](design/NLG-BLINDTEST.md) |
 | v1.18.1（12-15） | 代驗 Bug #109–#113、觀察未寫入提示、Excel 匯回開頭句 | PR #114、#117 |
 | v1.18.0（12-14） | 個性開頭句、介面第 2 批 F3／F5／F7／F10 | [CHANGELOG](../CHANGELOG.md)、[DESIGN.md](design/DESIGN.md) |
