@@ -6,7 +6,8 @@ import {FIVE_DIMENSIONS} from '../five-rating.mjs';
 const combos=Array.from({length:3125},(_,n)=>Array.from({length:5},()=>{const v=n%5+1;n=Math.floor(n/5);return v;}));
 const MARK=/若能|期許|期待|盼能|希望|建議|繼續保持|持續追求|精益求精/;
 // Affirmation clauses come before the first expectation marker; every clause with a marker is one expectation.
-const weigh=t=>{const c=t.split(/[，；。]/).filter(Boolean),i=c.findIndex(x=>MARK.test(x));return {praise:i,expect:c.filter(x=>MARK.test(x)).length,total:c.length};};
+// 盲測第二輪第 9 組：「期待能願意…」仍占肯定分句的位置。
+const weigh=t=>{const c=t.replace(/^期待能(?=願意)/,'').split(/[，；。]/).filter(Boolean),i=c.findIndex(x=>MARK.test(x));return {praise:i,expect:c.filter(x=>MARK.test(x)).length,total:c.length};};
 
 test('all 3125 profiles follow the star band, the four-clause limit and the length rule',()=>{
  for(const s of combos){

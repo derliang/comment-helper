@@ -65,7 +65,7 @@ const OBS_PHRASES=[...new Set(builtinSemanticRules.flatMap(r=>[r.strength,r.goal
 function clauses(text){
  // 期許單位＝含期許標記的分句；優點分句＝在同一句（。；）中出現第一個標記之前、且自身無標記的分句。
  let praise=0,expect=0;const order=[];
- for(const sent of String(text).split(/[。；]/).filter(Boolean)){let after=false;for(const c of sent.split(/[，！？]/).filter(Boolean)){if(MARK.test(c)){expect++;after=true;order.push('E');}else if(!after){praise++;order.push('P');}}}
+ for(const sent of String(text).replace(/^期待能(?=願意)/,'').split(/[。；]/).filter(Boolean)){let after=false;for(const c of sent.split(/[，！？]/).filter(Boolean)){if(MARK.test(c)){expect++;after=true;order.push('E');}else if(!after){praise++;order.push('P');}}}
  return {praise,expect,order:order.join('').replace(/(.)\1+/g,'$1')};
 }
 const signature=t=>{const c=clauses(t);return [String(t).split(/[，；。！？]/).filter(Boolean).length,String(t).match(/期許日後|期許未來|期許能|期許將|期許從|若能|盼能|期待能|希望能|建議/)?.[0]||'其他',(String(t).match(/[，；。！？]/g)||[]).join(''),c.order].join('|');};
