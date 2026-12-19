@@ -4,7 +4,7 @@
 
 ## 目前狀態（2026-12-15）
 
-- 正式站 https://derliang.github.io/comment-helper/ ：v1.20.0（NLG 3.7.0；v1.21.0、v1.22.0 待發布）。
+- 正式站 https://derliang.github.io/comment-helper/ ：v1.20.0（NLG 3.7.0；v1.21.0、v1.22.0、v1.22.1 待發布）。
 - 發布方式：推 main **不會**自動部署；改版號後手動執行 `gh workflow run ci.yml --ref main`，再讀 `version.json` 確認。
 - 2026-12-15 深度檢查開出 Issue #119～#143，修正在 PR（分支 fix/review-20261215），併入後關閉。
 
@@ -30,6 +30,7 @@
 
 | 版本／日期 | 內容 | 依據 |
 | --- | --- | --- |
+| v1.22.1（12-19） | 修 v1.22.0 的 mobile-webkit／classroom-e2e 測試（依副檔名取下載檔）、另兩處原生 confirm 改站內 | [CHANGELOG](../CHANGELOG.md) |
 | v1.22.0（12-19） | 優化批 A＋B：站內確認框取代原生 confirm、匯出附備份 JSON 選項、persist()、README／文件索引校正；save() 實量結論見下 | [design/OPTIMIZE-20261219.md](design/OPTIMIZE-20261219.md) |
 | v1.21.0（12-19） | 介面第 3 批：F4 未選鍵淡化、F9 手機全班快速評分 | UX-AUDIT F4、F9 |
 | v1.20.0（12-15） | 深度檢查 25 項修正：否定說法、儲存失敗、匯入匯出、無障礙、CSP | #119～#143 |
