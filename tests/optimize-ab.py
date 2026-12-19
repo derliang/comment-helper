@@ -28,7 +28,7 @@ def export(page, btn):
     try:
         expect(page.locator('#confirmDialog')).to_be_visible(timeout=1500); page.locator('#confirmYes').click()
     except AssertionError: pass
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(3000)
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
@@ -46,6 +46,7 @@ with sync_playwright() as p:
     downloads.clear(); export(page, '#word')
     names = sorted(d.suggested_filename for d in downloads)
     assert len(names) == 2 and any(n.endswith('.docx') for n in names) and any(n.endswith('.json') for n in names), names
+    assert downloads[0].suggested_filename.endswith('.docx'), '主檔必須先下載，備份排第二'
     bk = next(d for d in downloads if d.suggested_filename.endswith('.json')); path = bk.path()
     data = json.loads(Path(path).read_text(encoding='utf-8'))
     assert data['appVersion'] and len(data['projects'][0]['students']) == 3 and data.get('exportedAt')

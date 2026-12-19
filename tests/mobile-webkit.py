@@ -43,9 +43,9 @@ try:
         page.locator('[data-comment]').fill(edited);OBS(page).tap();expect(page.locator('[data-comment]')).to_have_value(edited)
         page.reload();expect(page.locator('[data-comment]')).to_have_value(edited);expect(page.locator('#commentProgressText')).to_contain_text('2 / 2');width_ok()
         before=len(dialogs)
-        with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#excel').tap();dl_anyway(page)
+        with page.expect_download(timeout=30000, predicate=lambda x:x.suggested_filename.endswith('.xlsx')) as dl:page.locator('#menuDl summary').tap();page.locator('#excel').tap();dl_anyway(page)
         result=tmp/'formal.xlsx';dl.value.save_as(result);rows=list(load_workbook(result).active.values);rows=rows[3:];ci=rows[0].index('評語');assert len(rows)==3 and rows[0][-3:]==('評語','字數','狀態') and rows[1][ci]==edited
-        with page.expect_download(timeout=30000) as dl:page.locator('#menuDl summary').tap();page.locator('#word').tap();dl_anyway(page)
+        with page.expect_download(timeout=30000, predicate=lambda x:x.suggested_filename.endswith('.docx')) as dl:page.locator('#menuDl summary').tap();page.locator('#word').tap();dl_anyway(page)
         result=tmp/'formal.docx';dl.value.save_as(result)
         with zipfile.ZipFile(result) as z:
             root=ET.fromstring(z.read('word/document.xml'));assert edited in ''.join(root.itertext())

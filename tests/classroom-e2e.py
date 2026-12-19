@@ -34,7 +34,7 @@ def run(browser, url, tmp, mobile):
     def width_ok():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
     def download(menu, id, name):
-        with page.expect_download(timeout=60000) as d:
+        with page.expect_download(timeout=60000, predicate=lambda x:x.suggested_filename.endswith(name.rsplit('.',1)[-1])) as d:
             if menu: page.locator(menu+' summary').click()
             page.locator('#'+id).click()
         path=tmp/name
@@ -68,6 +68,7 @@ def run(browser, url, tmp, mobile):
         page.locator('#search').fill('')
         page.locator('[data-seg="all"]').click()
         tool('baseline')
+        expect(page.locator('#confirmDialog')).to_be_visible(); page.locator('#confirmYes').click()
         expect(page.locator('#progressText')).to_contain_text('46 / 46')
         expect(page.locator('#commentProgressText')).to_contain_text('46 / 46',timeout=240000)
         tool('matrixBtn')
