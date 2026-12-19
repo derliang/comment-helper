@@ -1,0 +1,100 @@
+{
+  "shell": "sh",
+  "full": [
+    "for f in *.mjs; do node --check \"$f\" || exit 1; done",
+    "node --test --test-name-pattern='five dimensions|history and validation|roster import|custom semantics|formal comments' tests/engine.test.mjs",
+    "node --test $(ls tests/*.test.mjs | grep -v 'tests/engine.test.mjs')"
+  ],
+  "gate": [
+    "for f in *.mjs; do node --check \"$f\" || exit 1; done",
+    "node --test tests/*.test.mjs",
+    "python tests/run-browser.py fast"
+  ],
+  "tiers": [
+    {
+      "name": "文件",
+      "match": [
+        "CHANGELOG.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "original-prompt.md",
+        "docs/*.md"
+      ],
+      "run": []
+    },
+    {
+      "name": "畫面與介面程式（瀏覽器測試在合併前關卡跑）",
+      "match": [
+        "style.css",
+        "app.mjs"
+      ],
+      "run": [
+        "node --check app.mjs"
+      ]
+    },
+    {
+      "name": "版本標示（README／index.html 被版本測試讀取）",
+      "match": [
+        "README.md",
+        "index.html"
+      ],
+      "run": [
+        "node --check app.mjs",
+        "node --test tests/version-json.test.mjs tests/version-assets.test.mjs"
+      ]
+    },
+    {
+      "name": "建置腳本",
+      "match": [
+        "scripts/build-site.sh"
+      ],
+      "run": [
+        "node --test tests/issue-sweep.test.mjs tests/version-assets.test.mjs"
+      ]
+    },
+    {
+      "name": "瀏覽器測試清單",
+      "match": [
+        "tests/*.py",
+        "tests/browser-suites.json"
+      ],
+      "run": [
+        "node --test tests/browser-suites.test.mjs"
+      ]
+    },
+    {
+      "name": "字詞表資料",
+      "match": [
+        "docs/design/nlg3-wordlist.json"
+      ],
+      "run": [
+        "node --test tests/opener.test.mjs"
+      ]
+    },
+    {
+      "name": "語料基準資料",
+      "match": [
+        "docs/nlg-baseline/corpus/observations.tsv"
+      ],
+      "run": [
+        "node --test tests/semantic-batch4.test.mjs"
+      ]
+    },
+    {
+      "name": "評估腳本（無單元測試，只查語法）",
+      "match": [
+        "scripts/nlg-eval.mjs",
+        "scripts/nlg-corpus-eval.mjs"
+      ],
+      "run": [
+        "node --check scripts/nlg-eval.mjs",
+        "node --check scripts/nlg-corpus-eval.mjs"
+      ]
+    }
+  ],
+  "auto": {
+    "mode": "imports",
+    "test_glob": "tests/*.test.mjs",
+    "cmd": "node --test {tests}"
+  }
+}

@@ -1,10 +1,6 @@
 #!/bin/sh
-# 本機 CI：push 前跑快速測試，沒過就擋下。
-# 略過 tests/engine.test.mjs（約 5 分鐘）與 tests/*.py（瀏覽器 E2E，統一入口 python tests/run-browser.py，清單 tests/browser-suites.json）。
-# git 在 hook 內帶入 GIT_* 變數，會讓測試裡的 git 指令操作到真正的 repo，先清掉。
-for v in $(env | grep '^GIT_' | cut -d= -f1); do unset "$v"; done
-cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit 1
-for f in *.mjs; do node --check "$f" || exit 1; done
-files=$(ls tests/*.test.mjs | grep -v 'tests/engine.test.mjs')
-node --test --test-name-pattern='five dimensions|history and validation|roster import|custom semantics|formal comments' tests/engine.test.mjs || exit 1
-node --test $files || { echo "[pre-push] 測試未通過，已擋下 push"; exit 1; }
+# 範本：複製成 .githooks/pre-push（或 hooks/pre-push）。範圍化與快取邏輯全在 .ci/ci-runner.py，這裡只轉呼叫。
+# 不提供跳過旗標；PRE_PUSH_FULL=1 強制全套；PRE_PUSH_DRYRUN=1 只印計畫。
+root=$(git rev-parse --show-toplevel) || exit 1
+py=$(command -v python3 || command -v python) || { echo "[pre-push] 找不到 python，無法執行 .ci/ci-runner.py，已擋下" >&2; exit 1; }
+exec "$py" "$root/.ci/ci-runner.py" pre-push
