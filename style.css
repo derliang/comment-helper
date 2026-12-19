@@ -588,3 +588,20 @@ dialog::backdrop{background:var(--scrim)}
 @media (forced-colors:active){.lv button{border:1px solid ButtonText}.lv button[aria-pressed=true]{border:4px double Highlight}}
 /* #137：評分鍵數字每個狀態都達 WCAG AA 4.5:1。選取 5 用深一階綠（文字色）當底，選取 2 改深色字 */
 .lv button[aria-pressed=true][data-v="5"]{background:var(--t5)}.lv button[aria-pressed=true][data-v="2"]{color:var(--ink)}
+/* F4（v1.21.0）：未選評分鍵白底細框＋等第色數字；只有選取鍵填實色（DESIGN 原則 3） */
+.lv button:not([aria-pressed=true]){background:var(--surface)!important;border-color:var(--line2)}
+.lv button:not([aria-pressed=true]):hover{border-color:var(--ink2)}
+.lv button[aria-pressed=true]{border-color:transparent}
+/* F9（v1.21.0）：手機全班快速評分＝向度分頁＋一位一列的評分鍵；≥640px 維持矩陣 */
+.qs{display:none}.qs-hint-m{display:none}
+@media(max-width:639px){
+  #classView .matrix-scroll{display:none}.qs{display:block}
+  .qs-hint-d{display:none}.qs-hint-m{display:inline}
+  .qs-tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:44px;background:var(--surface);z-index:1}
+  .qs-tabs button{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:650;white-space:nowrap}
+  .qs-tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .qs-tabs small{margin-left:4px;font-weight:400;font-variant-numeric:tabular-nums}
+  .qs-row{display:grid;grid-template-columns:minmax(0,88px) minmax(0,1fr);gap:6px;align-items:center;padding:3px 0;border-top:1px dashed var(--line)}
+  .qs-row>span{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qs-row .lv{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.qs-row .lv button{min-height:44px;font-size:16px}
+}
