@@ -68,6 +68,7 @@ def run(browser, url, tmp, mobile):
         page.locator('#search').fill('')
         page.locator('[data-seg="all"]').click()
         tool('baseline')
+        expect(page.locator('#confirmDialog')).to_be_visible(); page.locator('#confirmYes').click()
         expect(page.locator('#progressText')).to_contain_text('46 / 46')
         expect(page.locator('#commentProgressText')).to_contain_text('46 / 46',timeout=240000)
         tool('matrixBtn')
