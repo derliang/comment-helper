@@ -4,7 +4,7 @@
 
 ## 目前狀態（2026-12-15）
 
-- 正式站 https://derliang.github.io/comment-helper/ ：v1.20.0（NLG 3.7.0；v1.21.0 待發布）。
+- 正式站 https://derliang.github.io/comment-helper/ ：v1.20.0（NLG 3.7.0；v1.21.0、v1.22.0 待發布）。
 - 發布方式：推 main **不會**自動部署；改版號後手動執行 `gh workflow run ci.yml --ref main`，再讀 `version.json` 確認。
 - 2026-12-15 深度檢查開出 Issue #119～#143，修正在 PR（分支 fix/review-20261215），併入後關閉。
 
@@ -13,7 +13,7 @@
 | 項目 | 需要誰 | 說明 |
 | --- | --- | --- |
 | T1 真實班級與多 AI 格式驗收、實機 iOS | 使用者 | 合成資料與 CI 的 WebKit 測不到 |
-| T2、T3、R2 介面驗收 | 已代驗（v1.18.0），Bug 已修並發布（v1.18.1） | 結論「有疑慮」，見 [archive/VERIFY-v1.18.0.md](archive/VERIFY-v1.18.0.md)；Issue #109～#113 已於 v1.18.1 發布。實體手機與真實資料未驗。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
+| T2（完整 UI 與正式發布驗收，定義見 [archive/todo-history-20261214.md](archive/todo-history-20261214.md) T2 列）、T3、R2 介面驗收 | 已代驗（v1.18.0），Bug 已修並發布（v1.18.1） | 結論「有疑慮」，見 [archive/VERIFY-v1.18.0.md](archive/VERIFY-v1.18.0.md)；Issue #109～#113 已於 v1.18.1 發布。實體手機與真實資料未驗。T3 原話見 [design/UI-ISSUES.md](design/UI-ISSUES.md) |
 | 介面第 3 批 F4、F9 的使用者抽審 | 使用者 | 2026-12-19 已實作（v1.21.0），設計稿 [design/mockups/ux-batch3.html](design/mockups/ux-batch3.html)；實機 iOS 未驗 |
 
 不排程：雲端帳號與同步、模型微調、校方個資合規審核（README〈尚未承諾的功能〉）。
@@ -30,6 +30,7 @@
 
 | 版本／日期 | 內容 | 依據 |
 | --- | --- | --- |
+| v1.22.0（12-19） | 優化批 A＋B：站內確認框取代原生 confirm、匯出附備份 JSON 選項、persist()、README／文件索引校正；save() 實量結論見下 | [design/OPTIMIZE-20261219.md](design/OPTIMIZE-20261219.md) |
 | v1.21.0（12-19） | 介面第 3 批：F4 未選鍵淡化、F9 手機全班快速評分 | UX-AUDIT F4、F9 |
 | v1.20.0（12-15） | 深度檢查 25 項修正：否定說法、儲存失敗、匯入匯出、無障礙、CSP | #119～#143 |
 | v1.19.0（12-15） | 語意庫與句型擴充、三輪人評盲測 | PR #118；[NLG-BLINDTEST.md](design/NLG-BLINDTEST.md) |
