@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>介面第 3 批設計稿（F4、F9）</title>
+<style>
+:root{--surface:#fff;--ink:#17302b;--ink2:#4b5f59;--line:#dbe3e0;--line2:#bfcbc7;--accent:#14604d;--c5:#16a34a;--t5:#15803d;--c4:#84cc16;--t4:#53782d;--t3:#8a6a10;--t2:#9a4a0a;--t1:#b91c1c;color-scheme:light}
+body{font:14px/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;margin:20px;color:var(--ink);background:#f3f6f4}
+h1{font-size:22px}h2{font-size:16px;margin:24px 0 6px}.row{display:flex;gap:24px;flex-wrap:wrap}
+.lv{display:grid;grid-template-columns:repeat(5,44px);gap:6px;margin:6px 0}
+.lv b{min-height:44px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line2);background:var(--surface);font-size:16px}
+.lv b:nth-child(1){color:var(--t5)}.lv b:nth-child(2){color:var(--t4)}.lv b:nth-child(3){color:var(--t3)}.lv b:nth-child(4){color:var(--t2)}.lv b:nth-child(5){color:var(--t1)}
+.lv b.on{background:var(--c4);color:var(--ink);border-color:transparent;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.phone{width:375px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs i{font-style:normal;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;display:grid;place-items:center;white-space:nowrap}.tabs i.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.qs{display:grid;grid-template-columns:88px 1fr;align-items:center;border-top:1px dashed var(--line);gap:6px}.qs .lv{grid-template-columns:repeat(5,1fr);gap:4px}
+</style></head><body>
+<h1>介面第 3 批設計稿：F4 未選鍵淡化、F9 手機快速評分</h1>
+<p>使用者 2026-12-19 指示「做 F4 和 F9」。假資料，僅淺色，沿用 DESIGN.md tokens。定案規範見 DESIGN.md 原則 3 與〈10〉。</p>
+<h2>F4 未選鍵（上：尚未評；下：已評 4）</h2>
+<div class="row"><div><div class="lv"><b>5</b><b>4</b><b>3</b><b>2</b><b>1</b></div><div class="lv"><b>5</b><b class="on">4</b><b>3</b><b>2</b><b>1</b></div></div></div>
+<h2>F9 手機（375px）全班快速評分</h2>
+<div class="phone"><strong>全班快速評分</strong><div class="tabs"><i class="on">整潔習慣 2/6</i><i>禮節 0/6</i><i>班級服務</i></div>
+<div class="qs"><span>01 範例甲01</span><div class="lv"><b>5</b><b class="on">4</b><b>3</b><b>2</b><b>1</b></div></div>
+<div class="qs"><span>02 範例乙02</span><div class="lv"><b>5</b><b>4</b><b>3</b><b>2</b><b>1</b></div></div>
+<div class="qs"><span>03 範例丙03</span><div class="lv"><b>5</b><b>4</b><b>3</b><b>2</b><b>1</b></div></div></div>
+<p>實際畫面截圖：<code>../ux-batch3/</code>。</p>
+</body></html>
