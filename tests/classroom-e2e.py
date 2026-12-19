@@ -34,7 +34,7 @@ def run(browser, url, tmp, mobile):
     def width_ok():
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
     def download(menu, id, name):
-        with page.expect_download(timeout=60000) as d:
+        with page.expect_download(timeout=60000, predicate=lambda x:x.suggested_filename.endswith(name.rsplit('.',1)[-1])) as d:
             if menu: page.locator(menu+' summary').click()
             page.locator('#'+id).click()
         path=tmp/name

@@ -66,11 +66,11 @@ try:
         page.locator('[data-tab="work"]').click();page.locator('.row').first.click()
         for i,v in enumerate([5,4,3,3,3],start=1):page.locator(f'[data-score="{i}:{v}"]').click()
         page.wait_for_function("document.querySelector('#commentProgressText').textContent.startsWith('1')")
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#excel').click();dl_anyway(page)
+        with page.expect_download(predicate=lambda x:x.suggested_filename.endswith('.xlsx')) as d:page.locator('#menuDl summary').click();page.locator('#excel').click();dl_anyway(page)
         x=tmp/'a.xlsx';d.value.save_as(x);ws=load_workbook(x).active;vals=list(ws.values)
         assert ws.freeze_panes=='A5' and '期末評語' in vals[0][0] and '匯出時間' in vals[1][0] and '全班 3 位' in vals[1][0] and '台北' in vals[1][0]
         head=vals[3];assert head[-3:]==('評語','字數','狀態');ci=head.index('評語');body=vals[4:];assert len(body)==3 and body[0][-1]=='已評' and all(r[-1]=='尚未評' for r in body[1:])
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#word').click();dl_anyway(page)
+        with page.expect_download(predicate=lambda x:x.suggested_filename.endswith('.docx')) as d:page.locator('#menuDl summary').click();page.locator('#word').click();dl_anyway(page)
         w=tmp/'a.docx';d.value.save_as(w)
         with zipfile.ZipFile(w) as z:
             for n in z.namelist():
