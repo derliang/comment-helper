@@ -6,7 +6,7 @@
 
 - 下載選單新增「同時下載備份 JSON」（預設勾選、可取消）：下載 Word 或 Excel 成功後順手備份；匯出檔內容不變。
 - 啟動時請瀏覽器把本機資料標為持久儲存（`navigator.storage.persist()`），不支援或被拒就維持原狀；Firefox 會跳權限提示，故略過。
-- 「下載完整 Excel」與「移出本班」改用站內確認框，不再用瀏覽器原生對話框。
+- 「下載完整 Excel」、「移出本班」、全班基準分數與「由舊版建立新版本」改用站內確認框，不再用瀏覽器原生對話框。
 - 文件：README 移除已不存在的「確認鎖定」說明；DEVELOPMENT.md、ACCEPTANCE.md 搬到 docs/archive/；新增 docs/README.md 索引。
 - 儲存寫入實量：46 人班一次 save() 約 1.3 ms，不改寫入時機；結論見 docs/design/OPTIMIZE-20261219.md。
 
