@@ -139,7 +139,7 @@ try:
         expect(reload_btn).to_be_enabled()  # 本分頁沒有未存的修改
         # 存檔失敗後被復原的操作不算修改
         a.locator('[data-tab="settings"]').first.click(); a.locator('[data-sec="roster"]').click()
-        a.locator('[data-admin-remove]').first.click(); expect(a.locator('[data-admin-id]')).to_have_count(3)
+        a.locator('[data-admin-remove]').first.click(); a.locator('#confirmYes').click(); expect(a.locator('[data-admin-id]')).to_have_count(3)
         expect(reload_btn).to_be_enabled()
         a.locator('[data-tab="work"]').first.click(); a.locator('.row').first.click()
         assert a.evaluate('document.documentElement.scrollHeight<=innerHeight+1'), 'conflict bar must not make the workbench page scroll'

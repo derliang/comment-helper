@@ -37,7 +37,7 @@ try:
         expect(page.locator('[data-comment]')).to_have_value(COMMENT)
         page.locator('[data-keep-draft]').click()
         # #60
-        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#fullExcel').click()
+        with page.expect_download() as d:page.locator('#menuDl summary').click();page.locator('#fullExcel').click();page.locator('#confirmYes').click()
         full=tmp/'internal.xlsx';d.value.save_as(full)
         page.locator('#project').select_option('__new');page.locator('#projectName').fill('空白班');page.locator('#saveProject').click()
         page.locator('#menuTools summary').click();page.locator('#importBtn').click();page.locator('#rosterFile').set_input_files(full);

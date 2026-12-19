@@ -1,6 +1,6 @@
 # AGENTS.md
 
-給在此 repo 工作的 AI 代理（ChatGPT／Codex、Claude 等）與開發者。專案說明見 [README.md](README.md)，開發進度見 [DEVELOPMENT.md](DEVELOPMENT.md)。
+給在此 repo 工作的 AI 代理（ChatGPT／Codex、Claude 等）與開發者。專案說明見 [README.md](README.md)，現行待辦與進度見 [docs/todo.md](docs/todo.md)，版本紀錄見 [CHANGELOG.md](CHANGELOG.md)，文件索引見 [docs/README.md](docs/README.md)。
 
 ## 設計規範（改頁面前必讀）
 
