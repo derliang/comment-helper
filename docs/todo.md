@@ -6,7 +6,7 @@
 
 - 正式站 https://derliang.github.io/comment-helper/ ：v1.22.1（2026-12-20 手動發布並讀回 version.json 確認；沒有待發布版本）。
 - 發布方式：推 main **不會**自動部署；改版號後手動執行 `gh workflow run ci.yml --ref main`，再讀 `version.json` 確認。
-- 2026-12-15 深度檢查開出 Issue #119～#143，已修並關閉；GitHub 目前沒有未結 Issue。2026-12-20 另清掉已併入的遠端分支，只保留 io-backup-plan、nlg3-plan、perf-plan、ux-audit、qa-shots（未併入 main 的計畫與驗證文件分支）；其他舊分支已刪。
+- 2026-12-15 深度檢查開出 Issue #119～#143，已修並關閉；GitHub 目前沒有未結 Issue。2026-12-20 另清掉已併入的遠端分支，遠端只剩 main；未併入的計畫與驗證文件分支（io-backup-plan 728ae7c、nlg3-plan a5d318e、perf-plan a86dba3、qa-shots b236715、ux-audit 30b9910）已依使用者要求刪除，需要時可用這些 SHA 還原。
 
 ## 未完成
 
