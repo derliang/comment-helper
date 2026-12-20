@@ -2,11 +2,11 @@
 
 只放現況、未完成與索引；細節放在連結的文件。整理前全文：[archive/todo-history-20261214.md](archive/todo-history-20261214.md)。
 
-## 目前狀態（2026-12-15）
+## 目前狀態（2026-12-20）
 
-- 正式站 https://derliang.github.io/comment-helper/ ：v1.20.0（NLG 3.7.0；v1.21.0、v1.22.0、v1.22.1 待發布）。
+- 正式站 https://derliang.github.io/comment-helper/ ：v1.22.1（2026-12-20 手動發布並讀回 version.json 確認；沒有待發布版本）。
 - 發布方式：推 main **不會**自動部署；改版號後手動執行 `gh workflow run ci.yml --ref main`，再讀 `version.json` 確認。
-- 2026-12-15 深度檢查開出 Issue #119～#143，修正在 PR（分支 fix/review-20261215），併入後關閉。
+- 2026-12-15 深度檢查開出 Issue #119～#143，已修並關閉；GitHub 目前沒有未結 Issue。2026-12-20 另清掉已併入的遠端分支，保留 io-backup-plan、nlg3-plan、perf-plan、ux-audit、qa-shots、feat/optimize-ab、claude/fix-restore-schema-61-62（未併計畫文件或舊分支，待決定）。
 
 ## 未完成
 
