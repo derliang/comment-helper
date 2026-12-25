@@ -14,7 +14,8 @@
 
 級別：none 無變更；doc／其他 tiers 的 run 為空＝不跑測試；scoped＝只跑對應測試；full＝全套快速測試。
 快取：同一個檔案樹、同一組要跑的指令、同一份設定測過全綠，就直接略過（只存在 .git 底下，不進版控）。
-鎖：每個 repo 一把（.git/ci-lock），後來的 push 等前面的跑完；等待逾時 30 分鐘，鎖超過 60 分鐘視為殘留。
+鎖：每個 repo 一把（.git/ci-lock），後來的 push 等前面的跑完；等待逾時 30 分鐘。沒有 info 的空鎖（超過 10 秒）
+或超過 60 分鐘的鎖視為殘留；離開時只刪自己的鎖。
 """
 import contextlib
 import fnmatch
@@ -221,6 +222,7 @@ def plan(files, cfg, tracked, read=None):
 class Lock:
     def __init__(self, path):
         self.path = path
+        self.token = None
 
     def __enter__(self):
         start = time.time()
@@ -229,7 +231,8 @@ class Lock:
             try:
                 os.mkdir(self.path)
                 with open(os.path.join(self.path, 'info'), 'w', encoding='utf-8') as f:
-                    f.write('pid=%d time=%d\n' % (os.getpid(), time.time()))
+                    self.token = 'pid=%d time=%d\n' % (os.getpid(), time.time())
+                    f.write(self.token)
                 return self
             except FileExistsError:
                 pass
@@ -245,7 +248,7 @@ class Lock:
             has_info = os.path.exists(os.path.join(self.path, 'info'))
             if age > LOCK_STALE or (age > 10 and not has_info):
                 # 殘留的鎖（超過 60 分鐘），或 Windows 上前一次 rmdir 被暫時拒絕留下的沒有 info 的空鎖目錄
-                if self.release():
+                if self.release(drop_info=has_info):
                     continue
                 if not warned:
                     print('[ci] 殘留的鎖清不掉（%s），繼續等；逾時會停下並告訴你路徑' % self.path, flush=True)
@@ -261,12 +264,14 @@ class Lock:
                 warned = True
             time.sleep(3)
 
-    def release(self):
-        """移除鎖目錄；回傳是否已不存在。Windows 上 rmdir 可能被暫時拒絕（防毒／索引器握著目錄），重試約 5 秒。"""
-        try:
-            os.remove(os.path.join(self.path, 'info'))
-        except OSError:
-            pass
+    def release(self, drop_info=True):
+        """移除鎖目錄；回傳是否已不存在。Windows 上 rmdir 可能被暫時拒絕（防毒／索引器握著目錄），重試約 5 秒。
+        drop_info=False 用在清「沒有 info 的空鎖」：判定後別人剛好拿到鎖、寫了 info，目錄非空就刪不掉。"""
+        if drop_info:
+            try:
+                os.remove(os.path.join(self.path, 'info'))
+            except OSError:
+                pass
         for _ in range(20):
             try:
                 os.rmdir(self.path)
@@ -284,7 +289,13 @@ class Lock:
         return not os.path.exists(self.path)
 
     def __exit__(self, *a):
-        self.release()
+        try:
+            with open(os.path.join(self.path, 'info'), encoding='utf-8') as f:
+                owner = f.read()
+        except OSError:
+            owner = self.token
+        if owner == self.token:  # 跑超過 60 分鐘時鎖可能已被當殘留清掉、換人持有，不可刪別人的
+            self.release()
 
 
 def cache_dir(cd):
